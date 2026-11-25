@@ -18,10 +18,10 @@ emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
 ## Who emits the most today
 
 ::: {.column-screen-right style="padding-right: 2rem;"}
-<iframe src="charts/b_countries_now/02_choropleth.html" title="World map of CO2 emissions by country, 1850-2024" style="width:100%;height:570px;border:0;"></iframe>
+<iframe src="charts/b_countries_now/03_top5_share_area.html" title="Share of world CO2 emissions: the top five emitters and the rest of the world, 1850-2024" style="width:100%;height:600px;border:0;"></iframe>
 :::
 
-*Map: who emits the most today. Placeholder controls to add later: gas selector, metric toggle (annual / cumulative / per capita), year slider.*
+*Share of world CO2 emissions: the five largest emitters today and the rest of the world. Drag the period slider to choose the years.*
 
 ## Top countries vs. the rest of the world
 

@@ -139,6 +139,19 @@ table { border-radius: 0.6rem; overflow: hidden; }
 }
 #quarto-margin-sidebar h2 { border: 0; &::after { display: none; } font-size: 0.8rem; text-transform: uppercase; letter-spacing: .08em; color: $teal; margin-top: 0; }
 
+// ---------- References band (About page) ----------
+// Full-width gray band at the end of the page, sitting right on the footer.
+.references-band {
+  background: #E6E8E5; margin-top: 4rem; margin-bottom: -3rem;   // cancels main.content's bottom padding
+  padding: 2rem 0 2.5rem;
+}
+.references-band .references-inner {
+  max-width: 850px; margin: 0 auto; padding: 0 1.5rem;
+  h2 { font-size: 1.35rem; margin: 0 0 0.9rem; border-bottom: 0; padding-bottom: 0; &::after { display: none; } }
+  p { font-size: 0.85rem; line-height: 1.55; margin-bottom: 0.6rem; padding-left: 2em; text-indent: -2em; }   // hanging indent
+  a { overflow-wrap: anywhere; }
+}
+
 // ---------- Footer ----------
 .nav-footer {
   background-color: $forest; color: $sage; border-top: 3px solid $sand;

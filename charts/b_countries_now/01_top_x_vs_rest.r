@@ -120,22 +120,32 @@ payload <- list(
   titles = c(paste0("Annual CO\u2082 emissions, ", latest_year),
              paste0("Cumulative CO\u2082 emissions, 1850\u2013", latest_year)),
   cats   = list(as.character(annual$country), as.character(cumulative$country)),
-  ymax   = c(max(annual$share), max(cumulative$share)) * 1.15   # headroom for the % labels
+  ymax   = c(max(annual$share), max(cumulative$share)) * 1.15,  # headroom for the % labels
+  # Subtitle under the title; the same markup is rebuilt in the browser when the dropdown changes.
+  sub    = "<br><span style='font-size:14px;font-weight:400;color:#5b6472'>Top 10 emitters vs the rest of the world</span>"
 )
 
 p_int <- plot_ly() |>
   add_bars(annual, TRUE) |>
   add_bars(cumulative, FALSE) |>
   layout(
-    title = list(text = paste0("<b>", payload$titles[1], "</b>"), x = 0.5, y = 1.04, xref = "paper", yref = "paper",
-                 xanchor = "center", yanchor = "bottom", font = list(size = 22, color = "#1f2a37")),
-    margin = list(t = 150, b = 100, l = 130, r = 60),
-    # Countries on the y axis, biggest at the top. The source note is the x-axis title, below the bars.
+    # Title and subtitle top left. The controls sit on their own row below them (see .ctl-top), so they never cover the title.
+    title = list(text = paste0("<b>", payload$titles[1], "</b>", payload$sub),
+                 x = 0, xref = "container", xanchor = "left", y = 0.95, yref = "container", yanchor = "top",
+                 pad = list(l = 20), font = list(size = 22, color = "#1f2a37")),
+    margin = list(t = 160, b = 100, l = 130, r = 60),
+    # Countries on the y axis, biggest at the top.
     yaxis = list(categoryorder = "array", categoryarray = payload$cats[[1]], autorange = "reversed",
                  tickfont = list(size = 13)),
-    xaxis = list(title = list(text = "Share of world CO\u2082 (%). Top 10 emitters vs the rest of the world. Source: PRIMAP-hist v2.2 (to 2018), OWID / Global Carbon Budget (2019\u20132024).",
-                              font = list(size = 11, color = "#666666"), standoff = 10),
+    xaxis = list(title = list(text = "Share of world CO\u2082 (%)", font = list(size = 12, color = "#44546a"), standoff = 10),
                  range = c(0, payload$ymax[1]), gridcolor = "#e5e7eb", zeroline = FALSE, ticksuffix = "%"),
+    # Source note on its own line under the axis title, starting at the left edge of the chart (xshift = 20 - left margin),
+    # short enough to fit the Explore page width.
+    annotations = list(list(
+      text = "Source: PRIMAP-hist v2.2 (to 2018), OWID / Global Carbon Budget (2019\u20132024).",
+      xref = "paper", x = 0, xanchor = "left", xshift = -110, yref = "paper", y = 0, yanchor = "top", yshift = -52,
+      showarrow = FALSE, font = list(size = 11, color = "#666666")
+    )),
     plot_bgcolor = "white", paper_bgcolor = "white", hoverlabel = list(font = list(size = 14)),
     font = list(family = "Inter, system-ui, sans-serif")   # the site font (loaded in onRender below)
   ) |>
@@ -152,8 +162,8 @@ p_int <- plot_ly() |>
       var css = document.createElement('style');
       css.textContent = `
         .ctl { font-family: Inter, system-ui, sans-serif; color: #1e3a5f; }
-        .ctl-top { position: absolute; top: 12px; right: 20px; z-index: 5; display: flex; flex-wrap: wrap;
-                   justify-content: flex-end; align-items: flex-end; gap: 10px; max-width: calc(100% - 40px); }
+        .ctl-top { position: absolute; top: 74px; left: 20px; z-index: 5; display: flex; flex-wrap: wrap;
+                   justify-content: flex-start; align-items: flex-end; gap: 10px; max-width: calc(100% - 40px); }
         .ctl-label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 5px 4px; }
         .sel-wrap { position: relative; }
         .sel-wrap::after { content: '\u25BE'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
@@ -197,7 +207,7 @@ p_int <- plot_ly() |>
       sel.addEventListener('change', function() {
         var i = +sel.value;
         Plotly.restyle(el, {visible: [i === 0, i === 1]});
-        Plotly.relayout(el, {'title.text': '<b>' + d.titles[i] + '</b>', 'yaxis.categoryarray': d.cats[i],
+        Plotly.relayout(el, {'title.text': '<b>' + d.titles[i] + '</b>' + d.sub, 'yaxis.categoryarray': d.cats[i],
                              'xaxis.range': [0, d.ymax[i]]});
       });
 

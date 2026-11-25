@@ -39,14 +39,14 @@
     "href": "explore.html",
     "title": "Explore the data",
     "section": "",
-    "text": "Map: who emits the most today. Placeholder controls to add later: gas selector, metric toggle (annual / cumulative / per capita), year slider."
+    "text": "Share of world CO2 emissions: the five largest emitters today and the rest of the world. Drag the period slider to choose the years."
   },
   {
     "objectID": "explore.html#who-emits-the-most-today",
     "href": "explore.html#who-emits-the-most-today",
     "title": "Explore the data",
     "section": "",
-    "text": "Map: who emits the most today. Placeholder controls to add later: gas selector, metric toggle (annual / cumulative / per capita), year slider."
+    "text": "Share of world CO2 emissions: the five largest emitters today and the rest of the world. Drag the period slider to choose the years."
   },
   {
     "objectID": "explore.html#top-countries-vs.-the-rest-of-the-world",
@@ -102,14 +102,14 @@
     "href": "index.html",
     "title": "Your life in emissions",
     "section": "",
-    "text": "Placeholder: one or two sentences inviting the reader to switch gas, measure and year, or press play."
+    "text": "Greenhouse gases can come in many forms, such as cardon dioxide (CO2), methane (CH4), flourinated gases, and more. Although they all have different effects on the environment, the main issue is that they trap heat in our atmosphere and distrupt the natural cycle of heat flowing in and out of the earth. Besides this, they have many other effects, such as depleting the ozone layer that protects us living beings from UV rays which result to be very harmful.\nCO2 is the most abundant greenhouse gas released by humans, mostly from the burning of fossil fuels. Ever since the Industrial Revolution, countries have been using these fuels, some in larger amounts than others. The graph below shows either annual, cumulative, and per capita CO2 emissions by country. Press play to see how theese have evolved over time.\n\n\n\n\n\n\n\nAnnual emissions: These show which countries are contributing the most in today’s world.\nCummulative emissions: Show which countries have contributed the most over time, which changes the picture. Although China currently emits the most emissions each year, the United States is the largest cumulative emitter by far.\nPer capita emissions: These account for differences in population size. A country can have high total emissions because it has many people even if its average emissions per person are relatively low.\n\nThese measures are important to take into consideration both separately and together when making policy decisions. Per capita emissions can also provide a benchmark for thinking about one’s personal emissions."
   },
   {
     "objectID": "index.html#why-co2-and-ch4",
     "href": "index.html#why-co2-and-ch4",
     "title": "Your life in emissions",
     "section": "Why CO2 and CH4?",
-    "text": "Why CO2 and CH4?\nPlaceholder: CO2 is most of what we emit by weight, but methane (CH4) punches far above its weight. Switch the chart from “By weight” to “By warming” to see it."
+    "text": "Why CO2 and CH4?\nFor this project we decided to use CO2 and CH4. CO2 is by far the most known and emitted gas. It comes from day-to-day processes that include burning fossil fuels for electricity, transportation, and industry. Nonetheless it is still the most prevalent gas in natural processes such as respiration, bodily decay, or volcanic activity. These natural processes, however, account for merely a fraction of the total CO2 amounts that have been emitted since the Industrial Revolution.\nMethane, on the other hand, is a gas that is mostly produced from agriculture waste management and even, in some cases, fossil fuels."
   },
   {
     "objectID": "index.html#about-the-project",
@@ -123,14 +123,14 @@
     "href": "index.html#why-gases-matter",
     "title": "Your life in emissions",
     "section": "Why gases matter",
-    "text": "Why gases matter\nPlaceholder: short text on warming potential (GWP), how long each gas stays in the air, and the history of each. Note that the site uses the 100-year value (27.9); over 20 years methane is 81.2 times as strong, so the 100-year number understates its short-term effect. Values in data/gases.csv (IPCC AR6)."
+    "text": "Why gases matter\nPer kilogram, fossil methane’s warming potential is about 83 times that of CO2 over 20 years and about 30 times over 100 years. Despite its much lower concentration methane accounts for about 0.6°C of the warming since 1750, compared with about 1° for CO2. Both gases contribute to global warming and the depletion of the ozone layer.\nIt is still important to note that although it is true that CO2 is much more abundant since pre-industrial times, it has risen about 50% from what it was before. In just 150 years it has increased to amounts that took thousands and even millions of years to reach in the first place. However methane has risen about 150% so it is crucial to slow its rising (Pi News Feed, 2021)."
   },
   {
     "objectID": "index.html#where-emissions-come-from",
     "href": "index.html#where-emissions-come-from",
     "title": "Your life in emissions",
     "section": "",
-    "text": "Placeholder: one or two sentences inviting the reader to switch gas, measure and year, or press play."
+    "text": "Greenhouse gases can come in many forms, such as cardon dioxide (CO2), methane (CH4), flourinated gases, and more. Although they all have different effects on the environment, the main issue is that they trap heat in our atmosphere and distrupt the natural cycle of heat flowing in and out of the earth. Besides this, they have many other effects, such as depleting the ozone layer that protects us living beings from UV rays which result to be very harmful.\nCO2 is the most abundant greenhouse gas released by humans, mostly from the burning of fossil fuels. Ever since the Industrial Revolution, countries have been using these fuels, some in larger amounts than others. The graph below shows either annual, cumulative, and per capita CO2 emissions by country. Press play to see how theese have evolved over time.\n\n\n\n\n\n\n\nAnnual emissions: These show which countries are contributing the most in today’s world.\nCummulative emissions: Show which countries have contributed the most over time, which changes the picture. Although China currently emits the most emissions each year, the United States is the largest cumulative emitter by far.\nPer capita emissions: These account for differences in population size. A country can have high total emissions because it has many people even if its average emissions per person are relatively low.\n\nThese measures are important to take into consideration both separately and together when making policy decisions. Per capita emissions can also provide a benchmark for thinking about one’s personal emissions."
   },
   {
     "objectID": "scrolly/index.html",
@@ -229,5 +229,12 @@
     "title": "What’s next",
     "section": "Country pledges",
     "text": "Country pledges\nPlaceholder: pledges for the featured countries only."
+  },
+  {
+    "objectID": "about.html#references",
+    "href": "about.html#references",
+    "title": "About and methodology",
+    "section": "References",
+    "text": "References\nPI News Feed. (2021, September 20). The definitive CO2/CH4 comparison post. Prometheus Institute. https://prometheus.org/2021/09/20/the-definitive-co2-ch4-comparison-post/"
   }
 ]

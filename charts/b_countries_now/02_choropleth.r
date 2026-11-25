@@ -37,7 +37,9 @@ highlight_color <- "#efb306"
 # Color stops for a scale from 0 to zmax with the break at brk. Positions are on the sqrt scale the map uses,
 # so they match where values sit on the color bar. The reds start a hair after the greens end, which makes a sharp
 # step at the break (ggplot drops stops at exactly the same position, so they cannot be equal).
+# brk = NA: no break, the greens alone span the whole scale (used for per capita).
 color_stops <- function(brk, zmax) {
+  if (is.na(brk)) return(list(pos = seq(0, 1, length.out = length(greens)), col = greens))
   p <- sqrt(brk / zmax)
   list(pos = c(seq(0, p, length.out = length(greens)), seq(p + 1e-6, 1, length.out = length(warms))),
        col = c(greens, warms))
@@ -128,19 +130,20 @@ ggsave("charts/b_countries_now/02_choropleth.png", p_map, width = 8, height = 5,
 # cap_p: the colour scale tops out at this quantile of the values. Per-capita has a few extreme outliers
 # (up to 515 t per person), so it is capped at the 99.5th percentile; those countries get the darkest colour.
 # brk: where the color switches from the green ramp to orange (the biggest emitters are above it).
+#      NA = greens only, no orange (per capita).
 metrics <- tribble(
   ~key,            ~label,                               ~unit,                   ~cap_p, ~brk,
   "co2_mt",        "Annual emissions",                   "Mt CO\u2082",           1,      3000,
   "co2_cum",       "Cumulative emissions (1850\u2013)", "Mt CO\u2082",           1,      100000,
-  "co2_per_capita","Per-capita emissions",               "t CO\u2082 per person", 0.995,  8
+  "co2_per_capita","Per-capita emissions",               "t CO\u2082 per person", 0.995,  NA_real_
 )
-# Legend tick values per metric (the colour scale is a sqrt scale, like the static map). Each includes the break.
+# Legend tick values per metric (the colour scale is a sqrt scale, like the static map). Each includes the break, if any.
 tick_values <- list(
   co2_mt         = c(0, 100, 1000, 3000, 10000),
   co2_cum        = c(0, 10000, 50000, 100000, 250000),
   co2_per_capita = c(0, 1, 5, 8, 20)
 )
-stopifnot(map2_lgl(tick_values, metrics$brk, \(v, b) b %in% v))
+stopifnot(map2_lgl(tick_values, metrics$brk, \(v, b) is.na(b) || b %in% v))
 
 years     <- sort(unique(countries$year))
 iso_codes <- sort(unique(countries$iso_code))
@@ -344,7 +347,7 @@ p_int <- plot_geo() |>
         rng.style.background = 'linear-gradient(to right, #2b6cb0 ' + pct + '%, #cbd5e1 ' + pct + '%)';
         // Per-capita is capped (see cap_p in R): values above zmax get the darkest colour, so say so in the legend title.
         var cbTitle = d.units[m] + (d.capped[m] ? '<br>(scale capped at ' + d.zmax[m] + ')' : '');
-        // Colors for this metric: green ramp below its break, orange above (stops built in R by color_stops()).
+        // Colors for this metric: green ramp below its break, orange above; greens only without a break (stops built in R by color_stops()).
         var cs = d.stops[m].pos.map(function(p, i) { return [p, d.stops[m].col[i]]; });
         Plotly.restyle(el, {z: [z], text: [txt], zmax: [Math.sqrt(d.zmax[m])], colorscale: [cs]}, [0]);
         Plotly.relayout(el, {'title.text': '<b>' + d.labels[m] + ' by country, ' + year + '</b>'});

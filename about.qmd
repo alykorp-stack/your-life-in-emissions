@@ -25,3 +25,11 @@ execute:
 ## Limitations
 
 *Placeholder: missing years, territorial vs consumption-based accounting, defunct states, population data only to 2023.*
+
+::: {.references-band .column-screen}
+::: {.references-inner}
+## References {.unnumbered .unlisted}
+
+PI News Feed. (2021, September 20). *The definitive CO2/CH4 comparison post*. Prometheus Institute. <https://prometheus.org/2021/09/20/the-definitive-co2-ch4-comparison-post/>
+:::
+:::
