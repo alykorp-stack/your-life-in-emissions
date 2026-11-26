@@ -21,3 +21,17 @@ Goal: show that CH4 is emitted in far smaller amounts than CO2 but each tonne wa
   - Map HTML is 2.7 MB, mostly the year-by-country data.
   - `index.qmd` has two "Why CO2 and CH4?" headings (top and bottom).
   - The year axis in `charts/a_generations/echarts_helpers.r:94` and `charts/c_leaders_over_time/01_cumulative_featured.r:67` likely shows "1,970"-style labels (same `{value}` formatter fixed in 01). Not changed.
+
+# Convert the two plotly charts to echarts4r
+
+- [x] `charts/b_countries_now/01_top_x_vs_rest.r`: echarts horizontal bars, same dropdown and download, saved with `save_echart()`
+- [x] `charts/b_countries_now/02_choropleth.r`: echarts map with Equal Earth projection, colors from `color_stops()` computed in the browser, same controls (metric, slider, Play, zoom, download, Find similar emitters)
+- [x] Comments and `organizing.qmd` no longer mention plotly
+- [ ] `quarto render` (blocked: `_site` locked by a stray Python server)
+
+## Review
+
+- Checked in headless Edge: both bar views (order, title, 5% ticks), map default, cumulative 1950, per capita (capped legend), yellow highlight, zoom kept after slider move, tooltip, Play advancing, PNG export.
+- Map HTML 5.5 MB -> 2.6 MB and now draws offline (shapes stored in the file). Bar HTML 3.8 MB -> 1.2 MB.
+- Static PNGs unchanged (byte-identical after rerun).
+- Difference from plotly: when zoomed in, the map can draw under the left control column and the slider (echarts does not clip a map to its box). Same as the existing home-page map (`03_world_map.r`).

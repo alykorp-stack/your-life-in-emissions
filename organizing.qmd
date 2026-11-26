@@ -123,7 +123,7 @@ Log the limitations as you clean (missing years, territorial vs consumption-base
 
 ## Charts built so far and what they use
 
-Every chart has a static PNG (ggplot2) and an interactive HTML. New interactive charts use echarts4r from now on; the plotly ones already built (b_countries_now) stay as they are.
+Every chart has a static PNG (ggplot2) and an interactive HTML. All interactive charts use echarts4r (the two b_countries_now charts were converted from plotly).
 
 | Chart | Static | Interactive |
 |---|---|---|
@@ -131,8 +131,8 @@ Every chart has a static PNG (ggplot2) and an interactive HTML. New interactive 
 | a_generations/02_cumulative_by_generation (horizontal bars) | ggplot2 | echarts4r |
 | a_generations/03_leader_strip | ggplot2 | echarts4r |
 | a_generations/04_annual_per_generation (one per generation) | ggplot2 | echarts4r |
-| b_countries_now/01_top_x_vs_rest (horizontal bars) | ggplot2 | plotly |
-| b_countries_now/02_choropleth | ggplot2 | plotly |
+| b_countries_now/01_top_x_vs_rest (horizontal bars) | ggplot2 | echarts4r |
+| b_countries_now/02_choropleth | ggplot2 | echarts4r |
 | c_leaders_over_time/01_cumulative_featured | ggplot2 | echarts4r |
 | c_leaders_over_time/02_per_capita_featured | ggplot2 | echarts4r |
 | c_leaders_over_time/04_parallel_coordinates | ggplot2 | echarts4r |

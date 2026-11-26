@@ -6,13 +6,13 @@
 # Saves: charts/b_countries_now/01_top_x_vs_rest.png (static) and charts/b_countries_now/01_top_x_vs_rest.html (interactive)
 #
 # Step 1: static ggplot (my-dataviz house style), saved as a PNG.
-# Step 2: interactive plotly version of the same chart, saved as standalone HTML.
-#         The selector for X and the pick-your-countries input need Quarto OJS; plotly only handles the hover and the annual/cumulative dropdown.
+# Step 2: interactive echarts4r version of the same chart, saved as standalone HTML.
+#         The selector for X and the pick-your-countries input need Quarto OJS; echarts only handles the hover and the annual/cumulative dropdown.
 
 library(tidyverse)
 library(cowplot)
-library(plotly)
-library(htmlwidgets)
+library(echarts4r)
+source("charts/a_generations/echarts_helpers.r")   # save_echart(): Inter font, self-contained HTML
 
 # Paths are relative to the project root, so fail early with a clear message if run from somewhere else.
 if (!file.exists("data/emissions_country_year.csv")) {
@@ -99,66 +99,68 @@ final <- plot_grid(p_annual, p_cumulative, ncol = 2, align = "h")
 
 ggsave("charts/b_countries_now/01_top_x_vs_rest.png", final, width = 8, height = 5, bg = "white")
 
-# ---- Step 2: interactive plotly ----
+# ---- Step 2: interactive echarts4r ----
 # Same two charts (annual and cumulative, top 10 vs Rest of World), one at a time, chosen from a dropdown.
 # Hover shows the country, its share and its emissions in Mt CO2. The data above is reused as is.
 # A little JavaScript (onRender) adds the styled dropdown and the Download PNG button, the same look as 02_choropleth.r.
 
-# One bar trace per chart. Bar colours match the static chart: teal for countries, grey for Rest of World.
-add_bars <- function(p, df, visible) {
-  p |> add_trace(
-    type = "bar", orientation = "h", y = as.character(df$country), x = df$share, customdata = df$value,
-    text = sprintf("%.1f%%", df$share), textposition = "outside", cliponaxis = FALSE,
-    marker = list(color = if_else(df$country == "Rest of World", bar_colors[2], bar_colors[1])),
-    hovertemplate = "<b>%{y}</b><br>%{x:.1f}% of world CO\u2082<br>%{customdata:,.0f} Mt CO\u2082<extra></extra>",
-    visible = visible, showlegend = FALSE
-  )
+# Bars for one chart: share (%) as the value, Mt CO2 for the tooltip, teal for countries and grey for Rest of World.
+bar_data <- function(df) {
+  pmap(df, \(country, value, share) list(
+    value = round(share, 4), mt = round(value),   # 4 decimals, so the 1-decimal label rounds like the static chart
+    itemStyle = list(color = if (country == "Rest of World") bar_colors[2] else bar_colors[1])
+  ))
 }
 
 payload <- list(
-  labels = c("Annual emissions", "Cumulative emissions (1850\u2013)"),
-  titles = c(paste0("Annual CO\u2082 emissions, ", latest_year),
-             paste0("Cumulative CO\u2082 emissions, 1850\u2013", latest_year)),
+  labels = c("Annual emissions", "Cumulative emissions (1850–)"),
+  titles = c(paste0("Annual CO₂ emissions, ", latest_year),
+             paste0("Cumulative CO₂ emissions, 1850–", latest_year)),
   cats   = list(as.character(annual$country), as.character(cumulative$country)),
-  ymax   = c(max(annual$share), max(cumulative$share)) * 1.15,  # headroom for the % labels
-  # Subtitle under the title; the same markup is rebuilt in the browser when the dropdown changes.
-  sub    = "<br><span style='font-size:14px;font-weight:400;color:#5b6472'>Top 10 emitters vs the rest of the world</span>"
+  bars   = list(bar_data(annual), bar_data(cumulative)),
+  # Axis maximum: headroom for the % labels, rounded up to a whole 5% so the last tick is a round number.
+  xmax   = ceiling(c(max(annual$share), max(cumulative$share)) * 1.15 / 5) * 5
 )
 
-p_int <- plot_ly() |>
-  add_bars(annual, TRUE) |>
-  add_bars(cumulative, FALSE) |>
-  layout(
-    # Title and subtitle top left. The controls sit on their own row below them (see .ctl-top), so they never cover the title.
-    title = list(text = paste0("<b>", payload$titles[1], "</b>", payload$sub),
-                 x = 0, xref = "container", xanchor = "left", y = 0.95, yref = "container", yanchor = "top",
-                 pad = list(l = 20), font = list(size = 22, color = "#1f2a37")),
-    margin = list(t = 160, b = 100, l = 130, r = 60),
-    # Countries on the y axis, biggest at the top.
-    yaxis = list(categoryorder = "array", categoryarray = payload$cats[[1]], autorange = "reversed",
-                 tickfont = list(size = 13)),
-    xaxis = list(title = list(text = "Share of world CO\u2082 (%)", font = list(size = 12, color = "#44546a"), standoff = 10),
-                 range = c(0, payload$ymax[1]), gridcolor = "#e5e7eb", zeroline = FALSE, ticksuffix = "%"),
-    # Source note on its own line under the axis title, starting at the left edge of the chart (xshift = 20 - left margin),
-    # short enough to fit the Explore page width.
-    annotations = list(list(
-      text = "Source: PRIMAP-hist v2.2 (to 2018), OWID / Global Carbon Budget (2019\u20132024).",
-      xref = "paper", x = 0, xanchor = "left", xshift = -110, yref = "paper", y = 0, yanchor = "top", yshift = -52,
-      showarrow = FALSE, font = list(size = 11, color = "#666666")
-    )),
-    plot_bgcolor = "white", paper_bgcolor = "white", hoverlabel = list(font = list(size = 14)),
-    font = list(family = "Inter, system-ui, sans-serif")   # the site font (loaded in onRender below)
-  ) |>
-  config(displayModeBar = FALSE) |>
+p_int <- e_charts()
+# Options are set directly: the chart is redrawn from the payload when the dropdown changes.
+p_int$x$opts <- list(
+  # Title and subtitle top left. The controls sit on their own row below them (see .ctl-top), so they never cover the title.
+  title = list(text = payload$titles[1], subtext = "Top 10 emitters vs the rest of the world",
+               left = 20, top = 12, itemGap = 8,
+               textStyle = list(fontSize = 22, fontWeight = 700, color = "#1f2a37"),
+               subtextStyle = list(fontSize = 14, color = "#5b6472")),
+  grid = list(top = 160, bottom = 90, left = 130, right = 60),
+  # Countries on the y axis, biggest at the top.
+  yAxis = list(type = "category", data = payload$cats[[1]], inverse = TRUE,
+               axisTick = list(show = FALSE), axisLine = list(show = FALSE),
+               axisLabel = list(fontSize = 13, color = "#333333")),
+  xAxis = list(type = "value", min = 0, max = payload$xmax[1], interval = 5,   # ticks every 5%, as xmax is a multiple of 5
+               name = "Share of world CO₂ (%)", nameLocation = "middle", nameGap = 32,
+               nameTextStyle = list(fontSize = 12, color = "#44546a"),
+               axisLabel = list(formatter = "{value}%", color = "#44546a"),
+               splitLine = list(lineStyle = list(color = "#e5e7eb"))),
+  tooltip = list(trigger = "item", textStyle = list(fontSize = 14), formatter = JS("
+    function(p) {
+      return '<b>' + p.name + '</b><br>' + p.value.toFixed(1) + '% of world CO\\u2082<br>' +
+             p.data.mt.toLocaleString() + ' Mt CO\\u2082';
+    }")),
+  series = list(list(
+    type = "bar", data = payload$bars[[1]], barCategoryGap = "25%",
+    label = list(show = TRUE, position = "right", fontSize = 12, color = "#333333",
+                 formatter = JS("function(p) { return p.value.toFixed(1) + '%'; }"))
+  )),
+  # Source note under the axis title, starting at the left edge of the chart.
+  graphic = list(list(type = "text", left = 20, bottom = 12,
+                      style = list(text = "Source: PRIMAP-hist v2.2 (to 2018), OWID / Global Carbon Budget (2019–2024).",
+                                   fill = "#666666", fontSize = 11))),
+  backgroundColor = "#ffffff"
+)
+
+p_int <- p_int |>
   onRender("
     function(el, x, d) {
-      // Inter, the site font: load it, then let plotly re-measure its text
-      var font = document.createElement('link');
-      font.rel = 'stylesheet';
-      font.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
-      font.onload = function() { document.fonts.load('400 12px Inter').then(function() { Plotly.Plots.resize(el); }); };
-      document.head.appendChild(font);
-
+      var chart = echarts.getInstanceByDom(el);
       var css = document.createElement('style');
       css.textContent = `
         .ctl { font-family: Inter, system-ui, sans-serif; color: #1e3a5f; }
@@ -166,7 +168,7 @@ p_int <- plot_ly() |>
                    justify-content: flex-start; align-items: flex-end; gap: 10px; max-width: calc(100% - 40px); }
         .ctl-label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 5px 4px; }
         .sel-wrap { position: relative; }
-        .sel-wrap::after { content: '\u25BE'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+        .sel-wrap::after { content: '\\u25BE'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
                            color: #2b6cb0; font-size: 18px; pointer-events: none; }
         .ctl select { appearance: none; -webkit-appearance: none; font: 600 16px Inter, system-ui, sans-serif; color: #1e3a5f;
                       padding: 10px 40px 10px 16px; min-width: 250px; height: 46px; background: #f2f7fd;
@@ -190,7 +192,7 @@ p_int <- plot_ly() |>
         return n;
       }
 
-      // Top right: chart dropdown and download button.
+      // Under the title: chart dropdown and download button.
       var top = make('div', 'ctl ctl-top');
       var box = make('div');
       var label = make('label', 'ctl-label', 'Select what you want to view:');
@@ -199,45 +201,25 @@ p_int <- plot_ly() |>
       label.htmlFor = sel.id = 'chart-select';
       d.labels.forEach(function(l, i) { var o = document.createElement('option'); o.value = i; o.text = l; sel.appendChild(o); });
       wrap.appendChild(sel); box.appendChild(label); box.appendChild(wrap);
-      var dl = make('button', '', '\u2193  Download PNG'); dl.title = 'Download the chart as a PNG image';
+      var dl = make('button', '', '\\u2193  Download PNG'); dl.title = 'Download the chart as a PNG image';
       top.appendChild(box); top.appendChild(dl);
       el.appendChild(top);
 
-      // Show one trace, and match the title, bar order and y range to it.
+      // Show one chart: its bars, title, country order and axis range.
       sel.addEventListener('change', function() {
         var i = +sel.value;
-        Plotly.restyle(el, {visible: [i === 0, i === 1]});
-        Plotly.relayout(el, {'title.text': '<b>' + d.titles[i] + '</b>' + d.sub, 'yaxis.categoryarray': d.cats[i],
-                             'xaxis.range': [0, d.ymax[i]]});
+        chart.setOption({title: {text: d.titles[i]}, yAxis: {data: d.cats[i]}, xAxis: {max: d.xmax[i]},
+                         series: [{data: d.bars[i]}]});
       });
 
       dl.addEventListener('click', function() {
-        var i = +sel.value;
-        Plotly.downloadImage(el, {format: 'png', width: 1600, height: 900, scale: 2,
-                                  filename: 'top10_vs_rest_' + (i === 0 ? 'annual' : 'cumulative')});
+        var i = +sel.value, a = document.createElement('a');
+        a.href = chart.getDataURL({type: 'png', pixelRatio: 2, backgroundColor: '#fff'});
+        a.download = 'top10_vs_rest_' + (i === 0 ? 'annual' : 'cumulative') + '.png';
+        a.click();
       });
     }
   ", data = payload)
 
-# selfcontained = TRUE needs pandoc. If it is not installed, look for the copy that ships with Quarto
-# (found through the `quarto` command on the PATH, so no fixed folder is assumed).
-if (!rmarkdown::pandoc_available()) {
-  quarto <- Sys.which("quarto")
-  if (nzchar(quarto)) {
-    quarto_dir <- dirname(normalizePath(quarto))
-    found <- list.files(dirname(quarto_dir), pattern = "^pandoc(\\.exe)?$", recursive = TRUE, full.names = TRUE)
-    for (f in found) {
-      if (system2(f, "--version", stdout = FALSE, stderr = FALSE) == 0) {
-        Sys.setenv(RSTUDIO_PANDOC = dirname(f))
-        break
-      }
-    }
-  }
-  if (!rmarkdown::pandoc_available()) {
-    stop("saveWidget(selfcontained = TRUE) needs pandoc. Install pandoc (https://pandoc.org) or Quarto and rerun.")
-  }
-}
-
-saveWidget(p_int, "charts/b_countries_now/01_top_x_vs_rest.html", selfcontained = TRUE)
-# saveWidget leaves its temporary support folder behind; the HTML file does not use it.
-unlink("charts/b_countries_now/01_top_x_vs_rest_files", recursive = TRUE)
+# save_echart() (charts/a_generations/echarts_helpers.r) adds the Inter font and saves one self-contained HTML file.
+save_echart(p_int, "charts/b_countries_now/01_top_x_vs_rest.html")

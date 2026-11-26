@@ -53,6 +53,6 @@
     "href": "about.html#the-process",
     "title": "About and methodology",
     "section": "The process",
-    "text": "The process\n\nresearch questions\nmore like a guide than a report to find that"
+    "text": "The process\n\nresearch questions\nmore like a guide than a report to find that\n\nAmong the universe of packages that can be used to make charts in R, for this project we decided to use echarts4r."
   }
 ]

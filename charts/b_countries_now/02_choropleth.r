@@ -6,16 +6,17 @@
 # Saves: charts/b_countries_now/02_choropleth.png (static) and charts/b_countries_now/02_choropleth.html (interactive)
 #
 # Step 1: static ggplot (my-dataviz house style), saved as a PNG.
-# Step 2: interactive plotly version of the same chart, saved as standalone HTML.
-#         plot_geo() choropleth on iso_code with a year slider and metric dropdown. The static version is a single year with sf + geom_sf.
-#         The HTML is one file, but plotly downloads the base-map shapes (world_50m.json) from cdn.plot.ly, so it needs an internet connection to draw the map.
+# Step 2: interactive echarts4r version of the same chart, saved as standalone HTML.
+#         echarts map (Equal Earth) on iso_code with a year slider and metric dropdown. The static version is a single year with sf + geom_sf.
+#         The HTML is one file with simplified world shapes inside it, so the map draws offline.
 
-# sf reads the world boundaries. If a package is missing: install.packages(c("sf", "plotly", "htmlwidgets"))
+# sf reads the world boundaries. If a package is missing: install.packages(c("sf", "echarts4r", "htmlwidgets"))
 library(tidyverse)
 library(cowplot)
 library(sf)
-library(plotly)
+library(echarts4r)
 library(htmlwidgets)
+source("charts/a_generations/echarts_helpers.r")   # .load_font_js: loads the Inter font
 library(ltc)
 
 # Map colors: a two-part scale from the ltc "alger" and "dora" palettes.
@@ -25,7 +26,7 @@ library(ltc)
 #   Above the break (the biggest emitters): reds, light to dark. Dora's orange, alger's terracotta, dora's crimson,
 #     dora's plum.
 # The break is set per metric in `metrics` below (3,000 Mt for annual emissions); the color jumps from dark green
-# to orange there. Used by the static map, the plotly map and the "Find similar emitters" bar, so all three match.
+# to orange there. Used by the static map, the interactive map and the "Find similar emitters" bar, so all three match.
 dora   <- as.character(ltc("dora"))
 alger  <- as.character(ltc("alger"))
 mix    <- function(col, with, amount) colorRampPalette(c(col, with))(101)[round(amount * 100) + 1]
@@ -71,7 +72,7 @@ world <- st_read("data/raw/natural_earth/ne_50m_admin_0_countries.geojson", quie
   mutate(iso_code = if_else(ISO_A3_EH == "SDS", "SSD", ISO_A3_EH)) |>
   filter(!iso_code %in% c("-99", "ATA"),             # Antarctica has no emissions data and takes up map space
          !ADM0_A3 %in% c("IOA", "ATC")) |>
-  select(iso_code, geometry)
+  select(iso_code, name = NAME, geometry)
 stopifnot(!anyDuplicated(world$iso_code))
 
 default_year <- 2024
@@ -121,10 +122,11 @@ p_map <- ggplot(map_data) +
 
 ggsave("charts/b_countries_now/02_choropleth.png", p_map, width = 8, height = 5, bg = "white")
 
-# ---- Step 2: interactive plotly ----
-# plot_geo() draws the map; a little JavaScript (onRender) adds the year slider and metric dropdown.
+# ---- Step 2: interactive echarts4r ----
+# An echarts map series draws the countries; a little JavaScript (onRender) adds the year slider and metric dropdown.
 # Both controls call one update function that reads BOTH current values, so changing one never resets the other.
-# (plotly's built-in sliders and dropdowns cannot see each other, which is why we do it this way.)
+# Country colors are worked out in the browser from the same color stops as the static map (no echarts visualMap),
+# so the sharp green/orange break and the yellow "similar emitters" highlight are exact.
 
 # Metrics: column name, label, unit shown on hover.
 # cap_p: the colour scale tops out at this quantile of the values. Per-capita has a few extreme outliers
@@ -133,9 +135,9 @@ ggsave("charts/b_countries_now/02_choropleth.png", p_map, width = 8, height = 5,
 #      NA = greens only, no orange (per capita).
 metrics <- tribble(
   ~key,            ~label,                               ~unit,                   ~cap_p, ~brk,
-  "co2_mt",        "Annual emissions",                   "Mt CO\u2082",           1,      3000,
-  "co2_cum",       "Cumulative emissions (1850\u2013)", "Mt CO\u2082",           1,      100000,
-  "co2_per_capita","Per-capita emissions",               "t CO\u2082 per person", 0.995,  NA_real_
+  "co2_mt",        "Annual emissions",                   "Mt CO₂",           1,      3000,
+  "co2_cum",       "Cumulative emissions (1850–)", "Mt CO₂",           1,      100000,
+  "co2_per_capita","Per-capita emissions",               "t CO₂ per person", 0.995,  NA_real_
 )
 # Legend tick values per metric (the colour scale is a sqrt scale, like the static map). Each includes the break, if any.
 tick_values <- list(
@@ -145,13 +147,45 @@ tick_values <- list(
 )
 stopifnot(map2_lgl(tick_values, metrics$brk, \(v, b) is.na(b) || b %in% v))
 
+# World shapes for the browser, simplified to about 0.05 degrees (~5 km): small states keep a shape and the file
+# stays small. Same steps as charts/e_home/03_world_map.r. The shapes are stored in the HTML, so the map works offline.
+# st_simplify warns that lon/lat tolerances are in degrees; that is what we want here, so the warning is muted.
+sf_use_s2(FALSE)   # simplify in degrees, keeping shared borders intact
+world_simple <- world |>
+  st_simplify(dTolerance = 0.05, preserveTopology = TRUE) |>
+  suppressWarnings() |>
+  filter(!st_is_empty(geometry))
+geo_file <- tempfile(fileext = ".geojson")
+# 2 decimals (~1 km) is plenty at world scale and roughly halves the file
+st_write(world_simple |> select(iso_code), geo_file, quiet = TRUE, layer_options = "COORDINATE_PRECISION=2")
+geo_json <- jsonlite::read_json(geo_file)
+# Rounding can collapse a tiny part of a state into a line (saved as a LineString or GeometryCollection);
+# echarts only draws polygons, so keep the polygon parts and drop the rest.
+geo_json$features <- lapply(geo_json$features, function(f) {
+  g <- f$geometry
+  if (identical(g$type, "GeometryCollection")) {
+    polys <- Filter(\(x) x$type %in% c("Polygon", "MultiPolygon"), g$geometries)
+    as_multi <- lapply(polys, \(x) if (x$type == "Polygon") list(x$coordinates) else x$coordinates)
+    f$geometry <- list(type = "MultiPolygon", coordinates = do.call(c, as_multi))
+  } else if (!(g$type %in% c("Polygon", "MultiPolygon"))) {
+    f$geometry <- list(type = "Polygon", coordinates = list())
+  }
+  f
+})
+
 years     <- sort(unique(countries$year))
-iso_codes <- sort(unique(countries$iso_code))
-names_by_iso <- countries |> distinct(iso_code, country) |> arrange(iso_code) |> pull(country)
+iso_codes <- sort(intersect(unique(countries$iso_code), world_simple$iso_code))   # countries that have a shape
+
+# Hover names: the data's country names, and Natural Earth's name for shapes with no data.
+names_by_iso <- countries |> distinct(iso_code, country) |> filter(!duplicated(iso_code))
+shape_names  <- world_simple |> st_drop_geometry() |>
+  left_join(names_by_iso, by = "iso_code") |>
+  mutate(label = coalesce(country, name))
 
 # One years x countries matrix per metric. Missing values stay NA (shown grey), never 0.
 make_matrix <- function(col) {
   countries |>
+    filter(iso_code %in% iso_codes) |>
     select(iso_code, year, value = all_of(col)) |>
     complete(year = years, iso_code = iso_codes) |>
     arrange(year, iso_code) |>
@@ -163,12 +197,11 @@ make_matrix <- function(col) {
 # Colour range per metric is fixed across all years, so the slider is comparable over time.
 zmax  <- map2_dbl(metrics$key, metrics$cap_p, \(k, p) signif(quantile(countries[[k]], p, na.rm = TRUE), 3))
 stops <- map2(metrics$brk, zmax, color_stops)
-plotly_scale <- function(s) map2(s$pos, s$col, \(p, col) list(p, col))
 
 payload <- list(
   years     = years,
   iso       = iso_codes,
-  names     = names_by_iso,
+  names     = as.list(setNames(shape_names$label, shape_names$iso_code)),
   metrics   = metrics$key,
   labels    = metrics$label,
   units     = metrics$unit,
@@ -182,56 +215,65 @@ payload <- list(
   highlight = highlight_color
 )
 
-i0 <- which(years == default_year)
-p_int <- plot_geo() |>
-  add_trace(
-    type = "choropleth", locations = iso_codes, z = sqrt(unlist(payload$values$co2_mt[[i0]])),
-    text = names_by_iso, hoverinfo = "text",
-    zmin = 0, zmax = sqrt(payload$zmax[1]), autocolorscale = FALSE,
-    colorscale = plotly_scale(stops[[1]]),
-    marker = list(line = list(color = "white", width = 0.3)),
-    showscale = FALSE   # the legend is our own color bar on the left (see "Similar emitters" in onRender)
-  ) |>
-  # Yellow layer on top: the "Similar emitters" bar fills it with the countries near the value under the pointer.
-  # hoverinfo "skip" lets the mouse reach the country tooltips underneath.
-  add_trace(
-    type = "choropleth", locations = list(), z = list(), hoverinfo = "skip", showscale = FALSE,
-    zmin = 0, zmax = 1, colorscale = list(c(0, highlight_color), c(1, highlight_color)),
-    marker = list(line = list(color = "#8a6400", width = 0.6))
-  ) |>
-  layout(
-    # Title is centred on the whole chart (xref "container"), not just the map area. The JavaScript below rewrites its text.
-    # The title sits 16 px from the top of the chart (yref "container"); the download button is level with it on the
-    # right (.ctl-top in onRender). The top margin leaves room for the title only, so the map starts just below it.
-    # The bottom margin is for the year slider, the left margin for the control column.
-    title = list(text = "<b>CO\u2082 emissions by country</b>", x = 0.5, y = 1, xref = "container", yref = "container",
-                 xanchor = "center", yanchor = "top", pad = list(t = 16), font = list(size = 22, color = "#1f2a37")),
-    margin = list(t = 56, b = 95, l = 212, r = 10),
-    geo = list(
-      lataxis = list(range = c(-58, 85)),   # crop Antarctica, as in the static map
-      resolution = 50,   # 50m shapes so small states are drawn (the default 110m has none of them)
-      projection = list(type = "equal earth"), showframe = FALSE, showcoastlines = FALSE,
-      showland = TRUE, landcolor = "#d9d9d9",      # countries without data stay neutral grey
-      showcountries = FALSE, bgcolor = "white"
-    ),
-    paper_bgcolor = "white",
-    font = list(family = "Inter, system-ui, sans-serif"),   # the site font (loaded in onRender below)
-    annotations = list(list(
-      text = "Source: PRIMAP-hist v2.2 (to 2018), OWID / Global Carbon Budget (2019\u20132024). Grey = no data.",
-      x = 0, y = -0.01, xref = "paper", yref = "paper", showarrow = FALSE, xanchor = "left", yanchor = "top",
-      font = list(size = 10, color = "#666666")
-    ))
-  ) |>
-  # No Plotly toolbar: zoom and download are our own bigger buttons (see onRender).
-  config(displayModeBar = FALSE) |>
+# Equal Earth projection (Savric, Patterson and Jenny 2018), as in the static map: true country areas.
+# echarts calls project() for every point and unproject() to turn a screen point back into lon/lat (inverted by
+# Newton's method). y is flipped because screen y grows downwards.
+equal_earth <- list(
+  project = JS("function(pt) {
+    var A1 = 1.340264, A2 = -0.081106, A3 = 0.000893, A4 = 0.003796, M = Math.sqrt(3) / 2;
+    var l = pt[0] * Math.PI / 180, t = Math.asin(M * Math.sin(pt[1] * Math.PI / 180)), t2 = t * t, t6 = t2 * t2 * t2;
+    return [l * Math.cos(t) / (M * (A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2))),
+            -t * (A1 + A2 * t2 + t6 * (A3 + A4 * t2))];
+  }"),
+  unproject = JS("function(pt) {
+    var A1 = 1.340264, A2 = -0.081106, A3 = 0.000893, A4 = 0.003796, M = Math.sqrt(3) / 2;
+    var y = -pt[1], t = y, t2, t6, fy, fpy;
+    for (var i = 0; i < 12; i++) {
+      t2 = t * t; t6 = t2 * t2 * t2;
+      fy  = t * (A1 + A2 * t2 + t6 * (A3 + A4 * t2)) - y;
+      fpy = A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2);
+      t -= fy / fpy;
+      if (Math.abs(fy) < 1e-12) break;
+    }
+    t2 = t * t; t6 = t2 * t2 * t2;
+    var l = M * pt[0] * (A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2)) / Math.cos(t);
+    return [l * 180 / Math.PI, Math.asin(Math.sin(t) / M) * 180 / Math.PI];
+  }")
+)
+
+# Start from an empty map series; update() in the browser fills in data, colors and title.
+p_int <- tibble(iso_code = iso_codes[1], value = 0) |>
+  e_charts(iso_code) |>
+  e_map_register("world", geo_json) |>
+  e_map(value, map = "world") |>
+  e_legend(show = FALSE)
+
+p_int$x$opts$series[[1]] <- modifyList(p_int$x$opts$series[[1]], list(
+  nameProperty = "iso_code",
+  projection = equal_earth,
+  showLegendSymbol = FALSE,                 # otherwise echarts puts a dot on every country
+  roam = "move",                            # drag to pan; zoom with the buttons, so the page still scrolls
+  # Room for the title (top), the year slider (bottom) and the control column (left).
+  top = 56, bottom = 95, left = 212, right = 10,
+  itemStyle = list(areaColor = "#d9d9d9", borderColor = "#ffffff", borderWidth = 0.3),   # grey = no data
+  emphasis = list(disabled = TRUE),         # hover shows the tooltip only, the color stays
+  select = list(disabled = TRUE),
+  label = list(show = FALSE)
+))
+p_int$x$opts$title <- list(text = "CO₂ emissions by country", left = "center", top = 16,
+                           textStyle = list(fontSize = 22, fontWeight = 700, color = "#1f2a37"))
+p_int$x$opts$tooltip <- list(trigger = "item", textStyle = list(fontSize = 13, fontFamily = "Inter, system-ui, sans-serif"))
+p_int$x$opts$textStyle <- list(fontFamily = "Inter, system-ui, sans-serif")   # the site font for all chart text
+p_int$x$opts$backgroundColor <- "#ffffff"
+# Source note under the map, at the map's left edge.
+p_int$x$opts$graphic <- list(list(type = "text", left = 212, bottom = 76,
+  style = list(text = "Source: PRIMAP-hist v2.2 (to 2018), OWID / Global Carbon Budget (2019–2024). Grey = no data.",
+               fill = "#666666", fontSize = 10, fontFamily = "Inter, system-ui, sans-serif")))
+
+p_int <- p_int |>
   onRender("
     function(el, x, d) {
-      // ---- Inter, the site font: load it, then let plotly re-measure its text ----
-      var font = document.createElement('link');
-      font.rel = 'stylesheet';
-      font.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
-      font.onload = function() { document.fonts.load('400 12px Inter').then(function() { Plotly.Plots.resize(el); }); };
-      document.head.appendChild(font);
+      var chart = echarts.getInstanceByDom(el);
 
       // ---- Styles for the custom controls ----
       var css = document.createElement('style');
@@ -259,7 +301,7 @@ p_int <- plot_geo() |>
         .ctl .zoom { font-size: 18px; line-height: 1; padding: 0; width: 32px; height: 32px; min-width: 32px; border-radius: 4px; }
         .zoom-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; justify-content: flex-end; }
         .zoom-row .ctl-label { margin: 0 4px 0 0; }
-        /* Year slider starts at the map edge (plotly margin l 212), so the left control column can run full height */
+        /* Year slider starts at the map edge (series left 212), so the left control column can run full height */
         .ctl-bottom { position: absolute; left: 212px; right: 24px; bottom: 24px; z-index: 5; display: flex;
                       align-items: center; gap: 14px; }
         .ctl .play { min-width: 112px; }   /* same width for Play and Pause, so the slider does not jump */
@@ -272,7 +314,7 @@ p_int <- plot_geo() |>
                                  background: #fff; border: 5px solid #2b6cb0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
         .ctl input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff;
                                  border: 5px solid #2b6cb0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
-        /* Left column: metric dropdown, the Find similar emitters bar, zoom buttons */
+        /* Left column: metric dropdown, the Find similar emitters bar */
         .sim { position: absolute; left: 16px; top: 16px; width: 185px; z-index: 5; }
         .sim-title { font-size: 14px; font-weight: 700; margin: 18px 0 4px; }
         .sim-help { font-size: 12px; line-height: 1.35; color: #44546a; margin: 0 0 10px; }
@@ -299,7 +341,7 @@ p_int <- plot_geo() |>
         return n;
       }
 
-      // ---- Controls: the dropdown and zoom buttons go in the left column (built below); download stays top right ----
+      // ---- Controls: the dropdown goes in the left column (built below); download and zoom stay top right ----
       var top = make('div', 'ctl ctl-top');
       var selBox = make('div');
       var selLabel = make('label', 'ctl-label', 'Select what you want to view:');
@@ -332,27 +374,50 @@ p_int <- plot_geo() |>
         if (m === 2) return v.toLocaleString(undefined, {maximumFractionDigits: 2});
         return v >= 100 ? Math.round(v).toLocaleString() : v.toLocaleString(undefined, {maximumFractionDigits: 1});
       }
+
+      // ---- Colors: the R color stops (positions on the sqrt scale, 0 to 1), interpolated in RGB ----
+      function rgb(hex) { return [1, 3, 5].map(function(i) { return parseInt(hex.substr(i, 2), 16); }); }
+      function colorAt(m, t) {
+        var s = d.stops[m], i = 0;
+        t = Math.min(1, Math.max(0, t));
+        while (i < s.pos.length - 2 && t > s.pos[i + 1]) i++;
+        var f = (t - s.pos[i]) / (s.pos[i + 1] - s.pos[i]), a = rgb(s.col[i]), b = rgb(s.col[i + 1]);
+        f = Math.min(1, Math.max(0, f));
+        return 'rgb(' + a.map(function(c, k) { return Math.round(c + (b[k] - c) * f); }).join(',') + ')';
+      }
+
+      // Redraw the countries: color by value, yellow for the current 'similar emitters' matches, grey (left out) = no data.
+      // The tooltip text is stored on each country, so hovering needs no lookups.
+      var hits = {};
+      function recolor() {
+        var m = +sel.value, yi = +rng.value, year = d.years[yi], row = d.values[d.metrics[m]][yi];
+        var top = Math.sqrt(d.zmax[m]), data = [];
+        for (var i = 0; i < d.iso.length; i++) {
+          var v = row[i];
+          if (typeof v !== 'number') continue;
+          var hl = hits[d.iso[i]];
+          data.push({name: d.iso[i], value: v, tip: fmt(v, m) + ' ' + d.units[m], itemStyle: hl
+            ? {areaColor: d.highlight, borderColor: '#8a6400', borderWidth: 0.6}
+            : {areaColor: colorAt(m, Math.sqrt(Math.max(v, 0)) / top)}});
+        }
+        chart.setOption({series: [{data: data}]});
+      }
+      chart.setOption({tooltip: {formatter: function(p) {
+        var name = d.names[p.name] || p.name, year = d.years[+rng.value];
+        return '<b>' + name + '</b><br>' + year + '<br>' + (p.data && p.data.tip ? p.data.tip : 'No data');
+      }}});
+
       // One update function reads BOTH controls every time.
       function update() {
         var m = +sel.value, yi = +rng.value, year = d.years[yi];
-        var row = d.values[d.metrics[m]][yi], z = [], txt = [];
-        for (var i = 0; i < d.iso.length; i++) {
-          var v = row[i], ok = (typeof v === 'number');
-          z.push(ok ? Math.sqrt(v) : null);   // sqrt scale; null = no data, shown grey (not zero)
-          txt.push('<b>' + d.names[i] + '</b><br>' + year + '<br>' +
-                   (ok ? fmt(v, m) + ' ' + d.units[m] : 'No data'));
-        }
         lab.textContent = year;
         var pct = yi / (d.years.length - 1) * 100;   // filled part of the slider track
         rng.style.background = 'linear-gradient(to right, #2b6cb0 ' + pct + '%, #cbd5e1 ' + pct + '%)';
         // Per-capita is capped (see cap_p in R): values above zmax get the darkest colour, so say so in the legend title.
-        var cbTitle = d.units[m] + (d.capped[m] ? '<br>(scale capped at ' + d.zmax[m] + ')' : '');
-        // Colors for this metric: green ramp below its break, orange above; greens only without a break (stops built in R by color_stops()).
-        var cs = d.stops[m].pos.map(function(p, i) { return [p, d.stops[m].col[i]]; });
-        Plotly.restyle(el, {z: [z], text: [txt], zmax: [Math.sqrt(d.zmax[m])], colorscale: [cs]}, [0]);
-        Plotly.relayout(el, {'title.text': '<b>' + d.labels[m] + ' by country, ' + year + '</b>'});
-        drawBar(m, cbTitle.replace('<br>', ' '));
-        showSimilar();   // keep the highlight in step when the year or metric changes
+        var cbTitle = d.units[m] + (d.capped[m] ? ' (scale capped at ' + d.zmax[m] + ')' : '');
+        chart.setOption({title: {text: d.labels[m] + ' by country, ' + year}});
+        drawBar(m, cbTitle);
+        showSimilar();   // recolors the map, keeping the highlight in step when the year or metric changes
       }
 
       // ---- Left: 'Similar emitters' color bar. Hover or drag along it; countries near that value turn yellow ----
@@ -398,30 +463,31 @@ p_int <- plot_geo() |>
       // A country matches when its color is within BAND of the picked point (the same idea as the home-page map).
       var pos = null, BAND = 0.04;
       function showSimilar() {
+        hits = {};
         if (pos === null) {
           handle.style.display = 'none';
           out.textContent = '';
-          Plotly.restyle(el, {locations: [[]], z: [[]]}, [1]);
+          recolor();
           return;
         }
         var m = +sel.value, yi = +rng.value, row = d.values[d.metrics[m]][yi], top = Math.sqrt(d.zmax[m]);
-        var picked = Math.pow(pos * top, 2), hits = [];
+        var picked = Math.pow(pos * top, 2), found = [];
         for (var i = 0; i < d.iso.length; i++) {
           var v = row[i];
           if (typeof v !== 'number') continue;
-          if (Math.abs(Math.min(Math.sqrt(Math.max(v, 0)) / top, 1) - pos) <= BAND) hits.push(i);
+          if (Math.abs(Math.min(Math.sqrt(Math.max(v, 0)) / top, 1) - pos) <= BAND) found.push(i);
         }
-        hits.sort(function(a, b) { return row[b] - row[a]; });
+        found.sort(function(a, b) { return row[b] - row[a]; });
+        found.forEach(function(i) { hits[d.iso[i]] = true; });
         handle.style.display = 'block';
         handle.style.bottom = (pos * 100) + '%';
         bar.setAttribute('aria-valuenow', Math.round(picked));
-        var names = hits.slice(0, 6).map(function(i) { return d.names[i]; }).join(', ');
+        var names = found.slice(0, 6).map(function(i) { return d.names[d.iso[i]]; }).join(', ');
         out.innerHTML = '';
         out.appendChild(make('b', '', 'About ' + fmt(picked, m) + ' ' + d.units[m] + ': '));
-        out.appendChild(document.createTextNode(hits.length === 0 ? 'no countries' :
-          names + (hits.length > 6 ? ' and ' + (hits.length - 6) + ' more' : '')));
-        Plotly.restyle(el, {locations: [hits.map(function(i) { return d.iso[i]; })],
-                            z: [hits.map(function() { return 1; })]}, [1]);
+        out.appendChild(document.createTextNode(found.length === 0 ? 'no countries' :
+          names + (found.length > 6 ? ' and ' + (found.length - 6) + ' more' : '')));
+        recolor();
       }
       function pick(e) {
         var r = bar.getBoundingClientRect();
@@ -459,48 +525,34 @@ p_int <- plot_geo() |>
       });
       rng.addEventListener('pointerdown', stopPlay);   // grabbing the slider takes over from Play
 
-      // ---- Zoom buttons: change the map scale; update() never touches it, so zoom survives slider and dropdown ----
+      // ---- Zoom buttons: change the map zoom; update() never touches it, so zoom survives slider and dropdown ----
       var zoom = 1;
       function setZoom(z) {
         zoom = Math.min(8, Math.max(1, z));
-        var u = {'geo.projection.scale': zoom};
-        if (zoom === 1) { u['geo.center.lon'] = 0; u['geo.center.lat'] = 15; }   // back to the full-world view
-        Plotly.relayout(el, u);
+        var opt = {zoom: zoom};
+        if (zoom === 1) opt.center = null;   // back to the full-world view
+        chart.setOption({series: [opt]});
       }
       zoomIn.addEventListener('click', function() { setZoom(zoom * 1.5); });
       zoomOut.addEventListener('click', function() { setZoom(zoom / 1.5); });
 
-      // ---- Download button: saves the map (with its title and legend) as a PNG ----
+      // ---- Download button: saves the map (with its title and source note) as a PNG ----
       dl.addEventListener('click', function() {
-        var m = +sel.value, year = d.years[+rng.value];
-        Plotly.downloadImage(el, {format: 'png', width: 1600, height: 900, scale: 2,
-                                  filename: 'map_' + d.metrics[m] + '_' + year});
+        var m = +sel.value, year = d.years[+rng.value], a = document.createElement('a');
+        a.href = chart.getDataURL({type: 'png', pixelRatio: 2, backgroundColor: '#fff'});
+        a.download = 'map_' + d.metrics[m] + '_' + year + '.png';
+        a.click();
       });
 
       update();
     }
-  ", data = payload)
+  ", data = payload) |>
+  onRender(.load_font_js)   # loads Inter (charts/a_generations/echarts_helpers.r), then redraws
 
-# selfcontained = TRUE needs pandoc. If it is not installed, look for the copy that ships with Quarto
-# (found through the `quarto` command on the PATH, so no fixed folder is assumed).
-if (!rmarkdown::pandoc_available()) {
-  quarto <- Sys.which("quarto")
-  if (nzchar(quarto)) {
-    quarto_dir <- dirname(normalizePath(quarto))
-    found <- list.files(dirname(quarto_dir), pattern = "^pandoc(\\.exe)?$", recursive = TRUE, full.names = TRUE)
-    # Quarto keeps pandoc in bin/tools/<arch>/ on some systems and bin/tools/ on others; prefer one that runs here.
-    for (f in found) {
-      if (system2(f, "--version", stdout = FALSE, stderr = FALSE) == 0) {
-        Sys.setenv(RSTUDIO_PANDOC = dirname(f))
-        break
-      }
-    }
-  }
-  if (!rmarkdown::pandoc_available()) {
-    stop("saveWidget(selfcontained = TRUE) needs pandoc. Install pandoc (https://pandoc.org) or Quarto and rerun.")
-  }
-}
-
-saveWidget(p_int, "charts/b_countries_now/02_choropleth.html", selfcontained = TRUE)
+# Saved directly, not through save_echart(): its theme re-initialises the chart and drops the registered world map
+# (see charts/e_home/03_world_map.r). The font is set above instead.
+if (!rmarkdown::pandoc_available()) Sys.setenv(RSTUDIO_PANDOC = file.path(dirname(Sys.which("quarto")), "tools"))
+saveWidget(p_int, file.path(getwd(), "charts/b_countries_now/02_choropleth.html"), selfcontained = TRUE)
 # saveWidget leaves its temporary support folder behind; the HTML file does not use it.
 unlink("charts/b_countries_now/02_choropleth_files", recursive = TRUE)
+message("HTML size: ", round(file.size("charts/b_countries_now/02_choropleth.html") / 1e6, 1), " MB")

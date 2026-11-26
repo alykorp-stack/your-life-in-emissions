@@ -19,6 +19,12 @@ execute:
 - more like a guide than a report to find that
 
 
+Among the universe of packages that can be used to make charts in R, for this project we decided to use echarts4r.
+
+
+
+
+
 ## Data sources
 
 *Placeholder: table built from `data/sources.csv` (dataset, publisher, version, URL, access date, license, charts that use it).*

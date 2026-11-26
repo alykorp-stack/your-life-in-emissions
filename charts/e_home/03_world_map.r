@@ -2,14 +2,14 @@
 #
 # Choropleth with a gas choice (CO2 / CH4), a measure choice (annual / per person) and a year slider with a play button.
 # CH4 is in CO2-equivalent (GWP100 = 27.9), so both gases are on the warming scale.
-# The plotly map on the Explore page (charts/b_countries_now/02_choropleth.r) stays as it is; geometry and ISO fixes match it.
+# The CO2 map on the home page (charts/b_countries_now/02_choropleth.r) is a separate chart; geometry and ISO fixes match it.
 # Data: data/emissions_country_year.csv, data/country_groups.csv, data/raw/natural_earth/ne_50m_admin_0_countries.geojson
 # Run from the project root:  Rscript charts/e_home/03_world_map.r
 # Saves: charts/e_home/03_world_map.png (static) and charts/e_home/03_world_map.html (interactive)
 #
 # Step 1: static ggplot (my-dataviz house style): CH4 in 2024 (the CO2 version already exists as 02_choropleth.png).
 # Step 2: interactive echarts4r map. The world shapes are simplified to keep the HTML small, and the map is drawn
-#         from those shapes inside the file, so it works offline (unlike the plotly version).
+#         from those shapes inside the file, so it works offline.
 #         One update() reads all three controls every time, so changing one never resets the others.
 
 library(tidyverse)
@@ -186,7 +186,7 @@ p <- p |>
       var chart = echarts.getInstanceByDom(el);
       window.mapNames = d.names;
 
-      // ---- Styles for the controls (same look as the plotly map) ----
+      // ---- Styles for the controls (same look as the CO2 map, 02_choropleth.r) ----
       var css = document.createElement('style');
       css.textContent = `
         .ctl { font-family: Inter, system-ui, sans-serif; color: #173E38; }
