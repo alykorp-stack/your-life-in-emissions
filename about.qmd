@@ -5,13 +5,26 @@ execute:
   warning: false
 ---
 
-## Why we are doing it
+## Why we are doing it and why it's relevant
+
+Greenhouse gases warm the planet according to how much has built up in the atmosphere. Yet most public attention goes to annual rankings, which leave out how long the problem has been building, how recent most of it is, and how much the ranking depends on time frame. With this in mind it's also important to know that not all greenhouse gases are the same. Some take 12 years to degrade. Some can take centuries. 
+
+Taking CO2 for example, this gas is naturally present throughout the atmosphere and plays an essential role in Earth's natural processes. Through processes such as respiration, decomposition, and volcanic activity, CO2 is being constantly released and absorbed as part of the global carbon cycle. Its presence in the atmosphere is therefore not inherently harmful. 
+
+However, the Industrial Revolution marked an important turning point of this cycle. The burning of fossil fuels, alongside deforestation and industrial expansion, introduced CO2 into the atmosphere at unexpected rates, disrupting the natural balance between its release and absorption. As a result CO2 became accumulating in the atmosphere faster than natural systems could remove it, intensifying the greenhouse effect and contributing to global warming. 
 
 
+Although the accumulation of greenhouse gases affects the whole planet, the responsibility for these increasing emissions at unprecedented speeds is not shared equally. Different countries have contributed to atmospheric CO2 levels at different rates and across different periods of history. Looking at these differences helps us identify where emissions are coming from today, and also which contries have more responsibility for this over time. 
 
+In 2024, China released 33.4% of the world’s CO2 and the United States 13.1%. However, if we count all the CO2 emitted since 1850, the United States takes the lead with 25.8% of the entire worlds emissions, and China is second with 15.5%.
 
-## Why its relevant
+This matters because countries that industrialized early, such as the United States, the United Kingdom, Germany and France, began burning coal, oil and gas more than a century before countries whose emissions grew quickly only in recent decades. Whether we look at the present or at the whole record is central to debates about climate justice, about who should act first, and about who should pay for cutting emissions. An annual ranking and a historical ranking are both true, but they tell different stories. In this report we try to show both at the same time.
 
+Our project, Your Life in Emissions, connects that record to a visitor's birth year to make it personal. A table of gigatonnes is hard to relate to, but the same record is easier to picture when it is tied your own life path. Half of all CO2 released since 1850 had been emitted by 1994, and someone born in 1988 has lived through 58% of it. Emissions in 2024 are 1.7 times what they were in 1988. Most of the CO2 is recent, but it is less clear what that means for who is responsible, or whether past sharp changes in emissions lasted.
+
+We focus on carbon dioxide (CO2) and methane (CH4) because they behave so differently. CO2 is emitted in by far the largest quantity, about 38 Gt in 2024, and it stays in the atmosphere for centuries. Methane is emitted in much smaller amounts, about 0.34 Gt in 2024, roughly 1/114 of the CO2 by mass. But a tonne of methane traps far more heat than a tonne of CO2, about 28 times as much over 100 years (its global warming potential, GWP100 = 27.9), even though it breaks down in the atmosphere within about a decade. To compare the two on one scale we convert methane to CO2 equivalent (CO2e). That turns 0.34 Gt of methane into 9.4 Gt CO2e, about a fifth of the combined total in 2024 (20%). Methane is small by mass but not by warming, and after CO2 it is the largest contributor to human-caused warming, so we include it alongside CO2.
+
+To let people test these questions on themselves, have built this Quarto website in which a visitor can browse through the information and read about the conclusions we have reached, but can also type a birth year and, through scrollytelling, see every chart redraw for their lifetime. It covers eight different parts. It covers the whole record of emissions, includes when their life started and the progress since then, historical events, comparisions between countries, and more.
 
 
 ## The process
@@ -27,12 +40,22 @@ Among the universe of packages that can be used to make charts in R, for this pr
 
 ## Data sources
 
-*Placeholder: table built from `data/sources.csv` (dataset, publisher, version, URL, access date, license, charts that use it).*
+Every number on the site comes from the cleaned tables in `data/`, which are built from the sources below.
 
-```{r}
-#| label: sources-table
-# TODO: read data/sources.csv and show with knitr::kable().
-```
+| Data | Source | Version / date | Years used | Used for |
+|---|---|---|---|---|
+| CO2 and CH4 emissions by country (excluding land use) | [PRIMAP-hist](https://www.pik-potsdam.de/paris-reality-check/primap-hist/), Gütschow et al., Potsdam Institute for Climate Impact Research | v2.2 (January 2021), `HISTCR` scenario, category `IPCM0EL` | 1850-2018 | Historical backbone of all emissions figures |
+| Annual CO2 emissions by country | [Our World in Data](https://ourworldindata.org/grapher/annual-co2-emissions-per-country), from the Global Carbon Project's Global Carbon Budget | Global Carbon Budget v15 (2025), downloaded October 14, 2026 | 2018-2024 | Growth since 2018, used to extend CO2 past PRIMAP |
+| Methane (CH4) emissions excluding LULUCF (`EN.GHG.CH4.MT.CE.AR5`) | [World Bank, World Development Indicators](https://data.worldbank.org/indicator/EN.GHG.CH4.MT.CE.AR5), from EDGAR (JRC, European Commission) | Updated October 8, 2026 | 2018-2024 | Growth since 2018, used to extend CH4 past PRIMAP |
+| GHG emissions by sector and country | [EDGAR 2025](https://edgar.jrc.ec.europa.eu/report_2025), JRC/IEA, *GHG emissions of all world countries, 2025 Report* | EDGAR_2025_GHG | 2018-2024 | CH4 for Taiwan, Anguilla, Cook Islands and St Helena (not in the World Bank file) |
+| Population | [Our World in Data](https://ourworldindata.org/grapher/population), from HYDE, Gapminder and UN World Population Prospects | Updated July 15, 2024, downloaded October 14, 2026 | 1850-2023 | Per-person figures |
+| Population, total (`SP.POP.TOTL`) | [World Bank, World Development Indicators](https://data.worldbank.org/indicator/SP.POP.TOTL), from UN World Population Prospects and national statistical offices | Updated October 8, 2026 | 2023-2024 | Growth used to extend population to 2024 |
+| GDP, current US$ (`NY.GDP.MKTP.CD`) | [World Bank, World Development Indicators](https://data.worldbank.org/indicator/NY.GDP.MKTP.CD) | Updated October 8, 2026 | 1960-2024 | Emissions per dollar of GDP |
+| Country regions and income groups | [World Bank](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups) country metadata, plus a few territories added by hand | Updated October 8, 2026 | | Separating countries from aggregates such as World or the EU |
+| Global warming potential and lifetime of CO2 and CH4 | [IPCC AR6 Working Group I](https://www.ipcc.ch/report/ar6/wg1/), Table 7.SM.7 | 2021 | | Converting CH4 to CO2 equivalent (GWP100 = 27.9) |
+| Generation birth years | [Pew Research Center](https://www.pewresearch.org/short-reads/2019/01/17/where-millennials-end-and-generation-z-begins/) | 2019 definitions; Gen Alpha set to 2013-2024 | | Grouping lifetimes by generation |
+
+: {tbl-colwidths="[22,28,18,10,22]"}
 
 ## How emissions are attributed to countries that no longer exist
 
