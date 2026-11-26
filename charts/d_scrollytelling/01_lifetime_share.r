@@ -121,7 +121,8 @@ e$x$opts$title <- list(list(text = headline, subtext = subtitle, left = 0, textS
 for (i in 1:2) {
   g <- c("CO2", "CH4")[i]
   e$x$opts$series[[i]]$markPoint <- list(
-    symbolSize = 10, itemStyle = list(color = gasColors[[g]]),
+    symbol = "circle",   # the default "pin" sits above its point; a circle is centred on the line
+    symbolSize = 10, itemStyle = list(color = gasColors[[g]], borderColor = "#fff", borderWidth = 1.5),
     label = list(show = TRUE, formatter = paste0(g, " halfway: ", halfway$year[halfway$gas == g]), color = gasColors[[g]],
                  position = if (g == "CO2") "right" else "left", offset = list(0, if (g == "CO2") 14 else -14), fontSize = 12),
     data = list(list(coord = list(halfway$year[halfway$gas == g],
@@ -156,7 +157,9 @@ e <- e |> htmlwidgets::onRender("
                              data: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100].filter(function(a) { return birth + a <= d.last; })
                                .map(function(a) { return {xAxis: birth + a, name: 'age ' + a}; })},
                   markArea: {silent: true, itemStyle: {color: 'rgba(169,201,184,0.30)'},
-                             label: {show: true, position: 'insideTopLeft', formatter: 'Your lifetime', color: '#48625E'},
+                             // above the plot, so the white age lines never cross it
+                             label: {show: true, position: 'top', distance: 6, formatter: 'Your lifetime', color: '#48625E',
+                                     fontWeight: 600},
                              data: [[{xAxis: birth}, {xAxis: d.last}]]}}, {}]
       });
     }

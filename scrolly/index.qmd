@@ -40,10 +40,12 @@ ojs_define(world = world, ev = ev, lead = lead, gens = gens)
 
 ```{=html}
 <style>
-  .birth-box { position: sticky; top: 10px; width: fit-content; margin: 0.5rem auto 1.2rem; z-index: 1000; background: #fff; border: 2px solid #117B73; border-radius: 12px;
-               padding: 6px 12px; box-shadow: 0 4px 14px rgba(23, 62, 56, 0.18); font-family: 'Inter', sans-serif; }
-  .birth-box label { font-weight: 700; color: #173E38; margin-right: 8px; }
-  .birth-box input { width: 80px; font-size: 16px; font-weight: 700; color: #173E38; }
+  /* compact, rectangular box: small enough that it stays above the charts (see the stage's top padding below) */
+  .birth-box { position: sticky; top: 8px; width: fit-content; margin: 0.5rem auto 1.2rem; z-index: 1000; background: #fff; border: 1.5px solid #117B73; border-radius: 5px;
+               padding: 2px 10px; box-shadow: 0 2px 8px rgba(23, 62, 56, 0.16); font-family: 'Inter', sans-serif; }
+  .birth-box form { --label-width: auto; width: auto; max-width: none; display: flex; align-items: center; margin: 0; }
+  .birth-box label { font-weight: 700; font-size: 13px; color: #173E38; margin-right: 8px; width: auto; padding: 0; }
+  .birth-box input { width: 64px; font-size: 14px; font-weight: 700; color: #173E38; padding: 1px 4px; }
   .chart-frame { width: 100%; height: 78vh; border: 0; background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(23, 62, 56, 0.10); }
   .cr-section .sticky-col .sticky-col-stack .sticky { width: 100%; pointer-events: none; }
   .cr-section .sticky-col .sticky-col-stack .sticky.cr-active { pointer-events: auto; }
@@ -67,10 +69,12 @@ ojs_define(world = world, ev = ev, lead = lead, gens = gens)
   .cr-section .narrative-col .trigger .narrative p { font-size: 1.12rem; color: #304B47; }
   .cr-section .narrative-col .trigger .narrative strong { color: var(--forest); }
   /* one continuous stage: charts cross-fade with a gentle zoom; the outgoing chart recedes, the incoming one settles in */
-  .cr-section .sticky-col .sticky-col-stack .sticky { width: 100%; padding: 2.5vh 2vw; box-sizing: border-box;
+  /* top padding clears the navbar (67px, it slides back in when scrolling up) and the sticky birth-year box (ends at 64px),
+     so neither covers a chart's title; the chart height below fits the rest of the screen */
+  .cr-section .sticky-col .sticky-col-stack .sticky { width: 100%; padding: 84px 2vw 2.5vh; box-sizing: border-box;
       transform: scale(0.965); transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.9s cubic-bezier(.22,.8,.3,1); will-change: opacity, transform; }
   .cr-section .sticky-col .sticky-col-stack .sticky.cr-active { transform: scale(1); }
-  .chart-frame { height: 84vh; }
+  .chart-frame { height: calc(100dvh - 84px - 5vh); }
   /* opening overview: all eight charts as a contact sheet */
   .overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: 100%; }
   .overview figure { margin: 0; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 18px rgba(23,62,56,0.12); border-bottom: 4px solid var(--teal); }
@@ -181,16 +185,27 @@ Then switch **Measure** to *Emissions per person*. The ranking changes completel
 
 ## Who led, and by how much
 
-Which country emitted the most CO2 in each year of your life, and how close was the next one? Each line is one country's yearly emissions, and its name sits at the right end of the line. The countries shown are the ones that were the largest or second largest emitter in at least one year of your life. @cr-leaders
+Which country emitted the most CO2 in each year of your life, and how close was the next one? Each frame is one year: the two dots are the largest and second largest emitter, and the bar between them is the gap. Press Play to watch the gap grow or shrink. @cr-leaders
 
 ```{ojs}
-runs = { const out = []; for (const r of leaders.filter(r => r.year >= birth).sort((a, b) => a.year - b.year)) { const l = out[out.length - 1]; if (l && l.country === r.country) l.years++; else out.push({country: r.country, years: 1}); } return out; }
-md`The largest CO2 emitter of your lifetime was ${runs.map(r => `**${r.country}** (${r.years} ${r.years === 1 ? "year" : "years"})`).join(", then ")}.`
+runs = { const out = []; for (const r of leaders.filter(r => r.year >= birth).sort((a, b) => a.year - b.year)) { const l = out[out.length - 1]; if (l && l.country === r.country) l.to = r.year; else out.push({country: r.country, from: r.year, to: r.year}); } return out; }
+// "During your lifetime, the United States led from 1988 to 2005. China has led from 2006 through 2024, the latest year shown."
+leadText = {
+  const the = c => (["United States", "United Kingdom", "Netherlands", "Czech Republic", "United Arab Emirates", "Philippines"].includes(c) ? "the " : "") + `**${c}**`;
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const past = r => r.from === r.to ? `led in ${r.from}` : `led from ${r.from} to ${r.to}`;
+  const now = r => r.from === r.to ? `has led in ${r.to}, the latest year shown` : `has led from ${r.from} through ${r.to}, the latest year shown`;
+  const lastRun = runs[runs.length - 1];
+  if (runs.length === 1) return `During your lifetime, ${the(lastRun.country)} ${now(lastRun)}.`;
+  const earlier = runs.slice(0, -1).map((r, k) => k === 0 ? `During your lifetime, ${the(r.country)} ${past(r)}.` : `Then ${the(r.country)} ${past(r)}.`);
+  return [...earlier, `${cap(the(lastRun.country))} ${now(lastRun)}.`].join(" ");
+}
+md`${leadText}`
 ```
 
-**How to read it.** The higher a line, the more that country emitted in that year. Where one line crosses another, the lead changed hands. The space between two lines is the gap: a wide gap means the leader was far ahead, and lines that run close together mean a tight race. Hover a year to see every country's number.
+**How to read it.** The axis stays fixed at 0 to 15 billion tonnes (Gt) a year, so a dot further right means more emissions and a longer bar means a bigger lead. When the two dots swap places, the lead changed hands; a short bar means a tight race. Use the slider to jump to any year.
 
-**Why it matters.** A ranking only tells you who is first. The lines also show how big the lead was and how quickly it moved, which a list of names cannot. They show that the leader is not fixed: China overtook the United States in 2006, so anyone born before then has seen the lead change hands. Where the lines are heading is where most of today's emissions come from, and that is where changes in emissions now have the largest effect.
+**Why it matters.** A ranking only tells you who is first. The gap shows how big the lead was and how quickly it moved, which a list of names cannot. It also shows that the leader is not fixed: China overtook the United States in 2006, so anyone born before then has seen the lead change hands. Since then the gap has widened to almost 8 Gt a year, as China's emissions kept rising and those of the United States fell.
 
 Past states are assigned to today's borders, so the Soviet Union appears as Russia.
 

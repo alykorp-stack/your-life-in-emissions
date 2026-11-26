@@ -4,7 +4,6 @@ project:
     - index.qmd
     - scrolly/index.qmd
     - explore.qmd
-    - whats-next.qmd
     - about.qmd
   resources:
     - charts/**/*.html
@@ -17,8 +16,6 @@ website:
         text: Your life
       - href: explore.qmd
         text: Explore
-      - href: whats-next.qmd
-        text: What's next
       - href: about.qmd
         text: About
   page-footer: "Data: see About / methodology"

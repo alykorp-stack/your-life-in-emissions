@@ -18,16 +18,26 @@ emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
 ## Who emits the most today
 
 ::: {.column-screen-right style="padding-right: 2rem;"}
-<iframe src="charts/b_countries_now/03_top5_share_area.html" title="Share of world CO2 emissions: the top five emitters and the rest of the world, 1850-2024" style="width:100%;height:600px;border:0;"></iframe>
+<iframe src="charts/b_countries_now/03_top5_share_area.html" title="World CO2 emissions: the top four emitters, the UK and the rest of the world, 1850-2024" style="width:100%;height:600px;border:0;"></iframe>
 :::
 
-*Share of world CO2 emissions: the five largest emitters today and the rest of the world. Drag the period slider to choose the years.*
+*World CO2 emissions: the four largest emitters today, the UK and the rest of the world. Switch between amount and share, and drag the period slider to choose the years.*
+
+**How to read the Share view.** Each year adds up to 100%, but that 100% is only that year's world total, and the total changed a lot over time. In 1850 the world emitted about 0.2 billion tonnes (Gt) of CO2, and the United Kingdom's 0.12 Gt was 55% of it. In 2024 the world emitted 38.4 Gt, and China's 12.8 Gt was 33%. So the UK's band in 1850 looks bigger than China's band today, even though China now emits about 100 times more CO2 than the UK did then. Use Share to compare countries within the same year, and Amount to compare across years.
 
 ## Top countries vs. the rest of the world
 
 <iframe src="charts/b_countries_now/01_top_x_vs_rest.html" style="width:100%;height:600px;border:0;"></iframe>
 
-*Top X countries vs. the rest of the world.*
+*In 2024, just three countries (China, the United States and India) emitted more than half of the world's CO2 (54%). The 190 countries outside the top 10 emitted 0.15% each on average.*
+
+## Who emitted it
+
+::: {.column-screen-right style="padding-right: 2rem;"}
+<iframe src="charts/d_scrollytelling/03_countries_lifetime.html" title="Which countries emitted the most since a chosen birth year" style="width:100%;height:680px;border:0;"></iframe>
+:::
+
+*Which countries emitted the most since the birth year you choose. The list on the left ranks every country; click a name to show or hide its line.*
 
 ## Pick your countries
 
@@ -55,23 +65,3 @@ emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
 <iframe src="charts/c_leaders_over_time/03_per_capita_ranked.html" title="Top 20 countries by emissions per person, against the world average" style="width:100%;height:680px;border:0;"></iframe>
 
 *Placeholder: the 20 countries with the highest emissions per person in a year, against the world average. Switch the gas or move the year slider. Kuwait's 1991 spike is the Gulf War oil-well fires.*
-
-## Comparing everything
-
-```{r}
-#| label: parallel-coords
-# TODO: chart 04_parallel_coordinates was deleted from the working tree; rebuild it here or restore it.
-# Axes: total, cumulative, per capita, emissions per GDP. Needs data/parallel_coords_latest.csv.
-```
-
-*Comparing everything: parallel coordinates across total, cumulative, per capita and emissions per GDP.*
-
-## Gases beyond CO2
-
-```{r}
-#| label: gas-trends
-# TODO: global (later national) trend per gas. Needs data/emissions_long.csv (iso_code, year, gas, value).
-# Idea: checkbox per gas to superimpose lines, plus a year slider or dropdown.
-```
-
-*Multi-gas breakdown: CO2, methane, nitrous oxide and beyond, all converted to CO2-equivalent with the same GWP so gases can be compared side by side (placeholder: state the GWP used).*

@@ -1,3 +1,4 @@
 # Lessons
 
 - **Show actual data, not a derived curve.** For line charts, plot the real yearly values connected as-is. Do not smooth, average, or default to a cumulative running sum when the goal is to see how events affected the data (a cumulative line always looks like a smooth curve and hides dips). Use cumulative only when the chart is explicitly about totals.
+- **A 100% (share) chart hides a changing total.** When the whole grows or shrinks a lot over the period (world CO2 grew ~170x from 1850 to 2024), a share-only stacked area makes early bands look as big as today's, so readers take band size for amounts. Default to the actual amounts (stacked Gt), and offer share as a second view (a Share / Amount switch), or at least state the total. Raise this before building, even when the request says "percentage".

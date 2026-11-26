@@ -5,6 +5,20 @@ execute:
   warning: false
 ---
 
+## Why we are doing it
+
+
+
+
+## Why its relevant
+
+
+
+## The process
+- research questions 
+- more like a guide than a report to find that
+
+
 ## Data sources
 
 *Placeholder: table built from `data/sources.csv` (dataset, publisher, version, URL, access date, license, charts that use it).*
