@@ -148,7 +148,7 @@ tick_values <- list(
 stopifnot(map2_lgl(tick_values, metrics$brk, \(v, b) is.na(b) || b %in% v))
 
 # World shapes for the browser, simplified to about 0.05 degrees (~5 km): small states keep a shape and the file
-# stays small. Same steps as charts/e_home/03_world_map.r. The shapes are stored in the HTML, so the map works offline.
+# stays small. The shapes are stored in the HTML, so the map works offline.
 # st_simplify warns that lon/lat tolerances are in degrees; that is what we want here, so the warning is muted.
 sf_use_s2(FALSE)   # simplify in degrees, keeping shared borders intact
 world_simple <- world |>
@@ -550,7 +550,7 @@ p_int <- p_int |>
   onRender(.load_font_js)   # loads Inter (charts/a_generations/echarts_helpers.r), then redraws
 
 # Saved directly, not through save_echart(): its theme re-initialises the chart and drops the registered world map
-# (see charts/e_home/03_world_map.r). The font is set above instead.
+# The font is set above instead.
 if (!rmarkdown::pandoc_available()) Sys.setenv(RSTUDIO_PANDOC = file.path(dirname(Sys.which("quarto")), "tools"))
 saveWidget(p_int, file.path(getwd(), "charts/b_countries_now/02_choropleth.html"), selfcontained = TRUE)
 # saveWidget leaves its temporary support folder behind; the HTML file does not use it.

@@ -165,10 +165,130 @@ ul.task-list li input[type="checkbox"] {
 <section id="the-process" class="level2">
 <h2 class="anchored" data-anchor-id="the-process">The process</h2>
 <ul>
-<li>research questions</li>
-<li>more like a guide than a report to find that</li>
+<li><strong>Present-day borders.</strong> All history is assigned to today’s countries, and the figures for successor states before they split are modeled estimates (see above).</li>
+<li><strong>Where emissions are counted.</strong> All sources count emissions where they are produced, not where the goods are used. A country that makes goods for export carries those emissions; a country that imports them does not.</li>
+<li><strong>The underlying sources differ by country.</strong> In the <code>HISTCR</code> scenario, a country’s own report to the UNFCCC is used where one exists, and third-party estimates fill in the rest. So the original source behind the numbers is not the same for every country.</li>
+<li><strong>2019 to 2024 come from different sources.</strong> These years apply the newer sources’ trends to PRIMAP’s 2018 levels, and five places use the trend of a larger entity.</li>
+<li><strong>How methane is weighted.</strong> CH4 in CO2e depends on the time horizon chosen. We use the 100-year value of 27.9. Over 20 years, the value is 81.2 (<code>gases.csv</code>), which would make methane about three times as large compared with CO2.</li>
+<li><strong>Small countries in per-person rankings.</strong> Places with very small populations (for example Palau) can rank near the top per person.</li>
+<li><strong>GDP is in current US dollars.</strong> Because it is not adjusted for inflation or price levels, emissions per dollar can be compared between countries in the same year, but not across decades.</li>
+<li><strong>Population can break between sources.</strong> OWID’s long population series switches source in 1800 and in 1950, and it may show a break at those points.</li>
 </ul>
-<p>Among the universe of packages that can be used to make charts in R, for this project we decided to use echarts4r.</p>
+</section>
+<section id="how-the-site-was-built" class="level3">
+<h3 class="anchored" data-anchor-id="how-the-site-was-built">How the site was built</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 18%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>Version</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://www.r-project.org/">R</a></td>
+<td>4.6.1</td>
+<td>Cleaning the data and making every chart</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.tidyverse.org/">tidyverse</a> (dplyr, tidyr, readr, purrr, forcats)</td>
+<td>2.0.0</td>
+<td>Reading, filtering, reshaping and joining the data</td>
+</tr>
+<tr class="odd">
+<td><a href="https://readxl.tidyverse.org/">readxl</a></td>
+<td>1.5.0</td>
+<td>Reading the EDGAR Excel workbook</td>
+</tr>
+<tr class="even">
+<td><a href="https://vincentarelbundock.github.io/countrycode/">countrycode</a></td>
+<td>1.9.0</td>
+<td>Turning ISO codes into country names and removing groups that are not countries</td>
+</tr>
+<tr class="odd">
+<td><a href="https://ggplot2.tidyverse.org/">ggplot2</a></td>
+<td>4.0.3</td>
+<td>Static versions of the charts (PNG)</td>
+</tr>
+<tr class="even">
+<td><a href="https://wilkelab.org/cowplot/">cowplot</a></td>
+<td>1.2.0</td>
+<td>Chart themes</td>
+</tr>
+<tr class="odd">
+<td>ltc</td>
+<td>0.4.0</td>
+<td>Color palettes for the charts</td>
+</tr>
+<tr class="even">
+<td><a href="https://ggrepel.slowkow.com/">ggrepel</a></td>
+<td>0.9.8</td>
+<td>Chart labels that do not overlap</td>
+</tr>
+<tr class="odd">
+<td><a href="https://scales.r-lib.org/">scales</a></td>
+<td>1.4.0</td>
+<td>Number and axis formatting</td>
+</tr>
+<tr class="even">
+<td><a href="https://r-spatial.github.io/sf/">sf</a></td>
+<td>1.1.3</td>
+<td>Reading the Natural Earth country shapes for the world map</td>
+</tr>
+<tr class="odd">
+<td><a href="https://echarts4r.john-coene.com/">echarts4r</a></td>
+<td>0.5.0</td>
+<td>Interactive versions of the charts, built on Apache ECharts</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.htmlwidgets.org/">htmlwidgets</a></td>
+<td>1.6.4</td>
+<td>Saving the interactive charts as web pages and adding custom JavaScript</td>
+</tr>
+<tr class="odd">
+<td><a href="https://jeroen.r-universe.dev/jsonlite">jsonlite</a></td>
+<td>2.0.0</td>
+<td>Passing data from R to the interactive charts</td>
+</tr>
+<tr class="even">
+<td><a href="https://quarto.org/">Quarto</a></td>
+<td>1.10.18</td>
+<td>Building the website from Quarto documents</td>
+</tr>
+<tr class="odd">
+<td><a href="https://quarto.org/docs/interactive/ojs/">Observable JS (OJS)</a></td>
+<td>built into Quarto</td>
+<td>The birth-year input and the text that updates with it on the scrollytelling page</td>
+</tr>
+<tr class="even">
+<td><a href="https://closeread.dev/">closeread</a></td>
+<td>1.0.1</td>
+<td>Scrollytelling layout (a Quarto extension)</td>
+</tr>
+<tr class="odd">
+<td><a href="https://getbootstrap.com/">Bootstrap</a> Flatly theme</td>
+<td>built into Quarto</td>
+<td>Site layout and styling, with our own colors and fonts</td>
+</tr>
+<tr class="even">
+<td><a href="https://fonts.google.com/specimen/Inter">Inter</a></td>
+<td>Google Fonts</td>
+<td>Font for the site and the charts</td>
+</tr>
+<tr class="odd">
+<td><a href="https://git-scm.com/">Git</a> and <a href="https://pages.github.com/">GitHub Pages</a></td>
+<td></td>
+<td>Version control and hosting the site</td>
+</tr>
+</tbody>
+</table>
+</section>
 </section>
 <section id="data-sources" class="level2">
 <h2 class="anchored" data-anchor-id="data-sources">Data sources</h2>
@@ -193,7 +313,7 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td>CO2 and CH4 emissions by country (excluding land use)</td>
-<td><a href="https://www.pik-potsdam.de/paris-reality-check/primap-hist/">PRIMAP-hist</a>, Gütschow et al., Potsdam Institute for Climate Impact Research</td>
+<td><a href="https://doi.org/10.5281/zenodo.4479172">PRIMAP-hist</a>, Gütschow et al., Potsdam Institute for Climate Impact Research</td>
 <td>v2.2 (January 2021), <code>HISTCR</code> scenario, category <code>IPCM0EL</code></td>
 <td>1850-2018</td>
 <td>Historical backbone of all emissions figures</td>
@@ -261,6 +381,13 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Grouping lifetimes by generation</td>
 </tr>
+<tr class="odd">
+<td>Country outlines</td>
+<td><a href="https://github.com/nvkelso/natural-earth-vector">Natural Earth</a>, Admin 0 countries, 1:50m</td>
+<td>Public domain</td>
+<td></td>
+<td>World map</td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -268,19 +395,436 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="how-emissions-are-attributed-to-countries-that-no-longer-exist">How emissions are attributed to countries that no longer exist</h2>
 <p><em>Placeholder.</em></p>
 </section>
-<section id="how-the-site-was-built" class="level2">
-<h2 class="anchored" data-anchor-id="how-the-site-was-built">How the site was built</h2>
-<p><em>Placeholder: R, ggplot2, echarts4r, Quarto, OJS and closeread.</em></p>
-</section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
 <p><em>Placeholder: missing years, territorial vs consumption-based accounting, defunct states, population data only to 2023.</em></p>
 </section>
+<section id="appendix-data-dictionary" class="level2">
+<h2 class="anchored" data-anchor-id="appendix-data-dictionary">Appendix: data dictionary</h2>
+<p>Every table below is a file in the project’s <code>data/</code> folder. Mt CO2e means millions of tonnes of CO2 equivalent; for CO2 itself this is the same as millions of tonnes of CO2.</p>
+<section id="emissions_country_year.csv" class="level3">
+<h3 class="anchored" data-anchor-id="emissions_country_year.csv">emissions_country_year.csv</h3>
+<p>The master table: one row per country and year, 1850-2024 (200 countries, 35,000 rows).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 57%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Description</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>iso_code</code></td>
+<td>ISO 3166-1 alpha-3 country code</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>country</code></td>
+<td>Country name</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>year</code></td>
+<td>Year</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>co2_mt</code></td>
+<td>Annual CO2 emissions, excluding land use</td>
+<td>Mt CO2</td>
+</tr>
+<tr class="odd">
+<td><code>ch4_mtco2e</code></td>
+<td>Annual CH4 emissions, excluding land use, converted at GWP100 = 27.9</td>
+<td>Mt CO2e</td>
+</tr>
+<tr class="even">
+<td><code>co2_cum</code></td>
+<td>Cumulative CO2 emissions since 1850</td>
+<td>Mt CO2</td>
+</tr>
+<tr class="odd">
+<td><code>ch4_cum</code></td>
+<td>Cumulative CH4 emissions since 1850</td>
+<td>Mt CO2e</td>
+</tr>
+<tr class="even">
+<td><code>population</code></td>
+<td>Total population</td>
+<td>people</td>
+</tr>
+<tr class="odd">
+<td><code>gdp</code></td>
+<td>GDP in current US dollars, not adjusted for inflation</td>
+<td>US$</td>
+</tr>
+<tr class="even">
+<td><code>co2_per_capita</code></td>
+<td>CO2 emissions per person</td>
+<td>t per person</td>
+</tr>
+<tr class="odd">
+<td><code>ch4_per_capita</code></td>
+<td>CH4 emissions per person</td>
+<td>t CO2e per person</td>
+</tr>
+<tr class="even">
+<td><code>co2_per_gdp</code></td>
+<td>CO2 emissions per dollar of GDP</td>
+<td>kg per US$</td>
+</tr>
+<tr class="odd">
+<td><code>ch4_per_gdp</code></td>
+<td>CH4 emissions per dollar of GDP</td>
+<td>kg CO2e per US$</td>
+</tr>
+<tr class="even">
+<td><code>co2_share_annual</code></td>
+<td>Country’s share of world CO2 that year</td>
+<td>0 to 1</td>
+</tr>
+<tr class="odd">
+<td><code>ch4_share_annual</code></td>
+<td>Country’s share of world CH4 that year</td>
+<td>0 to 1</td>
+</tr>
+<tr class="even">
+<td><code>co2_share_cum</code></td>
+<td>Country’s share of world cumulative CO2 up to that year</td>
+<td>0 to 1</td>
+</tr>
+<tr class="odd">
+<td><code>ch4_share_cum</code></td>
+<td>Country’s share of world cumulative CH4 up to that year</td>
+<td>0 to 1</td>
+</tr>
+<tr class="even">
+<td><code>co2_rank_annual</code></td>
+<td>Rank by annual CO2 that year (1 = highest)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>ch4_rank_annual</code></td>
+<td>Rank by annual CH4 that year (1 = highest)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>co2_rank_cum</code></td>
+<td>Rank by cumulative CO2 up to that year (1 = highest)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>ch4_rank_cum</code></td>
+<td>Rank by cumulative CH4 up to that year (1 = highest)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>co2_rank_per_capita</code></td>
+<td>Rank by CO2 per person that year (1 = highest)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>ch4_rank_per_capita</code></td>
+<td>Rank by CH4 per person that year (1 = highest)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="emissions_global_year.csv" class="level3">
+<h3 class="anchored" data-anchor-id="emissions_global_year.csv">emissions_global_year.csv</h3>
+<p>World totals by year, 1850-2024: the sum of the countries in the master table.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 57%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Description</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>year</code></td>
+<td>Year</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>co2_mt</code></td>
+<td>World CO2 emissions that year</td>
+<td>Mt CO2</td>
+</tr>
+<tr class="odd">
+<td><code>ch4_mtco2e</code></td>
+<td>World CH4 emissions that year</td>
+<td>Mt CO2e</td>
+</tr>
+<tr class="even">
+<td><code>co2_cum</code></td>
+<td>World cumulative CO2 since 1850</td>
+<td>Mt CO2</td>
+</tr>
+<tr class="odd">
+<td><code>ch4_cum</code></td>
+<td>World cumulative CH4 since 1850</td>
+<td>Mt CO2e</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="top_emitter_by_year.csv" class="level3">
+<h3 class="anchored" data-anchor-id="top_emitter_by_year.csv">top_emitter_by_year.csv</h3>
+<p>The country with the largest annual emissions each year, for each gas.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 57%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Description</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>year</code></td>
+<td>Year</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>gas</code></td>
+<td><code>co2</code> or <code>ch4</code></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>iso_code</code></td>
+<td>ISO code of the largest emitter</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>country</code></td>
+<td>Name of the largest emitter</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>share</code></td>
+<td>Its share of the world total that year</td>
+<td>0 to 1</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="country_groups.csv" class="level3">
+<h3 class="anchored" data-anchor-id="country_groups.csv">country_groups.csv</h3>
+<p>Every code we might meet in the sources, with its region and income group. Used to keep aggregates out of country lists.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 57%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Description</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>iso_code</code></td>
+<td>ISO code, or the source’s code for an aggregate</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>country</code></td>
+<td>Name</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>region</code></td>
+<td>World Bank region (empty for aggregates)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>income_group</code></td>
+<td>World Bank income group (empty where not classified)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>is_aggregate</code></td>
+<td><code>TRUE</code> for groups such as World, the EU or income groups; <code>FALSE</code> for countries and territories</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="generations.csv" class="level3">
+<h3 class="anchored" data-anchor-id="generations.csv">generations.csv</h3>
+<p>Birth-year ranges for each generation, from the Pew Research Center. Gen Alpha ends at 2024, the last year of data.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 57%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Description</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>generation</code></td>
+<td>Generation name (Silent to Gen Alpha)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>start_birth_year</code></td>
+<td>First birth year in the generation</td>
+<td>year</td>
+</tr>
+<tr class="odd">
+<td><code>end_birth_year</code></td>
+<td>Last birth year in the generation</td>
+<td>year</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="events_impact.csv" class="level3">
+<h3 class="anchored" data-anchor-id="events_impact.csv">events_impact.csv</h3>
+<p>World events marked on the scrollytelling events chart. One row per event. Two policy milestones (the Kyoto Protocol and the Paris Agreement) are also in the table but are not shown on the site.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 57%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Description</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>event</code></td>
+<td>Event name</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>start</code></td>
+<td>First year of the event</td>
+<td>year</td>
+</tr>
+<tr class="odd">
+<td><code>end</code></td>
+<td>Last year of the event</td>
+<td>year</td>
+</tr>
+<tr class="even">
+<td><code>kind</code></td>
+<td><code>event</code>, or <code>policy</code> for the two policy milestones</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>category</code></td>
+<td>Type (geopolitics, economy, energy, health, policy)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>description</code></td>
+<td>One-sentence description</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="gases.csv" class="level3">
+<h3 class="anchored" data-anchor-id="gases.csv">gases.csv</h3>
+<p>How strongly each gas warms the planet compared with CO2, and how long it stays in the air (IPCC AR6, Table 7.SM.7).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 57%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Description</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>gas</code></td>
+<td><code>CO2</code> or <code>CH4</code></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>gwp20</code></td>
+<td>Warming of 1 tonne relative to 1 tonne of CO2 over 20 years</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>gwp100</code></td>
+<td>Warming of 1 tonne relative to 1 tonne of CO2 over 100 years</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>lifetime_years</code></td>
+<td>Time the gas stays in the atmosphere (empty for CO2, which has no single lifetime)</td>
+<td>years</td>
+</tr>
+<tr class="odd">
+<td><code>source</code></td>
+<td>Source of the values</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
 <div class="references-band column-screen">
-<section id="references" class="level2 unnumbered unlisted references-inner">
+<div class="references-inner">
+<section id="attribution" class="level2">
+<h2 class="anchored" data-anchor-id="attribution">Attribution</h2>
+<p>Project equally elaborated by Alyssa Korponai and Maryam Noori</p>
+</section>
+<section id="references" class="level2 unnumbered unlisted">
 <h2 class="unnumbered unlisted anchored" data-anchor-id="references">References</h2>
+<p>Andrew, R. M., &amp; Peters, G. P. (2025). <em>The Global Carbon Project’s fossil CO2 emissions dataset</em> (Version 2025v15) [Data set]. Zenodo. <a href="https://doi.org/10.5281/zenodo.17417124" class="uri">https://doi.org/10.5281/zenodo.17417124</a></p>
+<p>Crippa, M., Guizzardi, D., Pagani, F., Banja, M., Muntean, M., et al.&nbsp;(2025). <em>GHG emissions of all world countries: 2025 report</em>. Publications Office of the European Union. <a href="https://data.europa.eu/doi/10.2760/9816914" class="uri">https://data.europa.eu/doi/10.2760/9816914</a></p>
+<p>Dimock, M. (2019, January 17). <em>Defining generations: Where Millennials end and Generation Z begins</em>. Pew Research Center. <a href="https://www.pewresearch.org/short-reads/2019/01/17/where-millennials-end-and-generation-z-begins/" class="uri">https://www.pewresearch.org/short-reads/2019/01/17/where-millennials-end-and-generation-z-begins/</a></p>
+<p>Gütschow, J., Günther, A., Jeffery, L., &amp; Gieseke, R. (2021). <em>The PRIMAP-hist national historical emissions time series (1850-2018)</em> (Version 2.2) [Data set]. Zenodo. <a href="https://doi.org/10.5281/zenodo.4479172" class="uri">https://doi.org/10.5281/zenodo.4479172</a></p>
+<p>Gütschow, J., Jeffery, L., Gieseke, R., Gebel, R., Stevens, D., Krapp, M., &amp; Rocha, M. (2016). The PRIMAP-hist national historical emissions time series. <em>Earth System Science Data, 8</em>, 571-603. <a href="https://doi.org/10.5194/essd-8-571-2016" class="uri">https://doi.org/10.5194/essd-8-571-2016</a></p>
+<p>Natural Earth. (n.d.). <em>Admin 0: Countries, 1:50m</em> [Data set]. <a href="https://github.com/nvkelso/natural-earth-vector" class="uri">https://github.com/nvkelso/natural-earth-vector</a></p>
+<p>Our World in Data. (2025). <em>Annual CO2 emissions</em> [Data set]. Global Carbon Budget (2025), with major processing by Our World in Data. <a href="https://ourworldindata.org/grapher/annual-co2-emissions-per-country" class="uri">https://ourworldindata.org/grapher/annual-co2-emissions-per-country</a></p>
+<p>Our World in Data. (2024). <em>Population</em> [Data set]. HYDE (2023), Gapminder (2022) and UN World Population Prospects (2024), with major processing by Our World in Data. <a href="https://ourworldindata.org/grapher/population" class="uri">https://ourworldindata.org/grapher/population</a></p>
+<p>Smith, C., Nicholls, Z. R. J., Armour, K., Collins, W., Forster, P., Meinshausen, M., Palmer, M. D., &amp; Watanabe, M. (2021). The Earth’s energy budget, climate feedbacks, and climate sensitivity supplementary material. In <em>Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change</em>. IPCC. <a href="https://www.ipcc.ch/report/ar6/wg1/" class="uri">https://www.ipcc.ch/report/ar6/wg1/</a></p>
+<p>World Bank. (2026). <em>World Development Indicators: Methane (CH4) emissions (total) excluding LULUCF (EN.GHG.CH4.MT.CE.AR5); Population, total (SP.POP.TOTL); GDP, current US$ (NY.GDP.MKTP.CD)</em> [Data set]. <a href="https://databank.worldbank.org/source/world-development-indicators" class="uri">https://databank.worldbank.org/source/world-development-indicators</a></p>
+<p>World Bank. (2026). <em>World Bank country and lending groups</em>. <a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups" class="uri">https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups</a></p>
 <p>PI News Feed. (2021, September 20). <em>The definitive CO2/CH4 comparison post</em>. Prometheus Institute. <a href="https://prometheus.org/2021/09/20/the-definitive-co2-ch4-comparison-post/" class="uri">https://prometheus.org/2021/09/20/the-definitive-co2-ch4-comparison-post/</a></p>
 </section>
+</div>
 </div>
 
 
@@ -687,19 +1231,6 @@ ul.task-list li input[type="checkbox"] {
   });
   </script>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
-    <div class="nav-footer-left">
-      &nbsp;
-    </div>   
-    <div class="nav-footer-center">
-<p>Data: see About / methodology</p>
-</div>
-    <div class="nav-footer-right">
-      &nbsp;
-    </div>
-  </div>
-</footer>
 
 
 

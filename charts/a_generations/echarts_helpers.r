@@ -1,9 +1,8 @@
-# Shared helpers for the interactive (echarts4r) versions of the generations charts.
+# Shared helpers for the interactive (echarts4r) charts.
 #
-# Sourced by 01, 02, 03 and 04:  source("charts/a_generations/echarts_helpers.r")
+# Sourced by every chart script:  source("charts/a_generations/echarts_helpers.r")
 #   save_echart()    saves a widget as standalone HTML, with the Inter font (use_inter())
 #   add_buttons()    adds zoom in, zoom out and Download PNG buttons (same look as the choropleth's)
-#   lifetime_chart() line chart of CO2 and CH4 with dashed event lines (charts 01 and 04)
 
 library(echarts4r)
 library(htmlwidgets)
@@ -65,7 +64,7 @@ save_echart <- function(widget, path) {
   unlink(sub("[.]html$", "_files", path), recursive = TRUE)   # saveWidget leaves this behind on Windows
 }
 
-# Zoom works on the first x axis (the dataZoom component added by lifetime_chart); download saves the chart as a PNG.
+# Zoom works on the first x axis (the chart's dataZoom component); download saves the chart as a PNG.
 add_buttons <- function(widget, filename) {
   onRender(widget, paste0("
     function(el) {
@@ -118,42 +117,4 @@ add_buttons <- function(widget, filename) {
       });
     }
   "))
-}
-
-# d: year, CO2, CH4 (Gt CO2e per year). events: year, label, description, plus gt_year when dots = TRUE.
-# Lines are labeled at their ends (no legend); hovering an event line shows its description.
-# ytop sets a fixed y maximum so charts can be compared; NULL lets the axis fit the data.
-lifetime_chart <- function(d, events, title, gas_colors, caption, ytop = NULL, dots = FALSE) {
-  d <- mutate(d, across(c(CO2, CH4), \(x) round(x, 3)))
-  ev <- pmap(events, \(year, label, description, ...) list(xAxis = year, name = label))
-
-  e <- d |>
-    e_charts(year) |>
-    e_line(CO2, symbol = "none", lineStyle = list(width = 3), endLabel = list(show = TRUE, formatter = "{a}", fontSize = 14)) |>
-    e_line(CH4, symbol = "none", lineStyle = list(width = 3), endLabel = list(show = TRUE, formatter = "{a}", fontSize = 14)) |>
-    e_color(unname(gas_colors)) |>
-    e_x_axis(type = "value", min = min(d$year), max = max(d$year), splitLine = list(show = FALSE),
-             axisLabel = list(formatter = "{value}")) |>
-    e_y_axis(name = "Annual emissions (Gt CO2e per year)", nameLocation = "middle", nameGap = 45,
-             min = 0, max = ytop) |>
-    e_datazoom(type = "inside", x_index = 0, toolbox = FALSE, zoomOnMouseWheel = FALSE) |>
-    e_tooltip(trigger = "axis") |>
-    e_legend(show = FALSE) |>
-    e_toolbox(show = FALSE) |>
-    e_title(title, left = 0) |>
-    e_grid(top = 80, right = 60, bottom = 60, left = 70)
-
-  # e_mark_line() and e_mark_point() nest the data one level too deep, so the marks are set on the CO2 series directly.
-  e$x$opts$series[[1]]$markLine <- list(
-    data = ev, symbol = "none", lineStyle = list(type = "dashed", color = "#999"),
-    label = list(formatter = "{b}", position = "insideEndTop", rotate = 90, color = "#666"),
-    tooltip = list(formatter = .lifetime_tooltip(events)))
-  if (dots) {
-    e$x$opts$series[[1]]$markPoint <- list(
-      data = pmap(events, \(year, gt_year, ...) list(coord = c(year, round(gt_year, 3)))),
-      symbolSize = 9, label = list(show = FALSE), itemStyle = list(color = gas_colors[["CO2"]]))
-  }
-  e$x$opts$graphic <- list(type = "text", left = 0, bottom = 6,
-                           style = list(text = caption, fill = "#888", fontSize = 11))
-  e
 }

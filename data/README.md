@@ -13,9 +13,7 @@ data/
   top_emitter_by_year.csv
   country_groups.csv
   generations.csv
-  events.csv
   events_impact.csv
-  events_baseline_year.csv
   gases.csv
   raw/
     primap/                       PRIMAP-hist v2.2 (1850-2018), the historical backbone
@@ -37,9 +35,7 @@ Each one has its own script in `R/`. Run `R/emissions_country_year.r` first for 
 | `top_emitter_by_year.csv` | `year, gas, iso_code, country, share`: the largest annual emitter per gas and its share of the world total | master table |
 | `country_groups.csv` | `iso_code, country, region, income_group, is_aggregate`: use to keep aggregates (World, EU, income groups) out of country lists | World Bank metadata, plus a few territories and PRIMAP groupings added by hand |
 | `generations.csv` | `generation, start_birth_year, end_birth_year`: Silent to Gen Alpha (Pew definitions; Gen Alpha ends at 2024, the last data year) | typed in |
-| `events.csv` | `year, label, description, category`: annotations for the charts | typed in |
-| `events_impact.csv` | `event, start, end, kind, category, gas, baseline_mt, actual_mt, pct_vs_trend, trend_growth_pct, fit_years, description`: world events (and policy milestones) and how global emissions moved against the trend of the 10 years before each one. `pct_vs_trend` is not a causal effect | `R/event_impacts.r`, global table |
-| `events_baseline_year.csv` | `event, gas, year, baseline_mt`: the projected trend for each event window, for drawing the dashed lines | `R/event_impacts.r` |
+| `events_impact.csv` | `event, start, end, kind, category, description`: the world events marked on the scrollytelling events chart (plus two policy milestones, `kind = "policy"`, not shown on the site) | typed in, `R/event_impacts.r` |
 | `gases.csv` | `gas, gwp20, gwp100, lifetime_years, source`: warming of 1 tonne relative to 1 tonne of CO2 over 20 and 100 years, and time in the air. CO2 has no single lifetime (left empty). The GWP100 of 27.9 is the value used to convert CH4 everywhere else | typed in, IPCC AR6 WG1 Table 7.SM.7 |
 
 ## Columns in `emissions_country_year.csv`

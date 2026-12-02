@@ -27,13 +27,137 @@ We focus on carbon dioxide (CO2) and methane (CH4) because they behave so differ
 To let people test these questions on themselves, have built this Quarto website in which a visitor can browse through the information and read about the conclusions we have reached, but can also type a birth year and, through scrollytelling, see every chart redraw for their lifetime. It covers eight different parts. It covers the whole record of emissions, includes when their life started and the progress since then, historical events, comparisions between countries, and more.
 
 
-## The process
-- research questions 
-- more like a guide than a report to find that
+## The Process
+
+### Data Cleaning
+
+#### PRIMAP-hist data
+
+In order to start this project, we selected the data set from [The PRIMAP-hist national historical emissions time series](https://doi.org/10.5281/zenodo.4479172). In this paper, the authors combined data from several data sets for all the current (2018) countries and territories in the world. 15 different greenhouse gasses, and their emissions from 1850-2018 were combined into a comprehensive data set.
+
+This was relevant because countries and territories changed significantly since 1850. For instance, the USSR was dissolved into 15 countries, and some places such as Nigeria didnt exist until early 1900's. 
+
+With this information, PRIMAP-hist uses present-day country borders for the whole time series, so a code like NGA or RUS covers the territory of that country today, whether or not it existed as a state in 1850. Emissions are assigned to whichever country holds the territory now, so former colonies' emissions go to the independent state and not to the colonial power. When the source datasets list a former state (the USSR, for instance) under its own code, the authors split that total among the successor countries using constant shares. Each share is the country's average over its first five years of individual data. 
+
+If that data does not exist, they use an outside key such as GDP, population or another dataset. Countries that merged, like Germany, are added together. Because of this, the numbers for successor states before they split are modeled estimates, not measurements.
+
+Once downloaded, we kept CO2 and CH4 in Gg. All other gasses were dropped.
+
+PRIMAP-hist is itself a compilation, so the data we use has already been processed and is not a set of original measurements. It was put together by Gütschow, Günther, Jeffery and Gieseke (2021) at the Potsdam Institute for Climate Impact Research, following the method described in Gütschow et al. (2016). It combines what countries report to the United Nations Framework Convention on Climate Change (UNFCCC), through the Common Reporting Format, Biennial Update Reports and National Communications, with estimates made by third parties: CDIAC, the BP Statistical Review of World Energy, EDGAR, FAOSTAT, Andrew's cement emissions dataset and the RCP historical data. We used the file `PRIMAP-hist_v2.2_19-Jan-2021.csv`. In this version the authors extended every time series to 2018 by numerical extrapolation where values were missing; they also publish a version without this extrapolation.
+
+The file has one row for each scenario, country, category, gas and unit, and one column for each year from 1850 to 2018. Using R we:
+
+1. Kept the `HISTCR` scenario. PRIMAP-hist publishes two versions of every series: `HISTCR`, where data reported by the country is preferred over third-party data, and `HISTTP`, where third-party data is preferred. We used the country-reported version.
+2. Kept the category `IPCM0EL`, the national total excluding land use, land-use change and forestry (LULUCF). Version 2.2 does not include LULUCF emissions at all therefore data would have been inconsistent.
+3. Kept CO2 and CH4 and dropped the other gases and gas groups.
+4. Reshaped the data from wide to long with `pivot_longer`, so that each row is one country, gas and year.
+5. Removed codes that are not countries. There were nine are groups or entities that no longer exist: EARTH, ANNEXI, NONANNEXI, AOSIS, BASIC, EU28, LDC, UMBRELLA, and ANT (the Netherlands Antilles, dissolved in 2010). We kept only the codes that the `countrycode` package can turn into a country name, which also gave us the country names.
+6. Left out six more places. Antarctica, Monaco, San Marino, Tokelau and the Vatican have no CO2 after 2018 in any of the newer sources, and Niue has no methane or 2024 population in them. That leaves 200 countries.
+7. Converted gigagrams (Gg) to megatonnes (Mt) by dividing by 1,000.
+8. Converted methane to CO2 equivalent (CO2e). PRIMAP reports CH4 by mass, so we multiplied it by 27.9, methane's 100-year global warming potential (GWP100) in the IPCC Sixth Assessment Report (Smith et al., 2021).
+9. Pivoted back to wide format, with one row per country and year and the columns `co2_mt` and `ch4_mtco2e`.
+
+#### Extending emissions from 2019 to 2024
+
+PRIMAP-hist v2.2 ends in 2018. To reach 2024 we used three newer sources to attempt to get the most recent data. For each year after 2018, a country's value is its 2018 PRIMAP value multiplied by the newer source's value for that year divided by the newer source's 2018 value. The strategy used was growth-rate splice. We chose this because the newer sources' levels differ from PRIMAP's by 10% or more for some countries, especially for methane mostly becuse they use different methods, and switching sources directly would create a jump in 2018.
+
+#### Sources Used:
+
+- **CO2, from the Global Carbon Budget via Our World in Data.** The Global Carbon Project publishes national fossil CO2 emissions every year (Andrew & Peters, 2025, dataset version 2025v15). The figures exclude land-use change and count emissions produced within each country's borders. Our World in Data (OWID) republishes this series with its own processing, which includes converting tonnes of carbon to tonnes of CO2 (a factor of 3.664). We downloaded OWID's "Annual CO2 emissions" file and dropped the rows without a country code (regions and income groups), and converted tonnes to Mt.
+
+- **CH4, from the World Bank, which takes it from EDGAR.** The World Bank's World Development Indicators republish methane emissions excluding LULUCF from EDGAR, the Emissions Database for Global Atmospheric Research. It does not use countries' own reports. It calculates emissions with the same method for every country, multiplying statistics on each sector's activity (for example energy use and livestock numbers) by emission factors, mostly the IPCC 2006 default values. The most recent years are "Fast-Track" estimates, extended from earlier statistics (Crippa et al., 2025). The World Bank series is in CO2e using the older AR5 warming potential. Because we only use its change since 2018, the choice of warming potential cancels out.
 
 
-Among the universe of packages that can be used to make charts in R, for this project we decided to use echarts4r.
+- **CH4 directly from EDGAR 2025** for four places missing from the World Bank file: Taiwan, Anguilla, the Cook Islands and St Helena. From the sheet `GHG_by_sector_and_country` we kept methane (`GWP_100_AR5_CH4`) and added up its eight sectors (agriculture, buildings, fuel exploitation, industrial combustion, power industry, processes, transport and waste) for each country and year.
+- **Places that are part of a larger entity.** In the newer methane sources, five places only appear inside a larger entity: Serbia and Montenegro (reported together), Andorra (inside Spain), Liechtenstein (inside Switzerland) and South Sudan (inside Sudan). For these we applied the larger entity's change since 2018 to the place's own 2018 PRIMAP value. This is an approximation.
 
+#### Population and GDP
+
+- **Population to 2023, from Our World in Data.** OWID combines several sources into one long series: HYDE 3.3 before 1800, Gapminder v7 for 1800 to 1949, the UN World Population Prospects 2024 from 1950 onward, and Gapminder Systema Globalis for countries that no longer exist. OWID notes that the series can break where one source hands over to the next. We downloaded it on October 14, 2026; it ends in 2023.
+- **Population in 2024, from the World Bank.** We used the same splice as for emissions: OWID's 2023 value multiplied by the World Bank's change from 2023 to 2024 (indicator `SP.POP.TOTL`). The World Bank figures are midyear estimates that count all residents regardless of legal status or citizenship, taken from the UN World Population Prospects, national statistical offices, Eurostat and the UN Population and Vital Statistics Report.
+- **GDP, from the World Bank.** Indicator `NY.GDP.MKTP.CD` is GDP in current US dollars, from countries' official statistics, central banks, OECD national accounts and World Bank staff estimates. "Current" means the values are not adjusted for inflation. We reshaped the file from wide to long.
+
+Population and GDP were joined to the emissions by ISO code and year.
+
+#### Values we calculated
+
+From the cleaned emissions, population and GDP, we calculated for every country and year:
+
+- cumulative emissions since 1850 (a running total)
+- emissions per person and per dollar of GDP
+- the country's share of the world total that year, and of the cumulative world total
+- the country's rank on each of these
+
+The world total is the sum of the 200 countries, so the shares add up to 1. The result is the master table `data/emissions_country_year.csv`, with 200 countries times 175 years (35,000 rows).
+
+Two smaller tables are calculated from the master table:
+
+- `emissions_global_year.csv`: world totals by year.
+- `top_emitter_by_year.csv`: the largest emitter each year.
+
+The rest we typed in ourselves:
+
+- `country_groups.csv`: World Bank regions and income groups, plus a few territories and PRIMAP groups added by hand. We use it to tell countries apart from aggregates.
+- `generations.csv`: Pew Research Center birth-year ranges.
+- `events_impact.csv`: the 11 historical events marked on the scrollytelling events chart, with their years and a short description.
+- `gases.csv`: warming potentials and lifetimes from the IPCC.
+
+#### Map boundaries
+
+The world map uses country outlines from Natural Earth (`ne_50m_admin_0_countries`, 1:50 million scale, public domain). We matched shapes to our data by ISO code. We used the column `ISO_A3_EH` because the main ISO column is blank (`-99`) for France and Norway, and we changed South Sudan's code from SDS to SSD. We also dropped Antarctica, shapes without a code, and two small Australian territories (the Indian Ocean Territories, and Ashmore and Cartier Islands) that would otherwise repeat Australia's values.
+
+### Missing data
+
+- **No years are missing.** Every one of the 200 countries has a CO2 and a CH4 value for every year from 1850 to 2024, so the cumulative totals have no gaps. Part of this completeness comes from PRIMAP-hist itself, because the file we used fills missing values by extrapolation.
+- **Some early values are zero.** 18 countries have CO2 recorded as exactly 0 in their earliest years:
+  - Cambodia and Laos, 1850 to 1900
+  - Algeria, Brunei, Iran, Iraq, Saudi Arabia, Timor-Leste, and Trinidad and Tobago, 1850 to 1889
+  - Bosnia and Herzegovina, Bulgaria, Croatia, Montenegro, North Macedonia, Serbia and Slovenia, 1850 to 1880
+  - Romania, 1850 to 1857
+  - Hungary, 1850
+
+  These are the values in PRIMAP-hist. The file does not say whether they mean no emissions or no data. Methane has no zero values.
+- **Some places are not in the data.** Besides the six places we left out, PRIMAP-hist does not list some territories at all, such as Greenland, Bermuda, Kosovo, Palestine and New Caledonia. They appear blank on the map.
+- **Some population values are missing.** Before 1950, population is missing in some years for Anguilla, Aruba, the British Virgin Islands, the Cook Islands, Ireland, Macao, St Helena, and the Turks and Caicos Islands. In 2024 it is missing for Anguilla, the Cook Islands, St Helena and Taiwan. Per-person values are blank wherever population is missing.
+- **Many GDP values are missing.** GDP starts in 1960 at the earliest, and later for many countries: 91 of the 200 countries have no value for 1960. There is no GDP at all for Anguilla, the British Virgin Islands, the Cook Islands, North Korea, St Helena and Taiwan. In 2024 it is also missing for Cuba, Eritrea, South Sudan, Syria and Yemen.
+- **Some emissions are never counted.** Emissions from international aviation and shipping are not assigned to any country in PRIMAP-hist or in the Global Carbon Budget, and none of our figures include land use, land-use change and forestry. Emissions from the 1800s are estimates built from historical statistics, not measurements.
+
+### Potential biases and concerns
+
+- **Present-day borders.** All history is assigned to today's countries, and the figures for successor states before they split are modeled estimates (see above).
+- **Where emissions are counted.** All sources count emissions where they are produced, not where the goods are used. A country that makes goods for export carries those emissions; a country that imports them does not.
+- **The underlying sources differ by country.** In the `HISTCR` scenario, a country's own report to the UNFCCC is used where one exists, and third-party estimates fill in the rest. So the original source behind the numbers is not the same for every country.
+- **2019 to 2024 come from different sources.** These years apply the newer sources' trends to PRIMAP's 2018 levels, and five places use the trend of a larger entity.
+- **How methane is weighted.** CH4 in CO2e depends on the time horizon chosen. We use the 100-year value of 27.9. Over 20 years, the value is 81.2 (`gases.csv`), which would make methane about three times as large compared with CO2.
+- **Small countries in per-person rankings.** Places with very small populations (for example Palau) can rank near the top per person.
+- **GDP is in current US dollars.** Because it is not adjusted for inflation or price levels, emissions per dollar can be compared between countries in the same year, but not across decades.
+- **Population can break between sources.** OWID's long population series switches source in 1800 and in 1950, and it may show a break at those points.
+
+### How the site was built
+
+| Tool | Version | Used for |
+|---|---|---|
+| [R](https://www.r-project.org/) | 4.6.1 | Cleaning the data and making every chart |
+| [tidyverse](https://www.tidyverse.org/) (dplyr, tidyr, readr, purrr, forcats) | 2.0.0 | Reading, filtering, reshaping and joining the data |
+| [readxl](https://readxl.tidyverse.org/) | 1.5.0 | Reading the EDGAR Excel workbook |
+| [countrycode](https://vincentarelbundock.github.io/countrycode/) | 1.9.0 | Turning ISO codes into country names and removing groups that are not countries |
+| [ggplot2](https://ggplot2.tidyverse.org/) | 4.0.3 | Static versions of the charts (PNG) |
+| [cowplot](https://wilkelab.org/cowplot/) | 1.2.0 | Chart themes |
+| ltc | 0.4.0 | Color palettes for the charts |
+| [ggrepel](https://ggrepel.slowkow.com/) | 0.9.8 | Chart labels that do not overlap |
+| [scales](https://scales.r-lib.org/) | 1.4.0 | Number and axis formatting |
+| [sf](https://r-spatial.github.io/sf/) | 1.1.3 | Reading the Natural Earth country shapes for the world map |
+| [echarts4r](https://echarts4r.john-coene.com/) | 0.5.0 | Interactive versions of the charts, built on Apache ECharts |
+| [htmlwidgets](https://www.htmlwidgets.org/) | 1.6.4 | Saving the interactive charts as web pages and adding custom JavaScript |
+| [jsonlite](https://jeroen.r-universe.dev/jsonlite) | 2.0.0 | Passing data from R to the interactive charts |
+| [Quarto](https://quarto.org/) | 1.10.18 | Building the website from Quarto documents |
+| [Observable JS (OJS)](https://quarto.org/docs/interactive/ojs/) | built into Quarto | The birth-year input and the text that updates with it on the scrollytelling page |
+| [closeread](https://closeread.dev/) | 1.0.1 | Scrollytelling layout (a Quarto extension) |
+| [Bootstrap](https://getbootstrap.com/) Flatly theme | built into Quarto | Site layout and styling, with our own colors and fonts |
+| [Inter](https://fonts.google.com/specimen/Inter) | Google Fonts | Font for the site and the charts |
+| [Git](https://git-scm.com/) and [GitHub Pages](https://pages.github.com/) | | Version control and hosting the site |
+
+: {tbl-colwidths="[30,18,52]"}
 
 
 
@@ -44,7 +168,7 @@ Every number on the site comes from the cleaned tables in `data/`, which are bui
 
 | Data | Source | Version / date | Years used | Used for |
 |---|---|---|---|---|
-| CO2 and CH4 emissions by country (excluding land use) | [PRIMAP-hist](https://www.pik-potsdam.de/paris-reality-check/primap-hist/), Gütschow et al., Potsdam Institute for Climate Impact Research | v2.2 (January 2021), `HISTCR` scenario, category `IPCM0EL` | 1850-2018 | Historical backbone of all emissions figures |
+| CO2 and CH4 emissions by country (excluding land use) | [PRIMAP-hist](https://doi.org/10.5281/zenodo.4479172), Gütschow et al., Potsdam Institute for Climate Impact Research | v2.2 (January 2021), `HISTCR` scenario, category `IPCM0EL` | 1850-2018 | Historical backbone of all emissions figures |
 | Annual CO2 emissions by country | [Our World in Data](https://ourworldindata.org/grapher/annual-co2-emissions-per-country), from the Global Carbon Project's Global Carbon Budget | Global Carbon Budget v15 (2025), downloaded October 14, 2026 | 2018-2024 | Growth since 2018, used to extend CO2 past PRIMAP |
 | Methane (CH4) emissions excluding LULUCF (`EN.GHG.CH4.MT.CE.AR5`) | [World Bank, World Development Indicators](https://data.worldbank.org/indicator/EN.GHG.CH4.MT.CE.AR5), from EDGAR (JRC, European Commission) | Updated October 8, 2026 | 2018-2024 | Growth since 2018, used to extend CH4 past PRIMAP |
 | GHG emissions by sector and country | [EDGAR 2025](https://edgar.jrc.ec.europa.eu/report_2025), JRC/IEA, *GHG emissions of all world countries, 2025 Report* | EDGAR_2025_GHG | 2018-2024 | CH4 for Taiwan, Anguilla, Cook Islands and St Helena (not in the World Bank file) |
@@ -54,6 +178,7 @@ Every number on the site comes from the cleaned tables in `data/`, which are bui
 | Country regions and income groups | [World Bank](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups) country metadata, plus a few territories added by hand | Updated October 8, 2026 | | Separating countries from aggregates such as World or the EU |
 | Global warming potential and lifetime of CO2 and CH4 | [IPCC AR6 Working Group I](https://www.ipcc.ch/report/ar6/wg1/), Table 7.SM.7 | 2021 | | Converting CH4 to CO2 equivalent (GWP100 = 27.9) |
 | Generation birth years | [Pew Research Center](https://www.pewresearch.org/short-reads/2019/01/17/where-millennials-end-and-generation-z-begins/) | 2019 definitions; Gen Alpha set to 2013-2024 | | Grouping lifetimes by generation |
+| Country outlines | [Natural Earth](https://github.com/nvkelso/natural-earth-vector), Admin 0 countries, 1:50m | Public domain | | World map |
 
 : {tbl-colwidths="[22,28,18,10,22]"}
 
@@ -61,17 +186,161 @@ Every number on the site comes from the cleaned tables in `data/`, which are bui
 
 *Placeholder.*
 
-## How the site was built
-
-*Placeholder: R, ggplot2, echarts4r, Quarto, OJS and closeread.*
 
 ## Limitations
 
 *Placeholder: missing years, territorial vs consumption-based accounting, defunct states, population data only to 2023.*
 
+## Appendix: data dictionary
+
+Every table below is a file in the project's `data/` folder. Mt CO2e means millions of tonnes of CO2 equivalent; for CO2 itself this is the same as millions of tonnes of CO2.
+
+### emissions_country_year.csv
+
+The master table: one row per country and year, 1850-2024 (200 countries, 35,000 rows).
+
+| Variable | Description | Unit |
+|---|---|---|
+| `iso_code` | ISO 3166-1 alpha-3 country code | |
+| `country` | Country name | |
+| `year` | Year | |
+| `co2_mt` | Annual CO2 emissions, excluding land use | Mt CO2 |
+| `ch4_mtco2e` | Annual CH4 emissions, excluding land use, converted at GWP100 = 27.9 | Mt CO2e |
+| `co2_cum` | Cumulative CO2 emissions since 1850 | Mt CO2 |
+| `ch4_cum` | Cumulative CH4 emissions since 1850 | Mt CO2e |
+| `population` | Total population | people |
+| `gdp` | GDP in current US dollars, not adjusted for inflation | US$ |
+| `co2_per_capita` | CO2 emissions per person | t per person |
+| `ch4_per_capita` | CH4 emissions per person | t CO2e per person |
+| `co2_per_gdp` | CO2 emissions per dollar of GDP | kg per US$ |
+| `ch4_per_gdp` | CH4 emissions per dollar of GDP | kg CO2e per US$ |
+| `co2_share_annual` | Country's share of world CO2 that year | 0 to 1 |
+| `ch4_share_annual` | Country's share of world CH4 that year | 0 to 1 |
+| `co2_share_cum` | Country's share of world cumulative CO2 up to that year | 0 to 1 |
+| `ch4_share_cum` | Country's share of world cumulative CH4 up to that year | 0 to 1 |
+| `co2_rank_annual` | Rank by annual CO2 that year (1 = highest) | |
+| `ch4_rank_annual` | Rank by annual CH4 that year (1 = highest) | |
+| `co2_rank_cum` | Rank by cumulative CO2 up to that year (1 = highest) | |
+| `ch4_rank_cum` | Rank by cumulative CH4 up to that year (1 = highest) | |
+| `co2_rank_per_capita` | Rank by CO2 per person that year (1 = highest) | |
+| `ch4_rank_per_capita` | Rank by CH4 per person that year (1 = highest) | |
+
+: {tbl-colwidths="[24,58,18]"}
+
+### emissions_global_year.csv
+
+World totals by year, 1850-2024: the sum of the countries in the master table.
+
+| Variable | Description | Unit |
+|---|---|---|
+| `year` | Year | |
+| `co2_mt` | World CO2 emissions that year | Mt CO2 |
+| `ch4_mtco2e` | World CH4 emissions that year | Mt CO2e |
+| `co2_cum` | World cumulative CO2 since 1850 | Mt CO2 |
+| `ch4_cum` | World cumulative CH4 since 1850 | Mt CO2e |
+
+: {tbl-colwidths="[24,58,18]"}
+
+### top_emitter_by_year.csv
+
+The country with the largest annual emissions each year, for each gas.
+
+| Variable | Description | Unit |
+|---|---|---|
+| `year` | Year | |
+| `gas` | `co2` or `ch4` | |
+| `iso_code` | ISO code of the largest emitter | |
+| `country` | Name of the largest emitter | |
+| `share` | Its share of the world total that year | 0 to 1 |
+
+: {tbl-colwidths="[24,58,18]"}
+
+### country_groups.csv
+
+Every code we might meet in the sources, with its region and income group. Used to keep aggregates out of country lists.
+
+| Variable | Description | Unit |
+|---|---|---|
+| `iso_code` | ISO code, or the source's code for an aggregate | |
+| `country` | Name | |
+| `region` | World Bank region (empty for aggregates) | |
+| `income_group` | World Bank income group (empty where not classified) | |
+| `is_aggregate` | `TRUE` for groups such as World, the EU or income groups; `FALSE` for countries and territories | |
+
+: {tbl-colwidths="[24,58,18]"}
+
+### generations.csv
+
+Birth-year ranges for each generation, from the Pew Research Center. Gen Alpha ends at 2024, the last year of data.
+
+| Variable | Description | Unit |
+|---|---|---|
+| `generation` | Generation name (Silent to Gen Alpha) | |
+| `start_birth_year` | First birth year in the generation | year |
+| `end_birth_year` | Last birth year in the generation | year |
+
+: {tbl-colwidths="[24,58,18]"}
+
+### events_impact.csv
+
+World events marked on the scrollytelling events chart. One row per event. Two policy milestones (the Kyoto Protocol and the Paris Agreement) are also in the table but are not shown on the site.
+
+| Variable | Description | Unit |
+|---|---|---|
+| `event` | Event name | |
+| `start` | First year of the event | year |
+| `end` | Last year of the event | year |
+| `kind` | `event`, or `policy` for the two policy milestones | |
+| `category` | Type (geopolitics, economy, energy, health, policy) | |
+| `description` | One-sentence description | |
+
+: {tbl-colwidths="[24,58,18]"}
+
+### gases.csv
+
+How strongly each gas warms the planet compared with CO2, and how long it stays in the air (IPCC AR6, Table 7.SM.7).
+
+| Variable | Description | Unit |
+|---|---|---|
+| `gas` | `CO2` or `CH4` | |
+| `gwp20` | Warming of 1 tonne relative to 1 tonne of CO2 over 20 years | |
+| `gwp100` | Warming of 1 tonne relative to 1 tonne of CO2 over 100 years | |
+| `lifetime_years` | Time the gas stays in the atmosphere (empty for CO2, which has no single lifetime) | years |
+| `source` | Source of the values | |
+
+: {tbl-colwidths="[24,58,18]"}
+
 ::: {.references-band .column-screen}
 ::: {.references-inner}
+
+
+## Attribution
+Project equally elaborated by Alyssa Korponai and Maryam Noori
+
+
 ## References {.unnumbered .unlisted}
+
+Andrew, R. M., & Peters, G. P. (2025). *The Global Carbon Project's fossil CO2 emissions dataset* (Version 2025v15) [Data set]. Zenodo. <https://doi.org/10.5281/zenodo.17417124>
+
+Crippa, M., Guizzardi, D., Pagani, F., Banja, M., Muntean, M., et al. (2025). *GHG emissions of all world countries: 2025 report*. Publications Office of the European Union. <https://data.europa.eu/doi/10.2760/9816914>
+
+Dimock, M. (2019, January 17). *Defining generations: Where Millennials end and Generation Z begins*. Pew Research Center. <https://www.pewresearch.org/short-reads/2019/01/17/where-millennials-end-and-generation-z-begins/>
+
+Gütschow, J., Günther, A., Jeffery, L., & Gieseke, R. (2021). *The PRIMAP-hist national historical emissions time series (1850-2018)* (Version 2.2) [Data set]. Zenodo. <https://doi.org/10.5281/zenodo.4479172>
+
+Gütschow, J., Jeffery, L., Gieseke, R., Gebel, R., Stevens, D., Krapp, M., & Rocha, M. (2016). The PRIMAP-hist national historical emissions time series. *Earth System Science Data, 8*, 571-603. <https://doi.org/10.5194/essd-8-571-2016>
+
+Natural Earth. (n.d.). *Admin 0: Countries, 1:50m* [Data set]. <https://github.com/nvkelso/natural-earth-vector>
+
+Our World in Data. (2025). *Annual CO2 emissions* [Data set]. Global Carbon Budget (2025), with major processing by Our World in Data. <https://ourworldindata.org/grapher/annual-co2-emissions-per-country>
+
+Our World in Data. (2024). *Population* [Data set]. HYDE (2023), Gapminder (2022) and UN World Population Prospects (2024), with major processing by Our World in Data. <https://ourworldindata.org/grapher/population>
+
+Smith, C., Nicholls, Z. R. J., Armour, K., Collins, W., Forster, P., Meinshausen, M., Palmer, M. D., & Watanabe, M. (2021). The Earth's energy budget, climate feedbacks, and climate sensitivity supplementary material. In *Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change*. IPCC. <https://www.ipcc.ch/report/ar6/wg1/>
+
+World Bank. (2026). *World Development Indicators: Methane (CH4) emissions (total) excluding LULUCF (EN.GHG.CH4.MT.CE.AR5); Population, total (SP.POP.TOTL); GDP, current US$ (NY.GDP.MKTP.CD)* [Data set]. <https://databank.worldbank.org/source/world-development-indicators>
+
+World Bank. (2026). *World Bank country and lending groups*. <https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups>
 
 PI News Feed. (2021, September 20). *The definitive CO2/CH4 comparison post*. Prometheus Institute. <https://prometheus.org/2021/09/20/the-definitive-co2-ch4-comparison-post/>
 :::

@@ -1,22 +1,12 @@
-# Build data/events_impact.csv: world events and how global emissions behaved during each one, against its own pre-event trend.
+# Build data/events_impact.csv: the world events marked on the scrollytelling events chart and listed in its text.
+# One row per event. The two policy milestones (kind = "policy") are kept in the table but not shown on the site.
 #
-# For each event window (start to end year) and each gas, the baseline is a log-linear trend (constant growth rate) fitted to
-# the 10 years right before the window, projected through the window. pct_vs_trend = (actual - baseline) / baseline, summed
-# over the window years. The baseline can itself contain an earlier shock (e.g. the 2012-2021 fit for 2022 includes COVID);
-# that is a limit of a simple trend and is not corrected for.
-# Policy milestones (kind = "policy") are only markers: a pre-event trend says nothing about their effect, so no impact is computed.
-# This measures how emissions moved relative to trend while an event was going on. It does not show the event caused it.
-#
-# Data: data/emissions_global_year.csv
 # Run from the project root:  Rscript R/event_impacts.r
-# Writes: data/events_impact.csv (one row per event and gas; policy markers have gas = NA)
-#         data/events_baseline_year.csv (the projected baseline for each event, gas and window year, for drawing it)
+# Read by: charts/d_scrollytelling/02_events_impact.r and scrolly/index.qmd
 
 library(tidyverse)
 
-OUT_FILE  <- "data/events_impact.csv"
-BASE_FILE <- "data/events_baseline_year.csv"
-FIT_YEARS <- 10
+OUT_FILE <- "data/events_impact.csv"
 
 events <- tribble(
   ~event,                         ~start, ~end, ~kind,    ~category,    ~description,
@@ -35,40 +25,6 @@ events <- tribble(
   "Energy crisis after Ukraine",  2022,   2023, "event",  "energy",      "Russia's invasion of Ukraine disrupts gas and oil markets and raises energy prices."
 )
 
-world <- read_csv("data/emissions_global_year.csv", show_col_types = FALSE) |>
-  transmute(year, CO2 = co2_mt, CH4 = ch4_mtco2e) |>
-  pivot_longer(c(CO2, CH4), names_to = "gas", values_to = "mt")
-stopifnot(!anyNA(world$mt), all(world$mt > 0))
-
-windows <- events |> filter(kind == "event")
-
-# Baseline for one event and gas: the fitted trend projected over the window, one row per year
-baseline <- function(ev_start, ev_end, g) {
-  fit <- world |> filter(gas == g, year >= ev_start - FIT_YEARS, year < ev_start)
-  stopifnot(nrow(fit) == FIT_YEARS)
-  m <- lm(log(mt) ~ year, data = fit)
-  world |> filter(gas == g, year >= ev_start, year <= ev_end) |>
-    transmute(year, actual_mt = mt, baseline_mt = exp(predict(m, tibble(year = year))), growth = exp(coef(m)[["year"]]) - 1,
-              fit_years = nrow(fit))
-}
-
-yearly <- windows |>
-  cross_join(tibble(gas = c("CO2", "CH4"))) |>
-  mutate(res = pmap(list(start, end, gas), baseline)) |>
-  unnest(res)
-
-impacts <- yearly |>
-  summarise(baseline_mt = sum(baseline_mt), actual_mt = sum(actual_mt),
-            pct_vs_trend = round(100 * (sum(actual_mt) - sum(baseline_mt)) / sum(baseline_mt), 1),
-            trend_growth_pct = round(100 * first(growth), 2), fit_years = first(fit_years),
-            .by = c(event, start, end, kind, category, description, gas))
-
-yearly |>
-  transmute(event, gas, year, baseline_mt = round(baseline_mt, 1)) |>
-  write_csv(BASE_FILE)
-
-bind_rows(impacts, events |> filter(kind == "policy")) |>
-  mutate(across(c(baseline_mt, actual_mt), \(x) round(x, 1))) |>
+events |>
   arrange(start, event) |>
-  select(event, start, end, kind, category, gas, baseline_mt, actual_mt, pct_vs_trend, trend_growth_pct, fit_years, description) |>
   write_csv(OUT_FILE)
