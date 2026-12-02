@@ -76,11 +76,11 @@ add_buttons <- function(widget, filename) {
         .ctl-top { position: absolute; top: 12px; right: 20px; z-index: 5; display: flex; flex-wrap: wrap;
                    justify-content: flex-end; align-items: flex-end; gap: 10px; max-width: calc(100% - 40px); }
         .ctl button { font: 700 15px Inter, system-ui, sans-serif; height: 46px; min-width: 46px; padding: 0 16px; color: #fff;
-                      background: #2b6cb0; border: 0; border-radius: 12px; cursor: pointer;
-                      box-shadow: 0 2px 6px rgba(43, 108, 176, 0.35); transition: background .15s, transform .05s; }
-        .ctl button:hover { background: #1e4e8c; }
+                      background: #117B73; border: 0; border-radius: 12px; cursor: pointer;
+                      box-shadow: 0 2px 6px rgba(17, 123, 115, 0.35); transition: background .15s, transform .05s; }
+        .ctl button:hover { background: #0E6962; }
         .ctl button:active { transform: translateY(1px); }
-        .ctl button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+        .ctl button:focus-visible { outline: 3px solid #117B73; outline-offset: 2px; }
         .ctl .zoom { font-size: 24px; line-height: 1; padding: 0; width: 46px; }
       `;
       document.head.appendChild(css);

@@ -12,8 +12,19 @@ Greenhouse gases can come in many forms, such as cardon dioxide (CO2), methane (
 
 CO2 is the most abundant greenhouse gas released by humans, mostly from the burning of fossil fuels. Ever since the Industrial Revolution, countries have been using these fuels, some in larger amounts than others. The graph below shows either annual, cumulative, and per capita CO2 emissions by country. Press play to see how theese have evolved over time.
 
-::: {.column-screen-right style="padding-right: 2rem;"}
+::: {.column-screen}
+<div style="width: min(100%, 1100px); margin: 0 auto; padding: 0 1rem; box-sizing: border-box;">
 <iframe src="charts/b_countries_now/02_choropleth.html" title="World map of CO2 emissions by country, 1850-2024" style="width:100%;height:570px;border:0;"></iframe>
+</div>
+<script>
+// The map page reports its height, so the frame fits the map at any window width (no cut-off, no extra space).
+window.addEventListener('message', function(e) {
+  if (!e.data || typeof e.data.ymapHeight !== 'number') return;
+  document.querySelectorAll('iframe').forEach(function(f) {
+    if (f.contentWindow === e.source) f.style.height = Math.ceil(e.data.ymapHeight) + 'px';
+  });
+});
+</script>
 :::
 
 ### Why are these three categories important? 

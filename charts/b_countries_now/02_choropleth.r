@@ -253,86 +253,116 @@ p_int$x$opts$series[[1]] <- modifyList(p_int$x$opts$series[[1]], list(
   projection = equal_earth,
   showLegendSymbol = FALSE,                 # otherwise echarts puts a dot on every country
   roam = "move",                            # drag to pan; zoom with the buttons, so the page still scrolls
-  # Room for the title (top), the year slider (bottom) and the control column (left).
-  top = 56, bottom = 95, left = 212, right = 10,
+  # The map fills the chart. Margins are set in the browser (layout() in onRender), which keeps the map's
+  # proportions at any width and leaves room at the top for the title.
+  top = 56, bottom = 4, left = 4, right = 4,
   itemStyle = list(areaColor = "#d9d9d9", borderColor = "#ffffff", borderWidth = 0.3),   # grey = no data
   emphasis = list(disabled = TRUE),         # hover shows the tooltip only, the color stays
   select = list(disabled = TRUE),
   label = list(show = FALSE)
 ))
 p_int$x$opts$title <- list(text = "CO₂ emissions by country", left = "center", top = 16,
-                           textStyle = list(fontSize = 22, fontWeight = 700, color = "#1f2a37"))
+                           textStyle = list(fontSize = 20, fontWeight = 600, color = "#173E38"))
 p_int$x$opts$tooltip <- list(trigger = "item", textStyle = list(fontSize = 13, fontFamily = "Inter, system-ui, sans-serif"))
 p_int$x$opts$textStyle <- list(fontFamily = "Inter, system-ui, sans-serif")   # the site font for all chart text
 p_int$x$opts$backgroundColor <- "#ffffff"
-# Source note under the map, at the map's left edge.
-p_int$x$opts$graphic <- list(list(type = "text", left = 212, bottom = 76,
-  style = list(text = "Source: PRIMAP-hist v2.2 (to 2018), OWID / Global Carbon Budget (2019–2024). Grey = no data.",
-               fill = "#666666", fontSize = 10, fontFamily = "Inter, system-ui, sans-serif")))
+# The source note is plain text under the map on the page (added in onRender); it is drawn into the PNG only on download.
+
+# Do not let htmlwidgets stretch the chart to the browser window: the page sizes the map itself (layout() below).
+p_int$sizingPolicy <- htmlwidgets::sizingPolicy(defaultWidth = "100%", defaultHeight = 500, browser.fill = FALSE, padding = 0)
 
 p_int <- p_int |>
   onRender("
     function(el, x, d) {
       var chart = echarts.getInstanceByDom(el);
+      // The widget's own resize hook sizes the chart to the whole page; keep the chart at the size of its own box instead.
+      var rawResize = chart.resize.bind(chart);
+      chart.resize = function() { rawResize({width: el.clientWidth, height: el.clientHeight}); };
 
-      // ---- Styles for the custom controls ----
+      // ---- Styles. Greens come from the site palette (forest #173E38, teal #117B73, sage #A9C9B8). ----
       var css = document.createElement('style');
       css.textContent = `
-        .ctl { font-family: Inter, system-ui, sans-serif; color: #1e3a5f; }
-        /* Download button: small, on the right, level with the title */
-        .ctl-top { position: absolute; top: 18px; right: 16px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; }
-        .ctl.ctl-top button { height: 26px; min-width: 0; padding: 0 10px; font-size: 12px; box-shadow: none; }
-        .ctl-label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 5px 4px; }
-        .sel-wrap { position: relative; }
-        .sel-wrap::after { content: '\\u25BE'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-                           color: #2b6cb0; font-size: 18px; pointer-events: none; }
-        /* White controls with a thin blue border */
-        .ctl select { appearance: none; -webkit-appearance: none; font: 600 15px Inter, system-ui, sans-serif; color: #1e3a5f;
-                      padding: 8px 36px 8px 12px; width: 100%; height: 42px; background: #fff;
-                      border: 1px solid #2b6cb0; border-radius: 4px; cursor: pointer; transition: background .15s; }
-        .ctl select:hover { background: #f2f7fd; }
-        .ctl select:focus-visible, .ctl button:focus-visible, .ctl input:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
-        .ctl button { font: 700 15px Inter, system-ui, sans-serif; height: 46px; min-width: 46px; padding: 0 16px; color: #2b6cb0;
-                      background: #fff; border: 1px solid #2b6cb0; border-radius: 4px; cursor: pointer;
-                      box-shadow: 0 1px 3px rgba(43, 108, 176, 0.15); transition: background .15s, transform .05s; }
-        .ctl button:hover { background: #f2f7fd; }
-        .ctl button:active { transform: translateY(1px); }
-        /* Zoom buttons: 32 px, about 30% smaller than the other buttons (46 px) */
-        .ctl .zoom { font-size: 18px; line-height: 1; padding: 0; width: 32px; height: 32px; min-width: 32px; border-radius: 4px; }
-        .zoom-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; justify-content: flex-end; }
-        .zoom-row .ctl-label { margin: 0 4px 0 0; }
-        /* Year slider starts at the map edge (series left 212), so the left control column can run full height */
-        .ctl-bottom { position: absolute; left: 212px; right: 24px; bottom: 24px; z-index: 5; display: flex;
-                      align-items: center; gap: 14px; }
-        .ctl .play { min-width: 112px; }   /* same width for Play and Pause, so the slider does not jump */
-        .yr { min-width: 80px; text-align: center; font-size: 20px; font-weight: 700; color: #fff; background: #2b6cb0;
-              border-radius: 4px; padding: 7px 12px; box-shadow: 0 2px 6px rgba(43, 108, 176, 0.35); }
-        .ends { font-size: 13px; font-weight: 600; color: #5b7390; }
-        .ctl input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 10px; border-radius: 6px;
-                                 background: #cbd5e1; cursor: pointer; margin: 0; }
-        .ctl input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%;
-                                 background: #fff; border: 5px solid #2b6cb0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
-        .ctl input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff;
-                                 border: 5px solid #2b6cb0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
-        /* Left column: metric dropdown, the Find similar emitters bar */
-        .sim { position: absolute; left: 16px; top: 16px; width: 185px; z-index: 5; }
-        .sim-title { font-size: 14px; font-weight: 700; margin: 18px 0 4px; }
-        .sim-help { font-size: 12px; line-height: 1.35; color: #44546a; margin: 0 0 10px; }
-        .sim-unit { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
-        .sim-wrap { display: flex; height: 170px; }
-        .sim-bar { position: relative; width: 18px; height: 100%; border-radius: 4px; cursor: ns-resize; touch-action: none; }
-        .sim-bar:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
-        .sim-handle { display: none; position: absolute; left: -7px; width: 32px; height: 0; border-top: 3px solid var(--hl);
-                      transform: translateY(1.5px); pointer-events: none; }
-        .sim-handle::before { content: ''; position: absolute; left: -9px; top: -9px; border: 7px solid transparent;
-                              border-left: 9px solid var(--hl); }
-        .sim-ticks { position: relative; flex: 1; margin-left: 8px; font-size: 11px; color: #44546a; }
-        .sim-tick { position: absolute; left: 0; transform: translateY(50%); white-space: nowrap; }
-        .sim-out { font-size: 12px; line-height: 1.35; margin-top: 10px; min-height: 3em; }
+        html, body { margin: 0; padding: 0; }
+        body { background: #fff; }
+        .ym { --forest: #173E38; --teal: #117B73; --sage: #A9C9B8; --mist: #EAF3EE; --line: #CFE0D6; --ink: #304B47; --muted: #6B7F79;
+              font-family: Inter, system-ui, sans-serif; color: var(--ink); font-size: 13px; line-height: 1.4;
+              box-sizing: border-box; width: 100%; padding: 8px 8px 10px; }
+        .ym *, .ym *::before, .ym *::after { box-sizing: border-box; }
+        .ym button, .ym select, .ym input { font-family: inherit; }
+        /* Toolbar: metric dropdown on the left, Download PNG on the right; wraps when narrow */
+        .ym-tb { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 4px; }
+        .ym-pick { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .ym-pick label { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+        .ym-sel { position: relative; min-width: 0; }
+        .ym-sel::after { content: '\\u25BE'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+                         color: var(--teal); font-size: 14px; pointer-events: none; }
+        .ym select { appearance: none; -webkit-appearance: none; font-size: 13px; font-weight: 500; color: var(--forest);
+                     height: 32px; padding: 0 30px 0 10px; max-width: 100%; background: #fff; border: 1px solid var(--sage);
+                     border-radius: 6px; cursor: pointer; transition: background .15s, border-color .15s; }
+        .ym select:hover { background: var(--mist); border-color: var(--teal); }
+        .ym select:focus-visible, .ym button:focus-visible, .ym input:focus-visible, .ym-bar:focus-visible
+          { outline: 2px solid var(--teal); outline-offset: 2px; }
+        .ym button { font-size: 13px; font-weight: 500; height: 32px; padding: 0 12px; border-radius: 6px; cursor: pointer;
+                     white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+        .ym-btn2 { color: var(--forest); background: var(--mist); border: 1px solid var(--sage); }
+        .ym-btn2:hover { background: #DCEBE2; border-color: var(--teal); }
+        .ym-btn2:active { background: var(--sage); }
+        .ym-btn1 { color: #fff; background: var(--teal); border: 1px solid var(--teal); }
+        .ym-btn1:hover { background: #0E6962; border-color: #0E6962; }
+        .ym-btn1:active, .ym-btn1.on { background: var(--forest); border-color: var(--forest); }
+        /* Map stage: the chart fills the width; its height is set in JS from the map's aspect ratio */
+        .ym-stage { position: relative; width: 100%; }
+        .ym-stage > div:first-child { max-width: 100%; }
+        .ym-zoom { position: absolute; right: 6px; z-index: 5; display: flex; flex-direction: column; gap: 4px; }
+        .ym .ym-zoom button { width: 28px; height: 28px; padding: 0; font-size: 17px; line-height: 1; color: var(--forest);
+                              background: rgba(255,255,255,.92); border: 1px solid var(--sage); }
+        .ym .ym-zoom button:hover { background: var(--mist); border-color: var(--teal); }
+        .ym .ym-zoom button:active { background: var(--sage); }
+        /* Legend (Find similar emitters), horizontal under the map */
+        .ym-lg { max-width: 720px; margin: 8px auto 0; }
+        .ym-lg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; margin-bottom: 6px; }
+        .ym-lg-title { font-size: 13px; font-weight: 600; color: var(--forest); }
+        .ym-lg-help { font-size: 12px; color: var(--muted); }
+        .ym-unit { font-size: 12px; font-weight: 500; color: var(--forest); }
+        .ym-info { position: relative; display: inline-flex; }
+        .ym .ym-info button { width: 18px; height: 18px; padding: 0; border-radius: 50%; font-size: 11px; font-weight: 600;
+                              font-style: italic; font-family: Georgia, serif; line-height: 1; color: var(--teal);
+                              background: #fff; border: 1px solid var(--sage); }
+        .ym .ym-info button:hover { background: var(--mist); }
+        .ym-tip { display: none; position: absolute; left: -6px; top: calc(100% + 6px); z-index: 20; width: 250px; max-width: 80vw;
+                  padding: 8px 10px; font-size: 12px; line-height: 1.4; color: var(--ink); background: #fff;
+                  border: 1px solid var(--sage); border-radius: 6px; box-shadow: 0 2px 8px rgba(23,62,56,.12); }
+        .ym-info:hover .ym-tip, .ym-info:focus-within .ym-tip { display: block; }
+        .ym-bar { position: relative; height: 14px; border-radius: 4px; cursor: ew-resize; touch-action: pan-y;
+                  border: 1px solid rgba(23,62,56,.18); }
+        .ym-handle { display: none; position: absolute; top: -5px; bottom: -5px; width: 0; border-left: 3px solid var(--hl);
+                     transform: translateX(-1.5px); pointer-events: none; box-shadow: 0 0 0 1px rgba(255,255,255,.9); }
+        .ym-ticks { position: relative; height: 20px; margin-top: 3px; font-size: 11px; color: var(--muted); }
+        .ym-tick { position: absolute; top: 0; padding-top: 5px; white-space: nowrap; }
+        .ym-tick::before { content: ''; position: absolute; top: 0; left: var(--tx, 50%); height: 4px; border-left: 1px solid #9DB3AA; }
+        .ym-out { font-size: 12px; text-align: center; margin-top: 2px; min-height: 1.45em; color: var(--ink); }
+        /* Timeline row: Play, year, slider */
+        .ym-tl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+        .ym .ym-play { min-width: 84px; }
+        .ym-yr { min-width: 56px; text-align: center; font-size: 14px; font-weight: 600; color: var(--forest); background: var(--mist);
+                 border: 1px solid var(--sage); border-radius: 6px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+        .ym-range { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .ym-ends { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .ym input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 6px; border-radius: 3px;
+                                background: var(--line); cursor: pointer; margin: 0; }
+        .ym input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+                                background: #fff; border: 3px solid var(--teal); box-shadow: 0 1px 3px rgba(23,62,56,.25); }
+        .ym input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff;
+                                border: 3px solid var(--teal); box-shadow: 0 1px 3px rgba(23,62,56,.25); }
+        .ym input[type=range]:active::-webkit-slider-thumb { border-color: var(--forest); }
+        .ym-src { margin: 10px 0 0; font-size: 11px; line-height: 1.4; color: var(--muted); }
+        @media (max-width: 520px) {
+          .ym-out { min-height: 2.9em; }
+          .ym-unit { flex-basis: 100%; text-align: center; }
+        }
       `;
       document.head.appendChild(css);
-      el.style.position = 'relative';
-      el.style.setProperty('--hl', d.highlight);   // highlight color, used by the marker on the color bar
+      el.style.setProperty('--hl', d.highlight);   // highlight color, used by the marker on the legend bar
 
       function make(tag, cls, text) {
         var n = document.createElement(tag);
@@ -340,42 +370,82 @@ p_int <- p_int |>
         if (text) n.textContent = text;
         return n;
       }
+      var SRC = 'Source: PRIMAP-hist v2.2 (to 2018), OWID / Global Carbon Budget (2019\\u20132024). Grey = no data.';
 
-      // ---- Controls: the dropdown goes in the left column (built below); download and zoom stay top right ----
-      var top = make('div', 'ctl ctl-top');
-      var selBox = make('div');
-      var selLabel = make('label', 'ctl-label', 'Select what you want to view:');
-      var wrap = make('div', 'sel-wrap');
+      // ---- Page structure: toolbar, map (with zoom), legend, timeline, source ----
+      var root = make('div', 'ym');
+      el.parentNode.insertBefore(root, el);
+      root.style.setProperty('--hl', d.highlight);
+      var tb = make('div', 'ym-tb');
+      var stage = make('div', 'ym-stage');
+      root.appendChild(tb); root.appendChild(stage);
+      stage.appendChild(el);                       // the chart now lives inside the stage; its height is set by layout()
+      el.style.width = '100%';
+
+      // Toolbar
+      var pick = make('div', 'ym-pick');
+      var selLabel = make('label', '', 'Show:');
+      var selWrap = make('div', 'ym-sel');
       var sel = make('select');
       selLabel.htmlFor = sel.id = 'metric-select';
       d.labels.forEach(function(l, i) { var o = document.createElement('option'); o.value = i; o.text = l; sel.appendChild(o); });
-      wrap.appendChild(sel); selBox.appendChild(selLabel); selBox.appendChild(wrap);
-      var zoomOut = make('button', 'zoom', '\\u2212'); zoomOut.title = zoomOut.ariaLabel = 'Zoom out';
-      var zoomIn  = make('button', 'zoom', '+');        zoomIn.title  = zoomIn.ariaLabel  = 'Zoom in';
-      var dl = make('button', '', '\\u2193  Download PNG'); dl.title = 'Download the map as a PNG image';
-      top.appendChild(dl);
-      el.appendChild(top);
+      selWrap.appendChild(sel); pick.appendChild(selLabel); pick.appendChild(selWrap);
+      var dl = make('button', 'ym-btn2', '\\u2193 Download PNG'); dl.title = 'Download the map as a PNG image';
+      tb.appendChild(pick); tb.appendChild(dl);
 
-      // ---- Bottom: play button and year slider under the map ----
-      var bottom = make('div', 'ctl ctl-bottom');
-      var play = make('button', 'play', '\\u25B6 Play'); play.setAttribute('aria-label', 'Play through the years');
-      bottom.appendChild(play);
-      var lab = make('div', 'yr');
+      // Zoom buttons, upper-right corner of the map
+      var zoomBox = make('div', 'ym-zoom');
+      var zoomIn  = make('button', '', '+');        zoomIn.title  = 'Zoom in';  zoomIn.setAttribute('aria-label', 'Zoom in');
+      var zoomOut = make('button', '', '\\u2212'); zoomOut.title = 'Zoom out'; zoomOut.setAttribute('aria-label', 'Zoom out');
+      zoomBox.appendChild(zoomIn); zoomBox.appendChild(zoomOut);
+      stage.appendChild(zoomBox);
+
+      // Legend: Find similar emitters (hover or drag along the bar; countries near that value turn yellow)
+      var lg = make('div', 'ym-lg');
+      var head = make('div', 'ym-lg-head');
+      head.appendChild(make('span', 'ym-lg-title', 'Find similar emitters'));
+      head.appendChild(make('span', 'ym-lg-help', 'Hover or drag along the bar.'));
+      var info = make('span', 'ym-info');
+      var infoBtn = make('button', '', 'i'); infoBtn.type = 'button'; infoBtn.setAttribute('aria-label', 'How to use the legend');
+      info.appendChild(infoBtn);
+      info.appendChild(make('span', 'ym-tip',
+        'This bar is the map legend. Hover over it, drag along it, or use the arrow keys: ' +
+        'countries with about the same emissions as that point light up in yellow.'));
+      head.appendChild(info);
+      var unitLab = make('span', 'ym-unit');
+      head.appendChild(unitLab);
+      var bar = make('div', 'ym-bar'), ticks = make('div', 'ym-ticks'), handle = make('div', 'ym-handle');
+      bar.appendChild(handle);
+      bar.tabIndex = 0;
+      bar.setAttribute('role', 'slider');
+      bar.setAttribute('aria-label', 'Find countries with similar emissions');
+      var out = make('div', 'ym-out');
+      lg.appendChild(head); lg.appendChild(bar); lg.appendChild(ticks); lg.appendChild(out);
+      root.appendChild(lg);
+
+      // Timeline: Play, selected year, slider
+      var tl = make('div', 'ym-tl');
+      var play = make('button', 'ym-btn1 ym-play', '\\u25B6 Play'); play.setAttribute('aria-label', 'Play through the years');
+      var lab = make('div', 'ym-yr');
+      var rangeBox = make('div', 'ym-range');
       var rng = make('input');
       rng.type = 'range'; rng.min = 0; rng.max = d.years.length - 1; rng.step = 1;
       rng.value = d.years.indexOf(d.defaultYear); rng.setAttribute('aria-label', 'Year');
-      bottom.appendChild(lab);
-      bottom.appendChild(make('span', 'ends', d.years[0]));
-      bottom.appendChild(rng);
-      bottom.appendChild(make('span', 'ends', d.years[d.years.length - 1]));
-      el.appendChild(bottom);
+      rangeBox.appendChild(make('span', 'ym-ends', d.years[0]));
+      rangeBox.appendChild(rng);
+      rangeBox.appendChild(make('span', 'ym-ends', d.years[d.years.length - 1]));
+      tl.appendChild(play); tl.appendChild(lab); tl.appendChild(rangeBox);
+      root.appendChild(tl);
+
+      // Source note
+      root.appendChild(make('p', 'ym-src', SRC));
 
       function fmt(v, m) {
         if (m === 2) return v.toLocaleString(undefined, {maximumFractionDigits: 2});
         return v >= 100 ? Math.round(v).toLocaleString() : v.toLocaleString(undefined, {maximumFractionDigits: 1});
       }
 
-      // ---- Colors: the R color stops (positions on the sqrt scale, 0 to 1), interpolated in RGB ----
+      // ---- Colors: the R color stops (positions on the sqrt scale, 0 to 1), interpolated in RGB (map scale unchanged) ----
       function rgb(hex) { return [1, 3, 5].map(function(i) { return parseInt(hex.substr(i, 2), 16); }); }
       function colorAt(m, t) {
         var s = d.stops[m], i = 0;
@@ -387,10 +457,9 @@ p_int <- p_int |>
       }
 
       // Redraw the countries: color by value, yellow for the current 'similar emitters' matches, grey (left out) = no data.
-      // The tooltip text is stored on each country, so hovering needs no lookups.
       var hits = {};
       function recolor() {
-        var m = +sel.value, yi = +rng.value, year = d.years[yi], row = d.values[d.metrics[m]][yi];
+        var m = +sel.value, yi = +rng.value, row = d.values[d.metrics[m]][yi];
         var top = Math.sqrt(d.zmax[m]), data = [];
         for (var i = 0; i < d.iso.length; i++) {
           var v = row[i];
@@ -402,64 +471,70 @@ p_int <- p_int |>
         }
         chart.setOption({series: [{data: data}]});
       }
-      chart.setOption({tooltip: {formatter: function(p) {
+      chart.setOption({tooltip: {confine: true, formatter: function(p) {
         var name = d.names[p.name] || p.name, year = d.years[+rng.value];
         return '<b>' + name + '</b><br>' + year + '<br>' + (p.data && p.data.tip ? p.data.tip : 'No data');
       }}});
 
+      // ---- Responsive layout: the map keeps its Equal Earth proportions at any container width ----
+      var RATIO = 2.18;       // width / height of the map shapes (Equal Earth, no Antarctica)
+      var titleH = 54;
+      function layout() {
+        var w = stage.clientWidth;
+        if (!w) return;
+        var fs = w >= 700 ? 20 : (w >= 520 ? 17 : 15);
+        titleH = w >= 700 ? 52 : (w >= 520 ? 46 : 56);
+        el.style.height = Math.round(titleH + Math.min((w - 8) / RATIO, 620) + 4) + 'px';   // capped so the map never outgrows a laptop screen
+        chart.setOption({
+          title: {top: 10, textStyle: {fontSize: fs, width: Math.max(120, w - 80), overflow: 'break', lineHeight: Math.round(fs * 1.3)}},
+          series: [{top: titleH, bottom: 4, left: 4, right: 4}]
+        });
+        chart.resize();
+        zoomBox.style.top = (titleH + 2) + 'px';
+        drawTicks();
+      }
+
       // One update function reads BOTH controls every time.
+      var curM = 0, curUnit = '';
       function update() {
         var m = +sel.value, yi = +rng.value, year = d.years[yi];
         lab.textContent = year;
         var pct = yi / (d.years.length - 1) * 100;   // filled part of the slider track
-        rng.style.background = 'linear-gradient(to right, #2b6cb0 ' + pct + '%, #cbd5e1 ' + pct + '%)';
+        rng.style.background = 'linear-gradient(to right, #117B73 ' + pct + '%, #CFE0D6 ' + pct + '%)';
         // Per-capita is capped (see cap_p in R): values above zmax get the darkest colour, so say so in the legend title.
-        var cbTitle = d.units[m] + (d.capped[m] ? ' (scale capped at ' + d.zmax[m] + ')' : '');
+        curUnit = d.units[m] + (d.capped[m] ? ' (scale capped at ' + d.zmax[m] + ')' : '');
+        curM = m;
         chart.setOption({title: {text: d.labels[m] + ' by country, ' + year}});
-        drawBar(m, cbTitle);
+        drawBar();
         showSimilar();   // recolors the map, keeping the highlight in step when the year or metric changes
       }
 
-      // ---- Left: 'Similar emitters' color bar. Hover or drag along it; countries near that value turn yellow ----
-      var sim = make('div', 'ctl sim');
-      sim.appendChild(selBox);
-      sim.appendChild(make('div', 'sim-title', 'Find similar emitters'));
-      sim.appendChild(make('p', 'sim-help',
-        'This bar is the map legend. Hover over it, drag along it, or use the arrow keys: ' +
-        'countries with about the same emissions as that point light up in yellow.'));
-      var unitLab = make('div', 'sim-unit');
-      var barWrap = make('div', 'sim-wrap'), bar = make('div', 'sim-bar'), ticks = make('div', 'sim-ticks');
-      var handle = make('div', 'sim-handle');
-      bar.appendChild(handle);
-      bar.tabIndex = 0;
-      bar.setAttribute('role', 'slider');
-      bar.setAttribute('aria-label', 'Find countries with similar emissions');
-      barWrap.appendChild(bar); barWrap.appendChild(ticks);
-      var out = make('div', 'sim-out');
-      var zoomRow = make('div', 'zoom-row');
-      [make('span', 'ctl-label', 'Zoom'), zoomOut, zoomIn].forEach(function(n) { zoomRow.appendChild(n); });
-      [unitLab, barWrap, out].forEach(function(n) { sim.appendChild(n); });
-      top.appendChild(zoomRow);   // zoom sits under the download button, top right
-      el.appendChild(sim);
-
-      // Legend ticks for the current metric, placed on the same sqrt scale as the map colors.
-      function drawBar(m, unitText) {
-        unitLab.textContent = unitText;
-        bar.style.background = 'linear-gradient(to top, ' +   // same stops as the map, so the sharp break matches
+      // Legend bar and ticks for the current metric, on the same sqrt scale as the map colors.
+      function drawBar() {
+        var m = curM;
+        unitLab.textContent = curUnit;
+        bar.style.background = 'linear-gradient(to right, ' +   // same stops as the map, so the sharp break matches
           d.stops[m].col.map(function(c, i) { return c + ' ' + (d.stops[m].pos[i] * 100) + '%'; }).join(', ') + ')';
+        drawTicks();
+      }
+      function drawTicks() {
+        var m = curM, w = bar.clientWidth || 300, gap = 64 / w * 100;   // keep labels about 64 px apart
         ticks.innerHTML = '';
         var top = Math.sqrt(d.zmax[m]), last = -100;
         d.tickVals[m].forEach(function(v, i) {
           var p = Math.sqrt(v) / top * 100;
-          if (p > 100 || p - last < 10) return;   // off the bar, or too close to the label below it
+          if (p > 100 || p - last < gap) return;   // off the bar, or too close to the label before it
           last = p;
-          var t = make('div', 'sim-tick', d.tickText[m][i]);
-          t.style.bottom = p + '%';
+          var t = make('div', 'ym-tick', d.tickText[m][i]);
+          t.style.left = p + '%';
+          if (p < 4)       { t.style.transform = 'none'; t.style.setProperty('--tx', '0'); }
+          else if (p > 96) { t.style.transform = 'translateX(-100%)'; t.style.setProperty('--tx', '100%'); }
+          else             { t.style.transform = 'translateX(-50%)'; }
           ticks.appendChild(t);
         });
       }
 
-      // pos: 0 (bottom of the bar) to 1 (top), or null when nothing is picked.
+      // pos: 0 (left end of the bar) to 1 (right end), or null when nothing is picked.
       // A country matches when its color is within BAND of the picked point (the same idea as the home-page map).
       var pos = null, BAND = 0.04;
       function showSimilar() {
@@ -480,7 +555,7 @@ p_int <- p_int |>
         found.sort(function(a, b) { return row[b] - row[a]; });
         found.forEach(function(i) { hits[d.iso[i]] = true; });
         handle.style.display = 'block';
-        handle.style.bottom = (pos * 100) + '%';
+        handle.style.left = (pos * 100) + '%';
         bar.setAttribute('aria-valuenow', Math.round(picked));
         var names = found.slice(0, 6).map(function(i) { return d.names[d.iso[i]]; }).join(', ');
         out.innerHTML = '';
@@ -489,14 +564,14 @@ p_int <- p_int |>
           names + (found.length > 6 ? ' and ' + (found.length - 6) + ' more' : '')));
         recolor();
       }
-      function pick(e) {
+      function pickAt(e) {
         var r = bar.getBoundingClientRect();
-        pos = Math.min(1, Math.max(0, (r.bottom - e.clientY) / r.height));
+        pos = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
         showSimilar();
       }
       var dragging = false;
-      bar.addEventListener('pointerdown', function(e) { dragging = true; bar.setPointerCapture(e.pointerId); pick(e); });
-      bar.addEventListener('pointermove', pick);
+      bar.addEventListener('pointerdown', function(e) { dragging = true; bar.setPointerCapture(e.pointerId); pickAt(e); });
+      bar.addEventListener('pointermove', pickAt);
       bar.addEventListener('pointerup', function() { dragging = false; });
       bar.addEventListener('pointerleave', function() { if (!dragging) { pos = null; showSimilar(); } });
       bar.addEventListener('keydown', function(e) {
@@ -512,11 +587,11 @@ p_int <- p_int |>
 
       // ---- Play: steps through the years (same as the home-page map); starts over if already at the end ----
       var timer = null;
-      function stopPlay() { clearInterval(timer); timer = null; play.textContent = '\\u25B6 Play'; }
+      function stopPlay() { clearInterval(timer); timer = null; play.textContent = '\\u25B6 Play'; play.classList.remove('on'); }
       play.addEventListener('click', function() {
         if (timer) { stopPlay(); return; }
         if (+rng.value >= d.years.length - 1) rng.value = 0;
-        play.textContent = '\\u275A\\u275A Pause';
+        play.textContent = '\\u275A\\u275A Pause'; play.classList.add('on');
         timer = setInterval(function() {
           if (+rng.value >= d.years.length - 1) { stopPlay(); return; }
           rng.value = +rng.value + 1;
@@ -536,15 +611,44 @@ p_int <- p_int |>
       zoomIn.addEventListener('click', function() { setZoom(zoom * 1.5); });
       zoomOut.addEventListener('click', function() { setZoom(zoom / 1.5); });
 
-      // ---- Download button: saves the map (with its title and source note) as a PNG ----
+      // ---- Download button: saves the map (with its title and the source note) as a PNG ----
+      // The source note lives under the map on the page, so it is drawn into the image only while exporting.
       dl.addEventListener('click', function() {
         var m = +sel.value, year = d.years[+rng.value], a = document.createElement('a');
+        var w = el.clientWidth, h = el.clientHeight, extra = 24;
+        chart.setOption({animation: false, graphic: [{id: 'src', type: 'text', left: 8, bottom: 6,
+          style: {text: SRC, fill: '#6B7F79', fontSize: 10, fontFamily: 'Inter, system-ui, sans-serif'}}],
+          series: [{bottom: extra + 4}]});
+        rawResize({width: w, height: h + extra});
         a.href = chart.getDataURL({type: 'png', pixelRatio: 2, backgroundColor: '#fff'});
+        chart.setOption({graphic: [{id: 'src', $action: 'remove'}], series: [{bottom: 4}]});
+        rawResize({width: w, height: h});
+        chart.setOption({animation: true});
         a.download = 'map_' + d.metrics[m] + '_' + year + '.png';
         a.click();
       });
 
+      // ---- Keep the layout in step with the container, and tell the page how tall this embed is ----
+      var lastW = 0;
+      function post() {
+        if (window.parent === window) return;
+        var h = Math.ceil(root.getBoundingClientRect().height);
+        window.parent.postMessage({ymapHeight: h}, '*');
+      }
+      if (window.parent !== window) document.documentElement.style.overflowY = 'hidden';
+      if (window.ResizeObserver) {
+        new ResizeObserver(function() {
+          var w = stage.clientWidth;
+          if (w !== lastW) { lastW = w; layout(); }
+          post();
+        }).observe(root);
+      } else {
+        window.addEventListener('resize', function() { layout(); post(); });
+      }
+
       update();
+      layout();
+      post();
     }
   ", data = payload) |>
   onRender(.load_font_js)   # loads Inter (charts/a_generations/echarts_helpers.r), then redraws

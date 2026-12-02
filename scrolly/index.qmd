@@ -142,59 +142,59 @@ frame = name => html`<iframe class="chart-frame" src="../charts/d_scrollytelling
 ```
 
 ::: {.intro-text}
-Type the year you were born in the box above. It stays at the top as you scroll, and every chart below redraws for your lifetime.
+Start by typing the year you were born in the box above. It stays at the top as you scroll, and every chart below redraws around your lifetime.
 :::
 
 ```{ojs}
-md`You were born in **${birth}**, which makes you part of **${generation}**. Scroll down.`
+md`You were born in **${birth}**, which makes you part of **${generation}**. Scroll down to see what the world emitted while you were alive.`
 ```
 
 ::::::: {.cr-section layout="sidebar-left"}
 
 ## The whole story at a glance
 
-Eight charts, one story, told for your lifetime. Keep scrolling and each chart takes the stage in turn. @cr-overview
+Eight charts tell one story: what the world released into the air while you were alive. Keep scrolling and each one takes the stage in turn. @cr-overview
 
 
 ## The whole record
 
-We have yearly global emissions of carbon dioxide (CO2) and methane (CH4) back to 1850. The lines show how much of everything emitted since 1850 had been released by each year. The shaded band is your lifetime. @cr-share
+We can trace yearly global emissions of carbon dioxide (CO2) and methane (CH4) back to 1850, so that is where the story starts. Each line adds them up: at any year, it shows how much of everything emitted between 1850 and 2024 had been released so far. The shaded band is your lifetime. @cr-share
 
 ```{ojs}
-md`**${pct(lifeShare.co2)}** of all CO2 and **${pct(lifeShare.ch4)}** of all CH4 recorded since 1850 was released while you have been alive. Half of all CO2 had been emitted by **${half.co2}** (${agePhrase(half.co2)}), half of all CH4 by **${half.ch4}** (${agePhrase(half.ch4)}).`
+md`**${pct(lifeShare.co2)}** of all the CO2 and **${pct(lifeShare.ch4)}** of all the CH4 recorded from 1850 to 2024 was released while you have been alive. Half of the CO2 had already been emitted by **${half.co2}** (${agePhrase(half.co2)}), and half of the CH4 by **${half.ch4}** (${agePhrase(half.ch4)}).`
 ```
 
-The steep part of the curve is recent. Dots mark the halfway years, and the ticks inside your band are your ages. Click the chart to try another birth year.
+Notice how the lines stay low for a long stretch and then climb steeply. That climb is recent. The dots mark each gas's halfway year, and the ticks inside your band show your age along the way. You can also click the chart to try another birth year.
 
 ## What the world was going through
 
-Emissions are not a smooth climb. Wars, recessions, oil shocks and the pandemic bent the curve. Each line on the chart marks the year an event began. @cr-events
+Emissions did not rise in a straight line. Wars, recessions, oil shocks and the pandemic all bent the curve, and each line on the chart marks the year one of them began. @cr-events
 
 ```{ojs}
 measured = events.filter(e => e.start > birth).sort((a, b) => a.start - b.start)
 md`${measured.length === 0 ? "None of the events in our list fall inside your lifetime." : `**${measured.length}** events in our list happened during your lifetime:` + String.fromCharCode(10, 10) + measured.map(e => `- **${e.start}: ${e.event}.** ${e.description}`).join(String.fromCharCode(10))}`
 ```
 
-Hover a year on the chart for the emissions numbers behind it.
+Hover over a year on the chart to see the numbers behind it.
 
 ## Who emitted it
 
-Which countries emitted the most during your lifetime? The five biggest appear first. The list on the left ranks every country, and a click on a name shows or hides its line, so you can add your own country or clear the chart. @cr-countries
+So who was behind those emissions? The chart opens with the five countries that emitted the most during your lifetime. The list on the left ranks every country, and a click on a name shows or hides its line, so you can add your own country or clear the chart and start fresh. @cr-countries
 
-Then switch **Measure** to *Emissions per person*. The ranking changes completely: the countries that emit the most in total are not the ones that emit the most per resident. The choice of measure changes the story.
+The **Measure** menu changes the picture. Switch it to *Emissions per person* and the ranking shuffles completely, because the countries that emit the most in total are not the ones that emit the most per resident. *Cumulative emissions* adds up everything released since 1850, and *Emissions per GDP* shows how much CO2 a country emits for each dollar its economy produces.
 
 ## Who led, and by how much
 
-Which country emitted the most CO2 in each year of your life, and how close was the next one? Each frame is one year: the two dots are the largest and second largest emitter, and the bar between them is the gap. Press Play to watch the gap grow or shrink. @cr-leaders
+Next, who was out in front? Each frame of this chart is one year of your life. The two dots mark the largest and second-largest CO2 emitter that year, and the bar between them is the gap. Press Play to watch the gap grow or shrink. @cr-leaders
 
 ```{ojs}
 runs = { const out = []; for (const r of leaders.filter(r => r.year >= birth).sort((a, b) => a.year - b.year)) { const l = out[out.length - 1]; if (l && l.country === r.country) l.to = r.year; else out.push({country: r.country, from: r.year, to: r.year}); } return out; }
-// "During your lifetime, the United States led from 1988 to 2005. China has led from 2006 through 2024, the latest year shown."
+// "During your lifetime, the United States led from 1988 to 2005. China has led from 2006 through 2024, the last year of data."
 leadText = {
   const the = c => (["United States", "United Kingdom", "Netherlands", "Czech Republic", "United Arab Emirates", "Philippines"].includes(c) ? "the " : "") + `**${c}**`;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const past = r => r.from === r.to ? `led in ${r.from}` : `led from ${r.from} to ${r.to}`;
-  const now = r => r.from === r.to ? `has led in ${r.to}, the latest year shown` : `has led from ${r.from} through ${r.to}, the latest year shown`;
+  const now = r => r.from === r.to ? `led in ${r.to}, the last year of data` : `has led from ${r.from} through ${r.to}, the last year of data`;
   const lastRun = runs[runs.length - 1];
   if (runs.length === 1) return `During your lifetime, ${the(lastRun.country)} ${now(lastRun)}.`;
   const earlier = runs.slice(0, -1).map((r, k) => k === 0 ? `During your lifetime, ${the(r.country)} ${past(r)}.` : `Then ${the(r.country)} ${past(r)}.`);
@@ -203,15 +203,15 @@ leadText = {
 md`${leadText}`
 ```
 
-**How to read it.** The axis stays fixed at 0 to 15 billion tonnes (Gt) a year, so a dot further right means more emissions and a longer bar means a bigger lead. When the two dots swap places, the lead changed hands; a short bar means a tight race. Use the slider to jump to any year.
+**How to read it.** The axis is fixed from 0 to 15 billion tonnes (Gt) a year, so a dot further to the right means more emissions and a longer bar means a bigger lead. When the two dots swap places, the lead has changed hands, and a short bar means a close race. The slider lets you jump to any year.
 
-**Why it matters.** A ranking only tells you who is first. The gap shows how big the lead was and how quickly it moved, which a list of names cannot. It also shows that the leader is not fixed: China overtook the United States in 2006, so anyone born before then has seen the lead change hands. Since then the gap has widened to almost 8 Gt a year, as China's emissions kept rising and those of the United States fell.
+**Why it matters.** A ranking only tells you who is first. The gap shows how big the lead was and how fast it moved. It also shows that the leader is not fixed: China passed the United States in 2006, so anyone born before then has seen the lead change hands. By 2024 the gap had widened to almost 8 Gt a year, because China's emissions kept rising while those of the United States fell overall.
 
-Past states are assigned to today's borders, so the Soviet Union appears as Russia.
+Emissions from the past are assigned to present-day borders, so the Soviet Union appears as Russia.
 
 ## What if emissions had stopped growing?
 
-So far we have described what happened. Now a thought experiment: hold emissions at the level of your birth year, and compare. The shaded gap is how much more the world emitted than it would have. @cr-whatif
+So far this has been a record of what happened. Here is a different question: what if emissions had never grown past the level of your birth year? The shaded gap is how much more the world actually emitted. @cr-whatif
 
 ```{ojs}
 flat = w.filter(r => r.year >= birth)
@@ -222,37 +222,37 @@ md`If CO2 had ${path(sliderRate)}, the world would have emitted **${Math.round(M
 ```
 
 ```{ojs}
-md`**What does that mean in everyday terms?** Right now the world emits about **${nowGt.toFixed(0)} Gt** of CO2 every year. A gap of ${Math.round(Math.abs(gapGt(sliderRate)))} Gt is the amount the world emits in about **${(Math.abs(gapGt(sliderRate)) / nowGt).toFixed(1)} years** at today's rate. It is only a way to feel how big the number is.`
+md`**To put that in perspective:** in 2024 the world emitted about **${nowGt.toFixed(0)} Gt** of CO2. A gap of ${Math.round(Math.abs(gapGt(sliderRate)))} Gt equals about **${(Math.abs(gapGt(sliderRate)) / nowGt).toFixed(1)} years** of emissions at the 2024 rate. It is just a way to get a feel for how big the number is.`
 ```
 
-Use the slider to test other paths, from emissions falling 5% a year to rising 3%; the numbers above follow it. This is an illustration of scale, not a forecast: real emissions move with population and the economy.
+Use the slider to try other paths, from emissions falling 5% a year to rising 3% a year; the numbers above follow it. This is an illustration of scale, not a forecast, since real emissions move with population and the economy.
 
 ## Then and now
 
-How does today compare with the year you were born? @cr-thennow
+Now the question of how far we have come: how does 2024, the last year of data, compare with the year you were born? @cr-thennow
 
 ```{ojs}
 atBirth = w.find(r => r.year === birth)
 today = w.find(r => r.year === last)
-md`Emissions of CO2 are **${(today.co2 / atBirth.co2).toFixed(1)} times** what they were in the year you were born, and methane **${(today.ch4 / atBirth.ch4).toFixed(1)} times**.`
+md`In 2024, CO2 emissions were **${(today.co2 / atBirth.co2).toFixed(1)} times** what they were in the year you were born, and methane emissions were **${(today.ch4 / atBirth.ch4).toFixed(1)} times**.`
 ```
 
 ## Per person, then and now
 
-Totals hide how many people share them. Here is CO2 per person in the year you were born and in 2024, for the 15 biggest emitters of 2024 and the world. A grey dot is your birth year, a blue dot is 2024, and the line between them is the change. Countries at the top grew the most per person; those at the bottom cut the most. @cr-perperson
+Totals hide how many people share them, so here is CO2 per person in the year you were born and in 2024. It covers the 15 biggest emitters of 2024, plus the world. The grey dot is your birth year, the green dot is 2024, and the line between them is the change. Countries near the top rose the most per person, and those near the bottom cut the most. @cr-perperson
 
 Hover a row for the numbers.
 
 ## Your family's ladder
 
-Now step back through your family: a parent born 30 years before you, a grandparent 60 years before. @cr-ladder
+Finally, step back through your family: a parent born 30 years before you, and a grandparent born 60 years before. How much of all the CO2 emitted since 1850 was released from the year each of you was born? @cr-ladder
 
 ```{ojs}
 shareFrom = (key, y) => sum(w, key, Math.max(1850, y)) / sum(w, key, 0)
 s0 = shareFrom("co2", birth)
 s1 = shareFrom("co2", birth - 30)
 s2 = shareFrom("co2", birth - 60)
-md`Go back one generation, 30 years before you were born: the share of CO2 rises from ${pct(s0)} to **${pct(s1)}**. Two generations back, it is **${pct(s2)}**. Most of the story is recent.`
+md`For you, the share is ${pct(s0)}. Go back one generation, to 30 years before you were born, and it rises to **${pct(s1)}**. Two generations back, it is **${pct(s2)}**. Most of the story is recent.`
 ```
 
 ::: {#cr-overview}
@@ -326,5 +326,6 @@ frame("07_generational_ladder")
 - **Events.** Each event is marked in the year it began (China joins the WTO in 2001, the global financial crisis in 2008). The chart shows when things happened; it does not claim an event caused any change in the curve. Policy milestones such as Kyoto and Paris are not marked.
 - **Per person.** The default per person ranking leaves out countries with under one million people, which would otherwise top any list. You can add any country yourself. Kuwait's 1991 spike is the Gulf War oil-well fires.
 - **The thought experiment** is a simple calculation, not a model of what was possible.
+- **Emissions per GDP.** On the countries chart, GDP is the World Bank's figure in constant 2015 US dollars, which is available from 1960. Years without GDP data are left blank, not counted as zero.
 - **Gaps.** A few small territories lack some years; countries missing a value count as zero in the totals.
 :::
