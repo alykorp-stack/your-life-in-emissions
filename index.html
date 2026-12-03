@@ -45,7 +45,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-7d2eafa770fc3d42dbb5f10674f63589.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-f2f46aa7193e587bc971229bd3df793b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-089294a19d943bbac65953462df35d16.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -155,9 +155,20 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="where-emissions-come-from">Where emissions come from</h2>
 <p>Greenhouse gases can come in many forms, such as cardon dioxide (CO2), methane (CH4), flourinated gases, and more. Although they all have different effects on the environment, the main issue is that they trap heat in our atmosphere and distrupt the natural cycle of heat flowing in and out of the earth. Besides this, they have many other effects, such as depleting the ozone layer that protects us living beings from UV rays which result to be very harmful.</p>
 <p>CO2 is the most abundant greenhouse gas released by humans, mostly from the burning of fossil fuels. Ever since the Industrial Revolution, countries have been using these fuels, some in larger amounts than others. The graph below shows either annual, cumulative, and per capita CO2 emissions by country. Press play to see how theese have evolved over time.</p>
-<div class="column-screen-right" style="padding-right: 2rem;">
+<div class="column-screen">
+<div style="width: min(100%, 1100px); margin: 0 auto; padding: 0 1rem; box-sizing: border-box;">
 <iframe src="charts/b_countries_now/02_choropleth.html" title="World map of CO2 emissions by country, 1850-2024" style="width:100%;height:570px;border:0;">
 </iframe>
+</div>
+<script>
+// The map page reports its height, so the frame fits the map at any window width (no cut-off, no extra space).
+window.addEventListener('message', function(e) {
+  if (!e.data || typeof e.data.ymapHeight !== 'number') return;
+  document.querySelectorAll('iframe').forEach(function(f) {
+    if (f.contentWindow === e.source) f.style.height = Math.ceil(e.data.ymapHeight) + 'px';
+  });
+});
+</script>
 </div>
 <section id="why-are-these-three-categories-important" class="level3">
 <h3 class="anchored" data-anchor-id="why-are-these-three-categories-important">Why are these three categories important?</h3>
@@ -588,19 +599,6 @@ ul.task-list li input[type="checkbox"] {
   });
   </script>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
-    <div class="nav-footer-left">
-      &nbsp;
-    </div>   
-    <div class="nav-footer-center">
-<p>Data: see About / methodology</p>
-</div>
-    <div class="nav-footer-right">
-      &nbsp;
-    </div>
-  </div>
-</footer>
 
 
 
