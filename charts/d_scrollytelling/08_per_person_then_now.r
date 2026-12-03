@@ -1,6 +1,6 @@
 # Emissions per person in your birth year vs 2024, for the largest emitters (scrollytelling, dumbbell).
 #
-# One row per country: a grey dot for the birth year, a blue dot for 2024, joined by a line. Rows are the 15 largest
+# One row per country: a grey dot for the birth year and a green arrowhead at 2024, pointing the way it changed, joined by a line. Rows are the 15 largest
 # CO2 emitters of 2024 plus the world, sorted by the change (largest rise at the top). Real yearly values.
 # Countries without a population figure in the birth year (some, before 1950) are left out, and the subtitle says so.
 # Data: data/emissions_country_year.csv, data/country_groups.csv
@@ -56,11 +56,13 @@ title <- sprintf("Born in %d: CO2 per person rose in %d of these countries and f
 
 p <- ggplot(d, aes(y = country)) +
   geom_segment(aes(x = then, xend = now, yend = country), color = "grey80", linewidth = 1.5) +
-  geom_point(aes(x = then), color = thenColor, size = 3) +
-  geom_point(aes(x = now), color = nowColor, size = 3) +
+  # green arrowhead whose tip sits on the 2024 value (a near-zero segment that only carries the head)
+  geom_segment(aes(x = now - 1e-3 * sign(now - then), xend = now, yend = country), color = nowColor, linewidth = 1,
+               arrow = arrow(type = "closed", length = unit(2.2, "mm")), linejoin = "mitre") +
+  geom_point(aes(x = then), color = thenColor, size = 3) +   # drawn last so small changes still show the grey dot
   expand_limits(x = 0) +
   labs(x = "Tonnes of CO2 per person per year", y = NULL, title = title,
-       subtitle = sprintf("Grey: %d. Blue: %d. The %d largest emitters of %d, plus the world.", BIRTH, LAST_YEAR, N_TOP, LAST_YEAR),
+       subtitle = sprintf("Grey dot: %d. Green arrow: %d. The %d largest emitters of %d, plus the world.", BIRTH, LAST_YEAR, N_TOP, LAST_YEAR),
        caption = caption) +
   theme_minimal_vgrid(font_family = font) +
   theme(plot.title.position = "plot", plot.caption.position = "plot",
@@ -93,6 +95,7 @@ e <- e |> htmlwidgets::onRender("
     var embed = q.get('embed') === '1';
     el.style.position = 'relative';
     var state = {birth: d.birth};
+    var ARROW_R = 'path://M0,0L10,5L0,10Z', ARROW_L = 'path://M10,0L0,5L10,10Z';
     if (!embed) {
       var css = document.createElement('style');
       css.textContent = '.c8 { font-family: Inter, system-ui, sans-serif; position: absolute; top: 8px; left: 0; z-index: 5; color: #173E38; } ' +
@@ -131,7 +134,7 @@ e <- e |> htmlwidgets::onRender("
         // Legend for the two dots, under the title. Not clickable: hiding one dot would leave the lines hanging.
         legend: {show: true, top: top + 52, left: 0, selectedMode: false, itemWidth: 16, itemHeight: 16, itemGap: 24,
                  textStyle: {fontSize: 14, fontWeight: 'bold', color: '#173E38'},
-                 data: [{name: 'Your birth year (' + state.birth + ')', icon: 'circle'}, {name: String(d.last), icon: 'circle'}]},
+                 data: [{name: 'Your birth year (' + state.birth + ')', icon: 'circle'}, {name: String(d.last), icon: ARROW_R}]},
         tooltip: {trigger: 'item', formatter: function(p) {
           var r = rows[p.value[1]];
           return '<b>' + r.name + '</b><br>' + state.birth + ': ' + r.then.toFixed(1) + ' t per person<br>' + d.last + ': ' + r.now.toFixed(1) +
@@ -150,8 +153,12 @@ e <- e |> htmlwidgets::onRender("
            }, encode: {x: [0, 1], y: 2}, z: 1},
           {name: 'Your birth year (' + state.birth + ')', type: 'scatter', symbolSize: 13, itemStyle: {color: d.colors.then},
            data: rows.map(function(r, i) { return [r.then, i]; }), z: 2},
-          {name: String(d.last), type: 'scatter', symbolSize: 13, itemStyle: {color: d.colors.now},
-           data: rows.map(function(r, i) { return [r.now, i]; }), z: 3}
+          // arrowhead pointing the way the value moved, its tip on the 2024 value
+          {name: String(d.last), type: 'scatter', symbolSize: 15, itemStyle: {color: d.colors.now},
+           data: rows.map(function(r, i) {
+             var up = r.now >= r.then;
+             return {value: [r.now, i], symbol: up ? ARROW_R : ARROW_L, symbolOffset: [up ? -7.5 : 7.5, 0]};
+           }), z: 3}
         ]
       }, true);
     }

@@ -29,8 +29,8 @@ stopifnot(BIRTH >= min(world$year), BIRTH <= LAST_YEAR)
 
 pair <- \(birth) world |> filter(year %in% c(birth, LAST_YEAR)) |>
   pivot_longer(c(CO2, CH4), names_to = "gas", values_to = "gt") |>
-  mutate(when = factor(if_else(year == birth, paste0("Your birth year, ", birth), paste0("Today, ", LAST_YEAR)),
-                       levels = c(paste0("Your birth year, ", birth), paste0("Today, ", LAST_YEAR))),
+  mutate(when = factor(if_else(year == birth, paste0("Your birth year, ", birth), as.character(LAST_YEAR)),
+                       levels = c(paste0("Your birth year, ", birth), as.character(LAST_YEAR))),
          gas = fct_relevel(gas, "CO2"))
 
 # ---- Step 1: static ggplot ----
@@ -101,7 +101,7 @@ e <- e |> htmlwidgets::onRender("
         graphic: {type: 'text', left: 0, bottom: 6, style: {text: d.caption, fill: '#5D7571', fontSize: 11, fontFamily: 'Inter, system-ui, sans-serif'}},
         xAxis: {type: 'category', data: gases, axisLabel: {fontSize: 14, fontWeight: 'bold'}},
         yAxis: {type: 'value', min: 0, name: 'Gt CO2e per year', nameLocation: 'middle', nameGap: 48},
-        series: [mk(then, 'Your birth year, ' + state.birth, 0.45), mk(now, 'Today, ' + d.last, 1)]
+        series: [mk(then, 'Your birth year, ' + state.birth, 0.45), mk(now, String(d.last), 1)]
       }, true);
     }
     render();

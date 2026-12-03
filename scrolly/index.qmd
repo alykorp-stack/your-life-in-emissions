@@ -239,7 +239,7 @@ md`In 2024, CO2 emissions were **${(today.co2 / atBirth.co2).toFixed(1)} times**
 
 ## Per person, then and now
 
-Totals hide how many people share them, so here is CO2 per person in the year you were born and in 2024. It covers the 15 biggest emitters of 2024, plus the world. The grey dot is your birth year, the green dot is 2024, and the line between them is the change. Countries near the top rose the most per person, and those near the bottom cut the most. @cr-perperson
+Totals hide how many people share them, so here is CO2 per person in the year you were born and in 2024. It covers the 15 biggest emitters of 2024, plus the world. The grey dot is your birth year, the green arrow is 2024, and the line between them is the change. Countries near the top rose the most per person, and those near the bottom cut the most. @cr-perperson
 
 Hover a row for the numbers.
 
