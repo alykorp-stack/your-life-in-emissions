@@ -108,27 +108,26 @@ The world map uses country outlines from Natural Earth (`ne_50m_admin_0_countrie
 
 ### Missing data
 
-- **No years are missing.** Every one of the 200 countries has a CO2 and a CH4 value for every year from 1850 to 2024, so the cumulative totals have no gaps. Part of this completeness comes from PRIMAP-hist itself, because the file we used fills missing values by extrapolation.
-- **Some early values are zero.** 18 countries have CO2 recorded as exactly 0 in their earliest years:
+
+- **Some values are zero.** 18 countries have CO2 recorded as exactly 0 in their earliest years:
   - Cambodia and Laos, 1850 to 1900
   - Algeria, Brunei, Iran, Iraq, Saudi Arabia, Timor-Leste, and Trinidad and Tobago, 1850 to 1889
   - Bosnia and Herzegovina, Bulgaria, Croatia, Montenegro, North Macedonia, Serbia and Slovenia, 1850 to 1880
   - Romania, 1850 to 1857
   - Hungary, 1850
 
-  These are the values in PRIMAP-hist. The file does not say whether they mean no emissions or no data. Methane has no zero values.
+  These are the values in PRIMAP-hist. The file does not say whether they mean no emissions or no data, but likely no data. Methane has no zero values.
 - **Some places are not in the data.** Besides the six places we left out, PRIMAP-hist does not list some territories at all, such as Greenland, Bermuda, Kosovo, Palestine and New Caledonia. They appear blank on the map.
 - **Some population values are missing.** Before 1950, population is missing in some years for Anguilla, Aruba, the British Virgin Islands, the Cook Islands, Ireland, Macao, St Helena, and the Turks and Caicos Islands. In 2024 it is missing for Anguilla, the Cook Islands, St Helena and Taiwan. Per-person values are blank wherever population is missing.
 - **Many GDP values are missing.** GDP starts in 1960 at the earliest, and later for many countries: 91 of the 200 countries have no value for 1960. There is no GDP at all for Anguilla, the British Virgin Islands, the Cook Islands, North Korea, St Helena and Taiwan. In 2024 it is also missing for Cuba, Eritrea, South Sudan, Syria and Yemen.
-- **Some emissions are never counted.** Emissions from international aviation and shipping are not assigned to any country in PRIMAP-hist or in the Global Carbon Budget, and none of our figures include land use, land-use change and forestry. Emissions from the 1800s are estimates built from historical statistics, not measurements.
+
 
 ### Potential biases and concerns
 
-- **Present-day borders.** All history is assigned to today's countries, and the figures for successor states before they split are modeled estimates (see above).
+- **Present-day borders.** 
 - **Where emissions are counted.** All sources count emissions where they are produced, not where the goods are used. A country that makes goods for export carries those emissions; a country that imports them does not.
 - **The underlying sources differ by country.** In the `HISTCR` scenario, a country's own report to the UNFCCC is used where one exists, and third-party estimates fill in the rest. So the original source behind the numbers is not the same for every country.
 - **2019 to 2024 come from different sources.** These years apply the newer sources' trends to PRIMAP's 2018 levels, and five places use the trend of a larger entity.
-- **How methane is weighted.** CH4 in CO2e depends on the time horizon chosen. We use the 100-year value of 27.9. Over 20 years, the value is 81.2 (`gases.csv`), which would make methane about three times as large compared with CO2.
 - **Small countries in per-person rankings.** Places with very small populations (for example Palau) can rank near the top per person.
 - **GDP is in current US dollars.** Because it is not adjusted for inflation or price levels, emissions per dollar can be compared between countries in the same year, but not across decades.
 - **Population can break between sources.** OWID's long population series switches source in 1800 and in 1950, and it may show a break at those points.
@@ -181,15 +180,6 @@ Every number on the site comes from the cleaned tables in `data/`, which are bui
 | Country outlines | [Natural Earth](https://github.com/nvkelso/natural-earth-vector), Admin 0 countries, 1:50m | Public domain | | World map |
 
 : {tbl-colwidths="[22,28,18,10,22]"}
-
-## How emissions are attributed to countries that no longer exist
-
-*Placeholder.*
-
-
-## Limitations
-
-*Placeholder: missing years, territorial vs consumption-based accounting, defunct states, population data only to 2023.*
 
 ## Appendix: data dictionary
 
