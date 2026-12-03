@@ -163,23 +163,23 @@ p_int <- p_int |>
       var chart = echarts.getInstanceByDom(el);
       var css = document.createElement('style');
       css.textContent = `
-        .ctl { font-family: Inter, system-ui, sans-serif; color: #1e3a5f; }
+        .ctl { font-family: Inter, system-ui, sans-serif; color: #173E38; }
         .ctl-top { position: absolute; top: 74px; left: 20px; z-index: 5; display: flex; flex-wrap: wrap;
                    justify-content: flex-start; align-items: flex-end; gap: 10px; max-width: calc(100% - 40px); }
         .ctl-label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 5px 4px; }
         .sel-wrap { position: relative; }
         .sel-wrap::after { content: '\\u25BE'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-                           color: #2b6cb0; font-size: 18px; pointer-events: none; }
-        .ctl select { appearance: none; -webkit-appearance: none; font: 600 16px Inter, system-ui, sans-serif; color: #1e3a5f;
-                      padding: 10px 40px 10px 16px; min-width: 250px; height: 46px; background: #f2f7fd;
-                      border: 2px solid #2b6cb0; border-radius: 14px; box-shadow: 0 2px 6px rgba(43, 108, 176, 0.18);
+                           color: #117B73; font-size: 18px; pointer-events: none; }
+        .ctl select { appearance: none; -webkit-appearance: none; font: 600 16px Inter, system-ui, sans-serif; color: #173E38;
+                      padding: 10px 40px 10px 16px; min-width: 250px; height: 46px; background: #EAF3EE;
+                      border: 2px solid #117B73; border-radius: 14px; box-shadow: 0 2px 6px rgba(17, 123, 115, 0.18);
                       cursor: pointer; transition: box-shadow .15s, background .15s; }
-        .ctl select:hover { background: #e6f0fb; box-shadow: 0 3px 10px rgba(43, 108, 176, 0.3); }
-        .ctl select:focus-visible, .ctl button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+        .ctl select:hover { background: #DCEBE2; box-shadow: 0 3px 10px rgba(17, 123, 115, 0.3); }
+        .ctl select:focus-visible, .ctl button:focus-visible { outline: 3px solid #117B73; outline-offset: 2px; }
         .ctl button { font: 700 15px Inter, system-ui, sans-serif; height: 46px; padding: 0 16px; color: #fff;
-                      background: #2b6cb0; border: 0; border-radius: 12px; cursor: pointer;
-                      box-shadow: 0 2px 6px rgba(43, 108, 176, 0.35); transition: background .15s, transform .05s; }
-        .ctl button:hover { background: #1e4e8c; }
+                      background: #117B73; border: 0; border-radius: 12px; cursor: pointer;
+                      box-shadow: 0 2px 6px rgba(17, 123, 115, 0.35); transition: background .15s, transform .05s; }
+        .ctl button:hover { background: #0E6962; }
         .ctl button:active { transform: translateY(1px); }
       `;
       document.head.appendChild(css);

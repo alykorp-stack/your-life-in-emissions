@@ -130,13 +130,29 @@ table { border-radius: 0.6rem; overflow: hidden; }
   &:hover { background-color: darken($teal, 8%); border-color: darken($teal, 8%); }
 }
 
-// ---------- Sidebar TOC (Explore page) ----------
-#TOC, nav#TOC, .sidebar nav[role=doc-toc] { font-size: 0.9rem; }
-#TOC .nav-link, nav[role=doc-toc] a { color: $slate; }
-#TOC .nav-link.active, nav[role=doc-toc] a.active {
-  color: $teal; font-weight: 600; border-left-color: $terracotta !important;
+// ---------- Sidebar TOC ("On this page") ----------
+// One left edge: the heading, its short orange rule and the links' vertical rail all start at the same x.
+nav#TOC { font-size: 0.85rem; }
+nav#TOC h2#toc-title {
+  margin: 0 0 0.85rem; padding: 0; border: 0;
+  font-size: 1.1rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.005em; text-transform: none; color: $forest;
 }
-#quarto-margin-sidebar h2 { border: 0; &::after { display: none; } font-size: 0.8rem; text-transform: uppercase; letter-spacing: .08em; color: $teal; margin-top: 0; }
+nav#TOC h2#toc-title::after {                      // short, rounded orange rule under the heading
+  position: static; display: block; content: ""; width: 2rem; height: 3px; margin-top: 0.55rem; border-radius: 2px; background: $terracotta;
+}
+nav#TOC ul { list-style: none; margin: 0; padding: 0; }
+nav#TOC ul > li { margin: 0; padding: 0; }
+nav#TOC ul > li > a.nav-link {
+  display: block; margin: 0; padding: 0.35rem 0 0.35rem 0.85rem;
+  border-left: 2px solid rgba(169, 201, 184, 0.45); border-radius: 0;
+  font-size: 0.85rem; font-weight: 400; line-height: 1.4; color: $slate; overflow-wrap: break-word;
+  transition: color .15s, border-color .15s;
+}
+nav#TOC ul ul > li > a.nav-link { padding-left: 1.6rem; font-size: 0.82rem; }   // sub-sections, indented
+nav#TOC ul > li > a.nav-link:hover { color: $teal; border-left-color: $sage; text-decoration: none; }
+nav#TOC ul > li > a.nav-link.active {
+  color: $teal; font-weight: 600; border-left-color: $terracotta;
+}
 
 // ---------- References band (About page) ----------
 // Full-width gray band at the end of the page, sitting right on the footer.

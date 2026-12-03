@@ -106,11 +106,11 @@ e <- e |>
       var css = document.createElement('style');
       css.textContent = `
         .rk-bottom { position: absolute; left: 10px; right: 20px; bottom: 26px; z-index: 5; display: flex; align-items: center; gap: 12px;
-                     font-family: Inter, system-ui, sans-serif; color: #1e3a5f; }
-        .rk-year { min-width: 64px; text-align: center; font-size: 18px; font-weight: 700; color: #fff; background: #2b6cb0;
+                     font-family: Inter, system-ui, sans-serif; color: #173E38; }
+        .rk-year { min-width: 64px; text-align: center; font-size: 18px; font-weight: 700; color: #fff; background: #117B73;
                    border-radius: 12px; padding: 6px 10px; }
-        .rk-ends { font-size: 13px; font-weight: 600; color: #5b7390; }
-        .rk-bottom input[type=range] { flex: 1; min-width: 80px; accent-color: #2b6cb0; cursor: pointer; }
+        .rk-ends { font-size: 13px; font-weight: 600; color: #6B7F79; }
+        .rk-bottom input[type=range] { flex: 1; min-width: 80px; accent-color: #117B73; cursor: pointer; }
       `;
       document.head.appendChild(css);
       var bottom = document.createElement('div'); bottom.className = 'rk-bottom';

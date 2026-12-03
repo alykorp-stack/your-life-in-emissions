@@ -23,6 +23,8 @@ data/
     owid_population/              Population, to 2023 (OWID)
     worldbank_population/         Population, to 2024 (World Bank), extends OWID past 2023
     gdp/                          GDP in current US$, 1960-2025 (World Bank)
+                                  plus GDP in constant 2015 US$ (NY.GDP.MKTP.KD, World Bank), used by the "Emissions per GDP" measure
+                                  in charts/d_scrollytelling/03_countries_lifetime.r (not part of the master table)
 ```
 
 ## Derived tables

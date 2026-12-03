@@ -2,8 +2,8 @@
 #
 # Lines are each country's running total of emissions since the birth year, in Gt (CO2, or CH4 as CO2e). The default is the five
 # countries with the largest total since birth; the interactive version lets the visitor tick any country in a sidebar to show or hide it, find one by name, remove
-# one, switch gas, switch between total emissions and emissions per person, switch to emissions per year, and change the birth
-# year. Per person = tonnes per resident (the master table's per capita columns). The per person default ranking only includes
+# one, switch gas, switch between four measures (total emissions, emissions per person, cumulative emissions since 1850 and emissions per
+# unit of GDP), switch to emissions per year, and change the birth year. Per person = tonnes per resident (the master table's per capita columns). The per person default ranking only includes
 # countries with at least 1 million people (MIN_POP), because very small states top any per person list; any country can still be added.
 # Countries only (aggregates such as regions and income groups are dropped); the world total is the sum of the countries.
 # Data: data/emissions_country_year.csv, data/country_groups.csv
@@ -34,7 +34,19 @@ caption <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land u
 groups <- read_csv("data/country_groups.csv", show_col_types = FALSE)
 d <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE) |>
   filter(iso_code %in% groups$iso_code[!groups$is_aggregate]) |>
-  transmute(country, year, CO2 = co2_mt, CH4 = ch4_mtco2e, CO2pc = co2_per_capita, CH4pc = ch4_per_capita, pop = population)
+  # GDP: World Bank, constant 2015 US$ (NY.GDP.MKTP.KD), 1960 onwards, joined on iso_code and year. It is inflation-adjusted, unlike the
+  # master table's current-US$ GDP, so intensities from different decades are comparable. Missing GDP stays NA (never 0).
+  left_join(
+    read_csv("data/raw/gdp/API_NY.GDP.MKTP.KD_DS2_en_csv_v2_64492.csv", skip = 4, show_col_types = FALSE) |>
+      select(iso_code = `Country Code`, matches("^[0-9]{4}$")) |>
+      pivot_longer(-iso_code, names_to = "year", values_to = "gdp_kd") |>
+      mutate(year = as.numeric(year)),
+    by = c("iso_code", "year")) |>
+  mutate(gdp_kd = if_else(!is.na(gdp_kd) & gdp_kd > 0, gdp_kd, NA_real_)) |>
+  transmute(country, year, CO2 = co2_mt, CH4 = ch4_mtco2e, CO2pc = co2_per_capita, CH4pc = ch4_per_capita, pop = population,
+            CO2cum = co2_cum, CH4cum = ch4_cum,                         # Mt, cumulative since 1850
+            CO2gdp = co2_mt * 1e9 / gdp_kd, CH4gdp = ch4_mtco2e * 1e9 / gdp_kd,   # kg per constant-2015 US$ (Mt * 1e9 kg / $)
+            has_gdp = !is.na(gdp_kd))
 FIRST_YEAR <- min(d$year)
 LAST_YEAR  <- max(d$year)
 stopifnot(BIRTH >= FIRST_YEAR, BIRTH <= LAST_YEAR, !anyDuplicated(distinct(d, country, year)[c("country", "year")]))
@@ -109,8 +121,13 @@ country_js <- d |>
   complete(country, year = years) |>
   arrange(country, year) |>
   summarise(CO2 = list(round(CO2, 1)), CH4 = list(round(CH4, 1)), CO2pc = list(round(CO2pc, 2)), CH4pc = list(round(CH4pc, 2)),
+            CO2cum = list(round(CO2cum, 1)), CH4cum = list(round(CH4cum, 1)),
+            CO2gdp = list(round(CO2gdp, 4)), CH4gdp = list(round(CH4gdp, 4)),
             pop = last(pop), .by = country) |>
-  pmap(\(country, CO2, CH4, CO2pc, CH4pc, pop) list(name = country, CO2 = CO2, CH4 = CH4, CO2pc = CO2pc, CH4pc = CH4pc, ok = !is.na(pop) && pop >= MIN_POP))
+  pmap(\(country, CO2, CH4, CO2pc, CH4pc, CO2cum, CH4cum, CO2gdp, CH4gdp, pop)
+         list(name = country, CO2 = CO2, CH4 = CH4, CO2pc = CO2pc, CH4pc = CH4pc, CO2cum = CO2cum, CH4cum = CH4cum,
+              CO2gdp = CO2gdp, CH4gdp = CH4gdp, ok = !is.na(pop) && pop >= MIN_POP))
+gdp_years <- range(d$year[d$has_gdp])   # first and last year with any GDP value, shown in the chart
 
 e <- tibble(x = 0, y = 0) |> e_charts(x) |> e_line(y)   # placeholder, the real chart is built by the script below
 e$x$opts$graphic <- list(type = "text", left = 0, bottom = 6, style = list(text = caption, fill = "#5D7571", fontSize = 11))
@@ -170,10 +187,20 @@ e <- e |> htmlwidgets::onRender("
     var inBirth = mk('input', {type: 'number', min: yr0, max: yr1, value: state.birth});
     var selGas = mk('select'); ['CO2', 'CH4'].forEach(function(g) { selGas.appendChild(mk('option', {value: g}, g)); });
     var selMeasure = mk('select');
-    [['total', 'Total emissions'], ['pc', 'Emissions per person']].forEach(function(m) { selMeasure.appendChild(mk('option', {value: m[0]}, m[1])); });
+    [['total', 'Total emissions'], ['pc', 'Emissions per person'], ['cum', 'Cumulative emissions'], ['gdp', 'Emissions per GDP']].forEach(function(m) { selMeasure.appendChild(mk('option', {value: m[0]}, m[1])); });
     var selMode = mk('select');
-    [['year', 'Per year'], ['total', 'Running total since birth']].forEach(function(m) { selMode.appendChild(mk('option', {value: m[0]}, m[1])); });
-    var birthField = field('Birth year', inBirth);
+    // View options depend on the measure: a cumulative measure is already a running total, and summing ratios (per GDP) makes no sense
+    function fillModes() {
+      selMode.innerHTML = '';
+      var opts = state.measure === 'cum' ? [['cum', 'Running total since 1850']]
+               : state.measure === 'gdp' ? [['year', 'Per year']]
+               : [['year', 'Per year'], ['total', 'Running total since birth']];
+      opts.forEach(function(m) { selMode.appendChild(mk('option', {value: m[0]}, m[1])); });
+      selMode.disabled = opts.length === 1;
+      selMode.value = effMode();
+    }
+    function effMode() { return state.measure === 'cum' ? 'cum' : state.measure === 'gdp' ? 'year' : state.mode; }
+    var birthField = field('From', inBirth);
     if (embed) birthField.style.display = 'none';
     top.appendChild(birthField); top.appendChild(field('Gas', selGas)); top.appendChild(field('Measure', selMeasure)); top.appendChild(field('View', selMode));
     root.appendChild(top);
@@ -193,30 +220,43 @@ e <- e |> htmlwidgets::onRender("
     side.appendChild(head); side.appendChild(list); root.appendChild(side);
     el.appendChild(root);
 
-    // value of one country for each year from the birth year: Gt (total) or tonnes per person
-    function key() { return state.measure === 'pc' ? state.gas + 'pc' : state.gas; }
-    function val(c, i) { return (c[key()][i] || 0) / (state.measure === 'pc' ? 1 : 1000); }
+    // Measures: total (Gt per year), pc (tonnes per person), cum (Gt, running total since 1850), gdp (kg per constant-2015 US$).
+    // value of one country in year index i, or null when the data has no value (null is never treated as zero for cum and gdp)
+    function key() { return state.measure === 'total' ? state.gas : state.gas + state.measure; }
+    function raw(c, i) { var v = c[key()][i]; return typeof v === 'number' ? v : null; }
+    function val(c, i) {
+      var v = raw(c, i);
+      if (state.measure === 'total') return (v || 0) / 1000;    // missing counts as zero, as before
+      if (state.measure === 'pc') return v || 0;
+      return v === null ? null : (state.measure === 'cum' ? v / 1000 : v);
+    }
     function series(name) {
-      var c = byName[name], out = [], run = 0;
+      var c = byName[name], out = [], run = 0, m = effMode();
       for (var i = 0; i < d.years.length; i++) {
         var y = d.years[i]; if (y < state.birth) continue;
         var v = val(c, i);
-        run += v;
-        out.push([y, +(state.mode === 'total' ? run : v).toFixed(3)]);
+        if (m === 'total') { run += v; v = run; }               // running total since birth (total and per person only)
+        out.push([y, v === null ? null : +v.toFixed(state.measure === 'gdp' ? 4 : 3)]);
       }
       return out;
     }
-    // every country with its lifetime sum of the measure, largest first
+    // every country with its ranking value, largest first: lifetime sum (total, per person), cumulative total in the last year (cum),
+    // or the average over the years that have GDP data (gdp). Countries with no data are listed last, with s = null.
     function ranking() {
+      var yrs = d.years.filter(function(y) { return y >= state.birth; }).length, need = Math.min(5, yrs);
       var tot = d.countries.map(function(c) {
-        var s = 0; for (var i = 0; i < d.years.length; i++) if (d.years[i] >= state.birth) s += val(c, i);
-        return {name: c.name, s: s, ok: c.ok};
+        var s = 0, n = 0, i;
+        if (state.measure === 'cum') { var v = val(c, d.years.length - 1); s = v; n = v === null ? 0 : 1; }
+        else for (i = 0; i < d.years.length; i++) if (d.years[i] >= state.birth) { var x = val(c, i); if (x !== null) { s += x; n++; } }
+        if (state.measure === 'gdp') s = n ? s / n : null;
+        return {name: c.name, s: n ? s : null, ok: c.ok && (state.measure !== 'gdp' || n >= need)};
       });
-      tot.sort(function(a, b) { return b.s - a.s; });
+      tot.sort(function(a, b) { return (b.s === null ? -Infinity : b.s) - (a.s === null ? -Infinity : a.s); });
       return tot;
     }
     function topN(n, rk) {
-      return rk.filter(function(t) { return state.measure === 'total' || t.ok; }).slice(0, n).map(function(t) { return t.name; });
+      return rk.filter(function(t) { return state.measure === 'total' || state.measure === 'cum' ? t.s !== null : t.ok; })
+               .slice(0, n).map(function(t) { return t.name; });
     }
     function colorFor(n) {
       if (colorOf[n]) return colorOf[n];
@@ -226,7 +266,9 @@ e <- e |> htmlwidgets::onRender("
       return colorOf[n];
     }
     function fmtVal(s) {
+      if (s === null) return 'no data';
       if (state.measure === 'pc') return Math.round(s).toLocaleString() + ' t';
+      if (state.measure === 'gdp') return s.toFixed(2) + ' kg/$';
       return (s >= 10 ? Math.round(s) : s.toFixed(2)) + ' Gt';
     }
     function toggle(n) {
@@ -234,6 +276,13 @@ e <- e |> htmlwidgets::onRender("
       var i = state.countries.indexOf(n);
       if (i >= 0) { state.countries.splice(i, 1); delete colorOf[n]; } else { state.countries.push(n); }
       render();
+    }
+    var SOURCE = 'Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH4 at GWP100 = 27.9.';
+    function captionText() {
+      if (state.measure === 'cum') return SOURCE + ' Cumulative since 1850.';
+      if (state.measure === 'gdp') return 'Emissions: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR (excludes land use; CH4 at GWP100 = 27.9). GDP: World Bank, constant 2015 US$, ' +
+        d.gdpFirst + '–' + d.gdpLast + '. Years without GDP data are left blank, not counted as zero.';
+      return d.caption;
     }
     function render() {
       var rk = ranking();
@@ -258,34 +307,58 @@ e <- e |> htmlwidgets::onRender("
       });
       list.scrollTop = keepScroll;
       count.textContent = state.countries.length + ' of ' + d.countries.length + ' countries shown';
-      note.textContent = state.measure === 'pc' ? 'Ranked by tonnes per person summed over your lifetime' : 'Ranked by total emitted since ' + state.birth;
+      var M = state.measure, m = effMode();
+      note.textContent = M === 'pc' ? 'Ranked by tonnes per person summed over your lifetime'
+        : M === 'cum' ? 'Ranked by total emitted since 1850, to ' + yr1
+        : M === 'gdp' ? 'Ranked by average since ' + Math.max(state.birth, d.gdpFirst) + ' (years with GDP data)'
+        : 'Ranked by total emitted since ' + state.birth;
 
-      var per = state.measure === 'pc';
-      var unit = state.mode === 'total' ? 'running total since ' + state.birth : 'per year';
-      var gasName = state.gas === 'CO2' ? 'CO2' : 'CH4 (as CO2e)';
-      var worldTotal = 0, sel = 0;
-      d.countries.forEach(function(c) { for (var i = 0; i < d.years.length; i++) if (d.years[i] >= state.birth) worldTotal += c[state.gas][i] || 0; });
-      state.countries.forEach(function(n) { var c = byName[n]; for (var i = 0; i < d.years.length; i++) if (d.years[i] >= state.birth) sel += c[state.gas][i] || 0; });
+      var gasName = state.gas === 'CO2' ? 'CO2' : 'CH4 (as CO2e)', gasUnit = state.gas === 'CO2' ? 'CO2' : 'CO2e';
+      var worldTotal = 0, sel = 0, last = d.years.length - 1;
+      d.countries.forEach(function(c) {
+        if (M === 'cum') { worldTotal += c[state.gas + 'cum'][last] || 0; return; }
+        for (var i = 0; i < d.years.length; i++) if (d.years[i] >= state.birth) worldTotal += c[state.gas][i] || 0;
+      });
+      state.countries.forEach(function(n) {
+        var c = byName[n];
+        if (M === 'cum') { sel += c[state.gas + 'cum'][last] || 0; return; }
+        for (var i = 0; i < d.years.length; i++) if (d.years[i] >= state.birth) sel += c[state.gas][i] || 0;
+      });
       var yrs = d.years.filter(function(y) { return y >= state.birth; }).length;
-      var lead = state.countries[0] ? byName[state.countries[0]] : null, leadAvg = 0;
-      if (lead) for (var j = 0; j < d.years.length; j++) if (d.years[j] >= state.birth) leadAvg += (lead[state.gas + 'pc'][j] || 0) / yrs;
-      var sub = !state.countries.length ? 'Tick a country in the list to start'
-        : per ? state.countries[0] + ' averaged ' + leadAvg.toFixed(1) + ' t per person per year since ' + state.birth +
-                (state.custom ? '' : '; default ranking covers countries with at least 1 million people')
-              : 'The ' + state.countries.length + ' countries shown emitted ' + Math.round(100 * sel / worldTotal) +
+      var lead = state.countries[0] ? byName[state.countries[0]] : null, leadAvg = 0, leadN = 0;
+      if (lead) for (var j = 0; j < d.years.length; j++) if (d.years[j] >= state.birth) {
+        if (M === 'pc') leadAvg += (lead[state.gas + 'pc'][j] || 0) / yrs;
+        if (M === 'gdp') { var g = raw(lead, j); if (g !== null) { leadAvg += g; leadN++; } }
+      }
+      var sub;
+      if (!state.countries.length) sub = 'Tick a country in the list to start';
+      else if (M === 'pc') sub = state.countries[0] + ' averaged ' + leadAvg.toFixed(1) + ' t per person per year since ' + state.birth +
+                (state.custom ? '' : '; default ranking covers countries with at least 1 million people');
+      else if (M === 'cum') sub = 'Everything emitted since 1850, shown from ' + state.birth + '. The ' + state.countries.length + ' countries shown account for ' +
+                Math.round(100 * sel / worldTotal) + '% of the world’s ' + Math.round(worldTotal / 1000) + ' Gt of ' + state.gas + ' to ' + yr1;
+      else if (M === 'gdp') sub = (leadN ? state.countries[0] + ' emitted ' + (leadAvg / leadN).toFixed(2) + ' kg per US$ of GDP on average. ' : '') +
+                'GDP data cover ' + Math.max(state.birth, d.gdpFirst) + '–' + d.gdpLast + (state.custom ? '' : '; countries with 1 million+ people');
+      else sub = 'The ' + state.countries.length + ' countries shown emitted ' + Math.round(100 * sel / worldTotal) +
                 '% of all ' + state.gas + ' since ' + state.birth + ' (' + Math.round(worldTotal / 1000) + ' Gt)';
+      var title = M === 'cum' ? 'Cumulative emissions of ' + gasName + ' by country, since 1850'
+        : M === 'gdp' ? 'Emissions of ' + gasName + ' per US$ of GDP by country, per year'
+        : 'Emissions of ' + gasName + (M === 'pc' ? ' per person' : '') + ' by country, ' + (m === 'total' ? 'running total since ' + state.birth : 'per year');
+      var yName = M === 'cum' ? 'Gt ' + gasUnit + ' (cumulative since 1850)'
+        : M === 'gdp' ? 'kg ' + gasUnit + ' per US$ of GDP (constant 2015)'
+        : (M === 'pc' ? 'Tonnes per person ' : 'Gt ') + gasUnit + (m === 'year' ? ' per year' : ' (running total)');
+      var tipUnit = M === 'pc' ? ' t per person' : M === 'gdp' ? ' kg per US$' : ' Gt';
+      var capW = Math.max(200, chart.getWidth() - SIDE - 40);
       chart.setOption({
-        title: {text: 'Emissions of ' + gasName + (per ? ' per person' : '') + ' by country, ' + unit, subtext: sub, left: SIDE + 20, top: 66,
-                textStyle: {fontSize: 16}, subtextStyle: {fontSize: 12}},
+        title: {text: title, subtext: sub, left: SIDE + 20, top: 66, textStyle: {fontSize: 16}, subtextStyle: {fontSize: 12}},
         color: state.countries.map(function(n) { return colorOf[n]; }),
         grid: {top: 140, right: 150, bottom: 60, left: SIDE + 80},
-        tooltip: {trigger: 'axis', valueFormatter: function(v) { return v.toLocaleString() + (per ? ' t per person' : ' Gt'); }},
+        tooltip: {trigger: 'axis', valueFormatter: function(v) { return typeof v === 'number' ? v.toLocaleString() + tipUnit : 'no data'; }},
         legend: {show: false},
-        graphic: {type: 'text', left: SIDE + 20, bottom: 6, style: {text: d.caption, fill: '#5D7571', fontSize: 11, fontFamily: 'Inter, system-ui, sans-serif'}},
+        graphic: {type: 'text', left: SIDE + 20, bottom: 6, style: {text: captionText(), width: capW, overflow: 'break', fill: '#5D7571', fontSize: 11, fontFamily: 'Inter, system-ui, sans-serif'}},
         xAxis: {type: 'value', min: state.birth, max: yr1, splitLine: {show: false}, axisLabel: {formatter: function(v) { return String(v); }, hideOverlap: true}},
-        yAxis: {type: 'value', min: 0, name: (per ? 'Tonnes per person ' : 'Gt ') + (state.gas === 'CO2' ? 'CO2' : 'CO2e') + (state.mode === 'year' ? ' per year' : ' (running total)'), nameLocation: 'middle', nameGap: 52},
+        yAxis: {type: 'value', min: 0, name: yName, nameLocation: 'middle', nameGap: 52},
         series: state.countries.map(function(n) {
-          return {name: n, type: 'line', data: series(n), symbol: 'none', lineStyle: {width: 3},
+          return {name: n, type: 'line', data: series(n), symbol: 'none', lineStyle: {width: 3}, connectNulls: false,
                   endLabel: {show: true, formatter: '{a}', fontSize: 13}, labelLayout: {moveOverlap: 'shiftY'}};
         })
       }, true);
@@ -298,11 +371,14 @@ e <- e |> htmlwidgets::onRender("
       state.birth = v; render();
     });
     selGas.addEventListener('change', function() { state.gas = selGas.value; render(); });
-    selMeasure.addEventListener('change', function() { state.measure = selMeasure.value; render(); });
+    selMeasure.addEventListener('change', function() { state.measure = selMeasure.value; fillModes(); render(); });
     selMode.addEventListener('change', function() { state.mode = selMode.value; render(); });
+    var rt; window.addEventListener('resize', function() { clearTimeout(rt); rt = setTimeout(render, 150); });   // re-wrap the source note to the new width
+    fillModes();
     render();
   }
-", data = list(years = years, countries = country_js, birth = BIRTH, first = FIRST_YEAR, last = LAST_YEAR, palette = as.list(palette), caption = caption))
+", data = list(years = years, countries = country_js, birth = BIRTH, first = FIRST_YEAR, last = LAST_YEAR, palette = as.list(palette), caption = caption,
+                gdpFirst = gdp_years[1], gdpLast = gdp_years[2]))
 
 dir.create("charts/d_scrollytelling", showWarnings = FALSE, recursive = TRUE)
 save_echart(e, "charts/d_scrollytelling/03_countries_lifetime.html")

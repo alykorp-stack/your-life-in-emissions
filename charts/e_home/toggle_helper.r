@@ -20,14 +20,14 @@ add_toggle <- function(widget, choices, default, update_js, data = list()) {
       var css = document.createElement('style');
       css.textContent = `
         .chart-toggle { position: absolute; top: 66px; left: 0; z-index: 5; display: inline-flex;
-                        border: 2px solid #2b6cb0; border-radius: 12px; overflow: hidden;
+                        border: 2px solid #117B73; border-radius: 12px; overflow: hidden;
                         font-family: Inter, system-ui, sans-serif; }
         .chart-toggle button { font: 700 15px Inter, system-ui, sans-serif; height: 40px; padding: 0 18px; border: 0;
-                               background: #f2f7fd; color: #1e3a5f; cursor: pointer; transition: background .15s; }
-        .chart-toggle button + button { border-left: 2px solid #2b6cb0; }
-        .chart-toggle button:hover { background: #e6f0fb; }
-        .chart-toggle button[aria-pressed=true] { background: #2b6cb0; color: #fff; }
-        .chart-toggle button:focus-visible { outline: 3px solid #93c5fd; outline-offset: -3px; }
+                               background: #EAF3EE; color: #173E38; cursor: pointer; transition: background .15s; }
+        .chart-toggle button + button { border-left: 2px solid #117B73; }
+        .chart-toggle button:hover { background: #DCEBE2; }
+        .chart-toggle button[aria-pressed=true] { background: #117B73; color: #fff; }
+        .chart-toggle button:focus-visible { outline: 3px solid #117B73; outline-offset: -3px; }
       `;
       document.head.appendChild(css);
       el.style.position = 'relative';
