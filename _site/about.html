@@ -84,6 +84,35 @@ ul.task-list li input[type="checkbox"] {
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/solid.min.css" crossorigin="anonymous">
 
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -205,7 +234,7 @@ ul.task-list li input[type="checkbox"] {
 <ul>
 <li><strong>Population to 2023, from Our World in Data.</strong> OWID combines several sources into one long series: HYDE 3.3 before 1800, Gapminder v7 for 1800 to 1949, the UN World Population Prospects 2024 from 1950 onward, and Gapminder Systema Globalis for countries that no longer exist. OWID notes that the series can break where one source hands over to the next. We downloaded it on October 14, 2026; it ends in 2023.</li>
 <li><strong>Population in 2024, from the World Bank.</strong> We used the same splice as for emissions: OWID’s 2023 value multiplied by the World Bank’s change from 2023 to 2024 (indicator <code>SP.POP.TOTL</code>). The World Bank figures are midyear estimates that count all residents regardless of legal status or citizenship, taken from the UN World Population Prospects, national statistical offices, Eurostat and the UN Population and Vital Statistics Report.</li>
-<li><strong>GDP, from the World Bank.</strong> Indicator <code>NY.GDP.MKTP.CD</code> is GDP in current US dollars, from countries’ official statistics, central banks, OECD national accounts and World Bank staff estimates. “Current” means the values are not adjusted for inflation. We reshaped the file from wide to long.</li>
+<li><strong>GDP, from the World Bank.</strong> Both GDP series come from countries’ official statistics, central banks, OECD national accounts and World Bank staff estimates. The emissions per dollar of GDP shown on the site (“Who emitted it” on the Explore page) use indicator <code>NY.GDP.MKTP.KD</code>, GDP in constant 2015 US dollars. Constant dollars are adjusted for inflation, with 2015 as the reference year, so values from different decades can be compared. The master table also keeps GDP in current US dollars (indicator <code>NY.GDP.MKTP.CD</code>, not adjusted for inflation), but the site does not show it. For both, we reshaped the file from wide to long and treated missing or zero values as missing, never as zero.</li>
 </ul>
 <p>Population and GDP were joined to the emissions by ISO code and year.</p>
 </section>
@@ -251,7 +280,7 @@ ul.task-list li input[type="checkbox"] {
 These are the values in PRIMAP-hist. The file does not say whether they mean no emissions or no data, but likely no data. Methane has no zero values.</li>
 <li><strong>Some places are not in the data.</strong> Besides the six places we left out, PRIMAP-hist does not list some territories at all, such as Greenland, Bermuda, Kosovo, Palestine and New Caledonia. They appear blank on the map.</li>
 <li><strong>Some population values are missing.</strong> Before 1950, population is missing in some years for Anguilla, Aruba, the British Virgin Islands, the Cook Islands, Ireland, Macao, St Helena, and the Turks and Caicos Islands. In 2024 it is missing for Anguilla, the Cook Islands, St Helena and Taiwan. Per-person values are blank wherever population is missing.</li>
-<li><strong>Many GDP values are missing.</strong> GDP starts in 1960 at the earliest, and later for many countries: 91 of the 200 countries have no value for 1960. There is no GDP at all for Anguilla, the British Virgin Islands, the Cook Islands, North Korea, St Helena and Taiwan. In 2024 it is also missing for Cuba, Eritrea, South Sudan, Syria and Yemen.</li>
+<li><strong>Many GDP values are missing.</strong> GDP starts in 1960 at the earliest, and later for many countries: in the constant-dollar series used on the site, 95 of the 200 countries have no value for 1960. There is no GDP at all for Anguilla, the British Virgin Islands, the Cook Islands, North Korea, St Helena and Taiwan. In 2024 it is also missing for Eritrea, Liechtenstein, South Sudan, Syria and Yemen. Emissions per dollar are blank wherever GDP is missing.</li>
 </ul>
 </section>
 <section id="potential-biases-and-concerns" class="level3">
@@ -262,7 +291,7 @@ These are the values in PRIMAP-hist. The file does not say whether they mean no 
 <li><strong>The underlying sources differ by country.</strong> In the <code>HISTCR</code> scenario, a country’s own report to the UNFCCC is used where one exists, and third-party estimates fill in the rest. So the original source behind the numbers is not the same for every country.</li>
 <li><strong>2019 to 2024 come from different sources.</strong> These years apply the newer sources’ trends to PRIMAP’s 2018 levels, and five places use the trend of a larger entity.</li>
 <li><strong>Small countries in per-person rankings.</strong> Places with very small populations (for example Palau) can rank near the top per person.</li>
-<li><strong>GDP is in current US dollars.</strong> Because it is not adjusted for inflation or price levels, emissions per dollar can be compared between countries in the same year, but not across decades.</li>
+<li><strong>How GDP is measured.</strong> The site uses GDP in constant 2015 US dollars, which removes inflation, so emissions per dollar can be compared across decades. It does not adjust for differences in prices between countries, so a dollar buys more in some countries than in others, and GDP only starts in 1960.</li>
 <li><strong>Population can break between sources.</strong> OWID’s long population series switches source in 1800 and in 1950, and it may show a break at those points.</li>
 </ul>
 </section>
@@ -445,34 +474,41 @@ These are the values in PRIMAP-hist. The file does not say whether they mean no 
 <td>Growth used to extend population to 2024</td>
 </tr>
 <tr class="odd">
+<td>GDP, constant 2015 US$ (<code>NY.GDP.MKTP.KD</code>)</td>
+<td><a href="https://data.worldbank.org/indicator/NY.GDP.MKTP.KD">World Bank, World Development Indicators</a></td>
+<td>Updated November 11, 2026</td>
+<td>1960-2024</td>
+<td>Emissions per dollar of GDP (Explore page)</td>
+</tr>
+<tr class="even">
 <td>GDP, current US$ (<code>NY.GDP.MKTP.CD</code>)</td>
 <td><a href="https://data.worldbank.org/indicator/NY.GDP.MKTP.CD">World Bank, World Development Indicators</a></td>
 <td>Updated October 8, 2026</td>
 <td>1960-2024</td>
-<td>Emissions per dollar of GDP</td>
+<td><code>gdp</code> column of the master table (not shown on the site)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Country regions and income groups</td>
 <td><a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups">World Bank</a> country metadata, plus a few territories added by hand</td>
 <td>Updated October 8, 2026</td>
 <td></td>
 <td>Separating countries from aggregates such as World or the EU</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Global warming potential and lifetime of CO2 and CH4</td>
 <td><a href="https://www.ipcc.ch/report/ar6/wg1/">IPCC AR6 Working Group I</a>, Table 7.SM.7</td>
 <td>2021</td>
 <td></td>
 <td>Converting CH4 to CO2 equivalent (GWP100 = 27.9)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Generation birth years</td>
 <td><a href="https://www.pewresearch.org/short-reads/2019/01/17/where-millennials-end-and-generation-z-begins/">Pew Research Center</a></td>
 <td>2019 definitions; Gen Alpha set to 2013-2024</td>
 <td></td>
 <td>Grouping lifetimes by generation</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Country outlines</td>
 <td><a href="https://github.com/nvkelso/natural-earth-vector">Natural Earth</a>, Admin 0 countries, 1:50m</td>
 <td>Public domain</td>
@@ -544,7 +580,7 @@ These are the values in PRIMAP-hist. The file does not say whether they mean no 
 </tr>
 <tr class="odd">
 <td><code>gdp</code></td>
-<td>GDP in current US dollars, not adjusted for inflation</td>
+<td>GDP in current US dollars, not adjusted for inflation (the site’s per-dollar figures use constant 2015 US$ instead)</td>
 <td>US$</td>
 </tr>
 <tr class="even">
@@ -559,13 +595,13 @@ These are the values in PRIMAP-hist. The file does not say whether they mean no 
 </tr>
 <tr class="even">
 <td><code>co2_per_gdp</code></td>
-<td>CO2 emissions per dollar of GDP</td>
-<td>kg per US$</td>
+<td>CO2 emissions per dollar of GDP (current US<span class="math inline">\() | kg per US\)</span></td>
+<td></td>
 </tr>
 <tr class="odd">
 <td><code>ch4_per_gdp</code></td>
-<td>CH4 emissions per dollar of GDP</td>
-<td>kg CO2e per US$</td>
+<td>CH4 emissions per dollar of GDP (current US<span class="math inline">\() | kg CO2e per US\)</span></td>
+<td></td>
 </tr>
 <tr class="even">
 <td><code>co2_share_annual</code></td>
@@ -903,7 +939,7 @@ These are the values in PRIMAP-hist. The file does not say whether they mean no 
 <p>Our World in Data. (2025). <em>Annual CO2 emissions</em> [Data set]. Global Carbon Budget (2025), with major processing by Our World in Data. <a href="https://ourworldindata.org/grapher/annual-co2-emissions-per-country" class="uri">https://ourworldindata.org/grapher/annual-co2-emissions-per-country</a></p>
 <p>Our World in Data. (2024). <em>Population</em> [Data set]. HYDE (2023), Gapminder (2022) and UN World Population Prospects (2024), with major processing by Our World in Data. <a href="https://ourworldindata.org/grapher/population" class="uri">https://ourworldindata.org/grapher/population</a></p>
 <p>Smith, C., Nicholls, Z. R. J., Armour, K., Collins, W., Forster, P., Meinshausen, M., Palmer, M. D., &amp; Watanabe, M. (2021). The Earth’s energy budget, climate feedbacks, and climate sensitivity supplementary material. In <em>Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change</em>. IPCC. <a href="https://www.ipcc.ch/report/ar6/wg1/" class="uri">https://www.ipcc.ch/report/ar6/wg1/</a></p>
-<p>World Bank. (2026). <em>World Development Indicators: Methane (CH4) emissions (total) excluding LULUCF (EN.GHG.CH4.MT.CE.AR5); Population, total (SP.POP.TOTL); GDP, current US$ (NY.GDP.MKTP.CD)</em> [Data set]. <a href="https://databank.worldbank.org/source/world-development-indicators" class="uri">https://databank.worldbank.org/source/world-development-indicators</a></p>
+<p>World Bank. (2026). <em>World Development Indicators: Methane (CH4) emissions (total) excluding LULUCF (EN.GHG.CH4.MT.CE.AR5); Population, total (SP.POP.TOTL); GDP, constant 2015 US$ (NY.GDP.MKTP.KD); GDP, current US$ (NY.GDP.MKTP.CD)</em> [Data set]. <a href="https://databank.worldbank.org/source/world-development-indicators" class="uri">https://databank.worldbank.org/source/world-development-indicators</a></p>
 <p>World Bank. (2026). <em>World Bank country and lending groups</em>. <a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups" class="uri">https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups</a></p>
 <p>PI News Feed. (2021, September 20). <em>The definitive CO2/CH4 comparison post</em>. Prometheus Institute. <a href="https://prometheus.org/2021/09/20/the-definitive-co2-ch4-comparison-post/" class="uri">https://prometheus.org/2021/09/20/the-definitive-co2-ch4-comparison-post/</a></p>
 </section>
