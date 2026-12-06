@@ -52,12 +52,7 @@ if (!file.exists("data/emissions_country_year.csv")) {
 }
 
 # ---- Data (shared by both steps) ----
-emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
-groups    <- read_csv("data/country_groups.csv", show_col_types = FALSE)
-
-# Keep individual countries only (drops World, regions, income groups), so nothing is double-counted.
-country_codes <- groups |> filter(!is_aggregate) |> pull(iso_code)
-countries <- emissions |> filter(iso_code %in% country_codes)
+countries <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)   # countries only, no aggregates
 
 # World boundaries: Natural Earth 50m countries, downloaded once from
 # https://github.com/nvkelso/natural-earth-vector (public domain) and kept in data/raw/natural_earth/.

@@ -5,8 +5,8 @@
 # one, switch gas, switch between four measures (total emissions, emissions per person, cumulative emissions since 1850 and emissions per
 # unit of GDP), switch to emissions per year, and change the birth year. Per person = tonnes per resident (the master table's per capita columns). The per person default ranking only includes
 # countries with at least 1 million people (MIN_POP), because very small states top any per person list; any country can still be added.
-# Countries only (aggregates such as regions and income groups are dropped); the world total is the sum of the countries.
-# Data: data/emissions_country_year.csv, data/country_groups.csv
+# Countries only (the master table has no aggregates); the world total is the sum of the countries.
+# Data: data/emissions_country_year.csv
 # Run from the project root:  Rscript charts/d_scrollytelling/03_countries_lifetime.r [birth_year]   (default 1988)
 # Saves: charts/d_scrollytelling/03_countries_lifetime.png and 03_countries_lifetime_per_person.png (static) and charts/d_scrollytelling/03_countries_lifetime.html (interactive)
 #
@@ -31,11 +31,9 @@ hat     <- as.vector(ltc("hat"))
 palette <- c("#117B73", "#CF7453", "#E8B86A", "#173E38", "#7FB59A", "#8F3F26", "#5CB8AE", "#A8761A", "#6B8A84", "#8A9A96")   # blue, red, green, yellow, ... one color per line
 caption <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH4 at GWP100 = 27.9. Countries missing a value count as zero."
 
-groups <- read_csv("data/country_groups.csv", show_col_types = FALSE)
 d <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE) |>
-  filter(iso_code %in% groups$iso_code[!groups$is_aggregate]) |>
-  # GDP: World Bank, constant 2015 US$ (NY.GDP.MKTP.KD), 1960 onwards, joined on iso_code and year. It is inflation-adjusted, unlike the
-  # master table's current-US$ GDP, so intensities from different decades are comparable. Missing GDP stays NA (never 0).
+  # GDP: World Bank, constant 2015 US$ (NY.GDP.MKTP.KD), 1960 onwards, joined on iso_code and year. It is inflation-adjusted,
+  # so intensities from different decades are comparable. Missing GDP stays NA (never 0).
   left_join(
     read_csv("data/raw/gdp/API_NY.GDP.MKTP.KD_DS2_en_csv_v2_64492.csv", skip = 4, show_col_types = FALSE) |>
       select(iso_code = `Country Code`, matches("^[0-9]{4}$")) |>

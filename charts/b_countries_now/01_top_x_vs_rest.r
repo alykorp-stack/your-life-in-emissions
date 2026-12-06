@@ -1,7 +1,7 @@
 # Top X emitters vs the rest of the world.
 #
 # Horizontal bar chart of share of the world total, with annual and cumulative versions. Rest = world minus the top X. X is fixed at 10 for the static version.
-# Data: data/emissions_country_year.csv, data/country_groups.csv (drop aggregates)
+# Data: data/emissions_country_year.csv (countries only, so the world total is the sum of its rows)
 # Run from the project root:  Rscript charts/b_countries_now/01_top_x_vs_rest.r
 # Saves: charts/b_countries_now/01_top_x_vs_rest.png (static) and charts/b_countries_now/01_top_x_vs_rest.html (interactive)
 #
@@ -22,12 +22,7 @@ if (!file.exists("data/emissions_country_year.csv")) {
 # ---- Step 1: static ggplot ----
 
 # Read the data. Columns used: iso_code, country, year, co2_mt (annual), co2_cum (cumulative since 1850).
-emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
-groups    <- read_csv("data/country_groups.csv", show_col_types = FALSE)
-
-# Keep individual countries only: drop World, continents/regions and income groups.
-country_codes <- groups |> filter(!is_aggregate) |> pull(iso_code)
-countries <- emissions |> filter(iso_code %in% country_codes)
+countries <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)   # countries only, no aggregates
 
 # Most recent year in the data.
 latest_year <- max(countries$year)

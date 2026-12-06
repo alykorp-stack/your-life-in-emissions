@@ -1,6 +1,6 @@
 # Build data/emissions_country_year.csv: one row per country and year (1850-2024)
-# with CO2 and CH4 emissions, cumulative totals, population, GDP, per-capita and
-# per-GDP intensities, shares of the world total, and ranks.
+# with CO2 and CH4 emissions, cumulative totals, population, per-capita
+# intensities, shares of the world total, and ranks.
 #
 # Run from the project root:  Rscript R/emissions_country_year.r
 # Sources, units, and method notes: data/README.md
@@ -19,7 +19,6 @@ CH4_NEW_FILE    <- file.path(RAW, "worldbank_ch4/ch4_excl_lulucf.csv")         #
 EDGAR_FILE      <- file.path(RAW, "edgar/EDGAR_2025_GHG_booklet_2025.xlsx")    # fills CH4 for countries missing from World Bank
 POP_FILE        <- file.path(RAW, "owid_population/population.csv")            # OWID, to 2023
 POP_NEW_FILE    <- file.path(RAW, "worldbank_population/population.csv")       # World Bank, extends population past 2023
-GDP_FILE        <- file.path(RAW, "gdp/API_NY.GDP.MKTP.CD_DS2_en_csv_v2_512.csv")   # World Bank, total GDP in current US$, 1960-2025
 OUT_FILE        <- "data/emissions_country_year.csv"
 
 GWP_CH4 <- 27.9   # IPCC AR6 GWP100. PRIMAP reports CH4 as mass, so we convert it ourselves.
@@ -135,8 +134,7 @@ emissions <- emissions |>
          ch4_cum = cumsum(replace_na(ch4_mtco2e, 0))) |>
   ungroup()
 
-# ---- 4. Population and GDP ----------------------------------------------------
-# GDP is the World Bank total in current US$ (prices of each year, not adjusted for inflation).
+# ---- 4. Population -------------------------------------------------------------
 
 population <- read_csv(POP_FILE, show_col_types = FALSE) |>
   select(iso_code = Code, year = Year, population = Population)
@@ -150,19 +148,14 @@ pop_ext <- population |>
 
 population <- bind_rows(population, pop_ext)
 
-gdp <- read_worldbank(GDP_FILE) |> rename(gdp = new)
-
 emissions <- emissions |>
-  left_join(population, by = c("iso_code", "year")) |>
-  left_join(gdp, by = c("iso_code", "year"))
+  left_join(population, by = c("iso_code", "year"))
 
 # ---- 5. Intensities, shares, ranks (per gas, per year) -----------------------
 
 emissions <- emissions |>
   mutate(co2_per_capita = co2_mt     * 1e6 / population,   # t per person
-         ch4_per_capita = ch4_mtco2e * 1e6 / population,
-         co2_per_gdp    = co2_mt     * 1e9 / gdp,          # kg per current US$
-         ch4_per_gdp    = ch4_mtco2e * 1e9 / gdp) |>
+         ch4_per_capita = ch4_mtco2e * 1e6 / population) |>
   group_by(year) |>
   mutate(co2_share_annual = co2_mt     / sum(co2_mt, na.rm = TRUE),
          ch4_share_annual = ch4_mtco2e / sum(ch4_mtco2e, na.rm = TRUE),
@@ -180,7 +173,7 @@ emissions <- emissions |>
 
 emissions |>
   select(iso_code, country, year, co2_mt, ch4_mtco2e, co2_cum, ch4_cum,
-         population, gdp, co2_per_capita, ch4_per_capita, co2_per_gdp, ch4_per_gdp,
+         population, co2_per_capita, ch4_per_capita,
          co2_share_annual, ch4_share_annual, co2_share_cum, ch4_share_cum,
          co2_rank_annual, ch4_rank_annual, co2_rank_cum, ch4_rank_cum,
          co2_rank_per_capita, ch4_rank_per_capita) |>

@@ -3,7 +3,7 @@
 # One row per country: a grey dot for the birth year and a green arrowhead at 2024, pointing the way it changed, joined by a line. Rows are the 15 largest
 # CO2 emitters of 2024 plus the world, sorted by the change (largest rise at the top). Real yearly values.
 # Countries without a population figure in the birth year (some, before 1950) are left out, and the subtitle says so.
-# Data: data/emissions_country_year.csv, data/country_groups.csv
+# Data: data/emissions_country_year.csv
 # Run from the project root:  Rscript charts/d_scrollytelling/08_per_person_then_now.r [birth_year]   (default 1988)
 # Saves: charts/d_scrollytelling/08_per_person_then_now.png (static) and charts/d_scrollytelling/08_per_person_then_now.html (interactive)
 #
@@ -26,9 +26,7 @@ thenColor <- "grey60"     # the earlier year is context
 N_TOP     <- 15
 caption   <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, OWID, World Bank. Excludes land use. Population before 1950 is incomplete."
 
-emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
-groups    <- read_csv("data/country_groups.csv", show_col_types = FALSE)
-countries <- emissions |> filter(iso_code %in% groups$iso_code[!groups$is_aggregate])
+countries <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)   # countries only, no aggregates
 LAST_YEAR <- max(countries$year)
 FIRST     <- min(countries$year)
 stopifnot(BIRTH >= FIRST, BIRTH <= LAST_YEAR)

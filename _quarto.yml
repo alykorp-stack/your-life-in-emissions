@@ -25,18 +25,13 @@ website:
         text: About
   page-footer:
     border: false
-    left:
-      - text: "Your Life in Emissions"
-      - text: "By Alyssa Korponai and Maryam Noori"
-    center:
-      - text: "Data: PRIMAP-hist, Global Carbon Budget, EDGAR, World Bank, Our World in Data"
-      - text: "Sources and methods"
-        href: about.qmd#data-sources
-    right:
-      - text: "GitHub repository"
-        href: https://github.com/alykorp-stack/your-life-in-emissions
-      - text: "Back to top ↑"
-        href: "#top"
+    # One thin line: "Site made with [heart], [GitHub], and [Quarto]". Icons carry aria-labels for screen readers.
+    center: >-
+      Site made with
+      <i class="bi bi-heart-fill footer-heart" role="img" aria-label="love"></i>,
+      <a href="https://github.com/alykorp-stack/your-life-in-emissions" aria-label="GitHub" title="GitHub"><i class="bi bi-github"></i></a>,
+      and
+      <a href="https://quarto.org" aria-label="Quarto" title="Quarto"><svg class="footer-quarto" viewBox="0 0 16 16" aria-hidden="true"><path d="M7.4 .02A8 8 0 0 0 .02 7.4H7.4Z"/><path d="M8.6 .02V7.4h7.38A8 8 0 0 0 8.6 .02Z"/><path d="M.02 8.6A8 8 0 0 0 7.4 15.98V8.6Z"/><path d="M8.6 8.6v7.38A8 8 0 0 0 15.98 8.6Z"/></svg></a>
 
 lang: en
 

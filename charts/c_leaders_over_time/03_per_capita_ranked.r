@@ -2,7 +2,7 @@
 #
 # Horizontal bars (country names are long), sorted, with a dashed line for the world average so every bar has a reference.
 # Only countries with at least 1 million people: otherwise very small states top every list.
-# Data: data/emissions_country_year.csv, data/country_groups.csv
+# Data: data/emissions_country_year.csv
 # Run from the project root:  Rscript charts/c_leaders_over_time/03_per_capita_ranked.r
 # Saves: charts/c_leaders_over_time/03_per_capita_ranked.png (static) and charts/c_leaders_over_time/03_per_capita_ranked.html (interactive)
 #
@@ -33,9 +33,8 @@ OUT_HTML <- "charts/c_leaders_over_time/03_per_capita_ranked.html"
 caption  <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR, OWID, World Bank. Excludes land use. CH4 at GWP100 = 27.9. Countries with at least 1 million people."
 
 emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
-groups    <- read_csv("data/country_groups.csv", show_col_types = FALSE)
 countries <- emissions |>
-  filter(iso_code %in% groups$iso_code[!groups$is_aggregate], year >= FIRST)
+  filter(year >= FIRST)
 
 # World average per person: all countries' emissions divided by all their people (countries with a population figure).
 world <- countries |>

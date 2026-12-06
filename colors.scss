@@ -186,28 +186,18 @@ nav#TOC ul > li > a.nav-link.active {
 }
 
 // ---------- Footer ----------
-// Same footer on every page: project and contributors, data sources, GitHub and back to top.
+// Same footer on every page: one thin line, "Site made with [heart], [GitHub], and [Quarto]".
 .nav-footer {
-  background-color: $forest; color: $sage; border-top: 3px solid $terracotta;
-  padding: 1.25rem 0; font-size: 0.85rem; line-height: 1.6;
+  background-color: $forest; color: $sage; border-top: 0;
+  min-height: 0; padding: 0.3rem 0; font-size: 0.78rem; line-height: 1.4;
   a { color: $sand; text-decoration: none; transition: color .15s;
-      &:hover, &:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 3px; } }
-  strong { color: #fff; }
+      &:hover, &:focus-visible { color: #fff; } }
 }
-.nav-footer .nav-footer-center, .nav-footer .nav-footer-left, .nav-footer .nav-footer-right { color: $sage; }
-.nav-footer .nav-footer-center { text-align: center; }
-.nav-footer .nav-link { padding: 0; display: inline; }
-.nav-footer .nav-link p, .nav-footer .nav-item p { margin: 0; display: inline; }
-.nav-footer .footer-items { margin: 0; padding: 0; }
-.nav-footer .footer-items .nav-item { display: block; margin: 0; }
-.nav-footer .footer-items { flex-direction: column; align-items: flex-start; }
-.nav-footer .nav-footer-center .footer-items { align-items: center; }
-.nav-footer .nav-footer-right .footer-items { align-items: flex-end; }
-.nav-footer .nav-footer-right .nav-link, .nav-footer .nav-footer-center .nav-link { padding: 0; }
-@media (max-width: 767.98px) {
-  .nav-footer .footer-items, .nav-footer .nav-footer-center .footer-items, .nav-footer .nav-footer-right .footer-items { align-items: center; }
-  .nav-footer .nav-footer-left, .nav-footer .nav-footer-center, .nav-footer .nav-footer-right { text-align: center; flex: 1 1 100%; margin-bottom: 0.6rem; }
-}
+.nav-footer .nav-footer-left, .nav-footer .nav-footer-right { display: none; }
+.nav-footer .nav-footer-center { flex: 1 1 100%; text-align: center; min-height: 0; margin: 0; }
+.nav-footer .nav-footer-center p { margin: 0; }
+.nav-footer .footer-heart { color: $terracotta; }
+.nav-footer .footer-quarto { width: 1em; height: 1em; fill: currentColor; vertical-align: -0.125em; }
 
 // ---------- Homepage hero ----------
 .hero {

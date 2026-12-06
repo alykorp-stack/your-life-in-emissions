@@ -5,10 +5,10 @@
 #                     (it grew about 170x from 1850 to 2024).
 #   Share:            each band's share of the world total (100% stacked). On its own this view hides that growth,
 #                     which is why the chart opens on Amount.
-# The world total is the sum of individual countries (aggregates dropped), as in 01_top_x_vs_rest.r.
+# The world total is the sum of the countries in the master table, as in 01_top_x_vs_rest.r.
 # The top four are the four largest emitters in the latest year; the UK is added as the largest emitter of the 1800s.
 # No legend: each band is labeled at the right, in its own color, at the middle of the band.
-# Data: data/emissions_country_year.csv, data/country_groups.csv
+# Data: data/emissions_country_year.csv
 # Run from the project root:  Rscript charts/b_countries_now/03_top5_share_area.r
 # Saves: charts/b_countries_now/03_top5_share_area.png (static, Amount) and charts/b_countries_now/03_top5_share_area.html (interactive)
 #
@@ -32,8 +32,7 @@ rest_label <- "Rest of the world"
 
 # ---- Data ----
 emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
-groups    <- read_csv("data/country_groups.csv", show_col_types = FALSE)
-countries <- emissions |> filter(iso_code %in% groups$iso_code[!groups$is_aggregate], !is.na(co2_mt))
+countries <- emissions |> filter(!is.na(co2_mt))
 last_year <- max(countries$year)
 first_year <- min(countries$year)
 
