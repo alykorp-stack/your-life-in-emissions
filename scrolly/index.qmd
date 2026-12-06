@@ -189,7 +189,7 @@ Hover over a year on the chart to see the numbers behind it.
 
 So who was behind those emissions? The chart opens with the five countries that emitted the most during your lifetime. The list on the left ranks every country, and a click on a name shows or hides its line, so you can add your own country or clear the chart and start fresh. @cr-countries
 
-The **Measure** menu changes the picture. Switch it to *Emissions per person* and the ranking shuffles completely, because the countries that emit the most in total are not the ones that emit the most per resident. *Cumulative emissions* adds up everything released since 1850, and *Emissions per GDP* shows how much CO₂ a country emits for each dollar its economy produces.
+The **Measure** menu changes the picture. Switch it to *Emissions per capita* and the ranking shuffles completely, because the countries that emit the most in total are not the ones that emit the most per resident. *Cumulative emissions* adds up everything released since 1850, and *Emissions per GDP* shows how much CO₂ a country emits for each dollar its economy produces.
 
 ## Who led, and by how much
 
@@ -225,7 +225,7 @@ So far this has been a record of what happened. Here is a different question: wh
 flat = w.filter(r => r.year >= birth)
 gapGt = rate => d3.sum(flat, r => r.co2 - flat[0].co2 * Math.pow(1 + rate / 100, r.year - birth)) / 1000
 nowGt = flat[flat.length - 1].co2 / 1000
-path = rate => rate === 0 ? `stayed at its ${birth} level` : `${rate < 0 ? "fallen" : "grown"} ${Math.abs(rate)}% a year from ${birth}`
+path = rate => rate === 0 ? `stayed at their ${birth} level` : `${rate < 0 ? "fallen" : "grown"} ${Math.abs(rate)}% a year from ${birth}`
 md`If CO₂ emissions had ${path(sliderRate)}, the world would have emitted **${Math.round(Math.abs(gapGt(sliderRate)))} Gt** ${gapGt(sliderRate) >= 0 ? "less" : "more"} CO₂ during your lifetime.`
 ```
 
@@ -245,9 +245,9 @@ today = w.find(r => r.year === last)
 md`In 2024, CO₂ emissions were **${(today.co2 / atBirth.co2).toFixed(1)} times** what they were in the year you were born, and methane emissions were **${(today.ch4 / atBirth.ch4).toFixed(1)} times**.`
 ```
 
-## Per person, then and now
+## Per capita, then and now
 
-Totals hide how many people share them, so here is CO₂ per person in the year you were born and in 2024. It covers the 15 biggest emitters of 2024, plus the world. The grey dot is your birth year, the green arrow is 2024, and the line between them is the change. Countries near the top rose the most per person, and those near the bottom cut the most. @cr-perperson
+Totals hide how many people share them, so here is CO₂ per capita in the year you were born and in 2024. It covers the 15 biggest emitters of 2024, plus the world. The grey dot is your birth year, the green arrow is 2024, and the line between them is the change. Countries near the top rose the most per capita, and those near the bottom cut the most. @cr-perperson
 
 Hover over a row for the numbers.
 
@@ -271,7 +271,7 @@ md`For you, the share is ${pct(s0)}. Go back one generation, to 30 years before 
 <figure><img src="../charts/d_scrollytelling/04_leaders_lifetime.png" alt="Who led, and by how much"><figcaption>4 · Who led, and by how much</figcaption></figure>
 <figure><img src="../charts/d_scrollytelling/05_counterfactual.png" alt="What if emissions had stopped growing?"><figcaption>5 · What if emissions had stopped growing?</figcaption></figure>
 <figure><img src="../charts/d_scrollytelling/06_year_vs_today.png" alt="Then and now"><figcaption>6 · Then and now</figcaption></figure>
-<figure><img src="../charts/d_scrollytelling/08_per_person_then_now.png" alt="Per person, then and now"><figcaption>7 · Per person, then and now</figcaption></figure>
+<figure><img src="../charts/d_scrollytelling/08_per_person_then_now.png" alt="Per capita, then and now"><figcaption>7 · Per capita, then and now</figcaption></figure>
 <figure><img src="../charts/d_scrollytelling/07_generational_ladder.png" alt="Your family's ladder"><figcaption>8 · Your family's ladder</figcaption></figure>
 </div>
 :::
@@ -332,7 +332,7 @@ frame("07_generational_ladder")
 - **Data.** Annual CO₂ and CH₄ emissions by country, 1850 to 2024, excluding land use: PRIMAP-hist v2.2 (to 2018), Global Carbon Budget and EDGAR (later years). CH₄ is converted to CO₂ equivalent at GWP100 = 27.9. World totals are the sum of the countries.
 - **Borders.** History is assigned to today's borders, so emissions of the Soviet Union appear under Russia and its other successor states.
 - **Events.** Each event is marked in the year it began (for example, China joining the WTO in 2001 and the global financial crisis in 2008). The chart shows when things happened; it does not claim an event caused any change in the curve. Policy milestones such as Kyoto and Paris are not marked.
-- **Per person.** The default per-person ranking leaves out countries with under one million people, which would otherwise top any list. You can add any country yourself. Kuwait's 1991 spike comes from the Gulf War oil-well fires.
+- **Per capita.** The default per capita ranking leaves out countries with under one million people, which would otherwise top any list. You can add any country yourself. Kuwait's 1991 spike comes from the Gulf War oil-well fires.
 - **The thought experiment** is a simple calculation, not a model of what was possible.
 - **Emissions per GDP.** On the countries chart, GDP is the World Bank's figure in constant 2015 US dollars, which is available from 1960. Years without GDP data are left blank, not counted as zero.
 - **Gaps.** A few small territories lack some years; countries missing a value count as zero in the totals.

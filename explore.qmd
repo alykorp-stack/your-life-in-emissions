@@ -37,10 +37,10 @@ emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
 <iframe src="charts/d_scrollytelling/03_countries_lifetime.html" title="Which countries emitted the most since a chosen birth year" style="width:100%;height:680px;border:0;"></iframe>
 :::
 
-*Explore emissions from four angles with the Measure menu: total emissions, emissions per person, cumulative emissions since 1850, and emissions per US$ of GDP. Pick a birth year and a gas, and the list on the left ranks every country; click a name to show or hide its line. The View menu switches between yearly values and a running total where that makes sense.*
+*Explore emissions from four angles with the Measure menu: total emissions, emissions per capita, cumulative emissions since 1850, and emissions per US$ of GDP. Pick a birth year and a gas, and the list on the left ranks every country; click a name to show or hide its line. The View menu switches between yearly values and a running total where that makes sense.*
 
-## Who emits the most per person
+## Who emits the most per capita
 
-<iframe src="charts/c_leaders_over_time/03_per_capita_ranked.html" title="Top 20 countries by emissions per person, against the world average" style="width:100%;height:680px;border:0;"></iframe>
+<iframe src="charts/c_leaders_over_time/03_per_capita_ranked.html" title="Top 20 countries by emissions per capita, against the world average" style="width:100%;height:680px;border:0;"></iframe>
 
-*The 20 countries with the highest emissions per person in a year, against the world average. Switch the gas or move the year slider. Kuwait's 1991 spike comes from the Gulf War oil-well fires.*
+*The 20 countries with the highest emissions per capita in a year, against the world average. Switch the gas or move the year slider. Kuwait's 1991 spike comes from the Gulf War oil-well fires.*

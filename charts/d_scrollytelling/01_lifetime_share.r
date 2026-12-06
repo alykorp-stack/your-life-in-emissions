@@ -26,7 +26,8 @@ BIRTH <- if (length(args)) as.integer(args[1]) else 1988L
 font      <- "sans"
 hat       <- as.vector(ltc("hat"))
 gasColors <- c("CO2" = "#117B73", "CH4" = "#CF7453")   # same colors as the a_generations charts
-caption   <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH4 at GWP100 = 27.9."
+gasLabel  <- c("CO2" = "CO₂", "CH4" = "CH₄")             # display names for the gas keys
+caption   <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH₄ at GWP100 = 27.9."
 
 world <- read_csv("data/emissions_global_year.csv", show_col_types = FALSE) |>
   transmute(year, CO2 = co2_mt, CH4 = ch4_mtco2e)
@@ -49,20 +50,20 @@ lifetime <- world |>
 halfway <- shares |> filter(share >= 0.5) |> slice_min(year, by = gas) |> select(gas, year)
 half_text <- \(g, birth) {
   h <- halfway$year[halfway$gas == g]
-  paste0(g, " passed 50% in ", h, " (", if (birth > h) "before you were born" else paste0("age ", h - birth), ")")
+  paste0(gasLabel[[g]], " passed 50% in ", h, " (", if (birth > h) "before you were born" else paste0("age ", h - birth), ")")
 }
 AGES <- seq(10, 100, by = 10)
 ticks <- tibble(age = AGES, year = BIRTH + AGES) |> filter(year <= LAST_YEAR)
 
 pct <- \(x) paste0(formatC(100 * x, format = "f", digits = 1), "%")
-headline <- paste0("Born in ", BIRTH, ": ", pct(lifetime$lifetime[lifetime$gas == "CO2"]), " of all CO2 and ",
-                   pct(lifetime$lifetime[lifetime$gas == "CH4"]), " of all CH4 emissions came in your lifetime")
+headline <- paste0("Born in ", BIRTH, ": ", pct(lifetime$lifetime[lifetime$gas == "CO2"]), " of all CO₂ and ",
+                   pct(lifetime$lifetime[lifetime$gas == "CH4"]), " of all CH₄ emissions came in your lifetime")
 
 subtitle <- paste0("Halfway points: ", half_text("CO2", BIRTH), "; ", half_text("CH4", BIRTH))
 
 # ---- Step 1: static ggplot ----
 ends <- shares |> filter(year == LAST_YEAR) |> left_join(lifetime, by = "gas") |>
-  mutate(label = paste0(gas, ": ", pct(lifetime), " in your lifetime"))
+  mutate(label = paste0(gasLabel[as.character(gas)], ": ", pct(lifetime), " in your lifetime"))
 
 p <- ggplot(shares, aes(year, share, color = gas)) +
   annotate("rect", xmin = BIRTH, xmax = LAST_YEAR, ymin = 0, ymax = 1, fill = "grey90") +
@@ -73,9 +74,9 @@ p <- ggplot(shares, aes(year, share, color = gas)) +
   annotate("text", x = BIRTH + 0.5, y = 0.065, label = "age", hjust = 0, size = 2.9, color = "grey40", family = font) +
   geom_line(linewidth = 1) +
   geom_point(data = left_join(halfway, shares, by = c("gas", "year")), aes(y = share), size = 2.5) +
-  annotate("text", x = halfway$year[halfway$gas == "CO2"] + 2, y = 0.5, label = paste0("CO2 halfway: ", halfway$year[halfway$gas == "CO2"]),
+  annotate("text", x = halfway$year[halfway$gas == "CO2"] + 2, y = 0.5, label = paste0("CO₂ halfway: ", halfway$year[halfway$gas == "CO2"]),
            hjust = 0, vjust = 1.6, size = 3.4, color = gasColors[["CO2"]], family = font) +
-  annotate("text", x = halfway$year[halfway$gas == "CH4"] - 2, y = 0.5, label = paste0("CH4 halfway: ", halfway$year[halfway$gas == "CH4"]),
+  annotate("text", x = halfway$year[halfway$gas == "CH4"] - 2, y = 0.5, label = paste0("CH₄ halfway: ", halfway$year[halfway$gas == "CH4"]),
            hjust = 1, vjust = -0.6, size = 3.4, color = gasColors[["CH4"]], family = font) +
   geom_text_repel(data = ends, aes(label = label), hjust = 0, direction = "y", nudge_x = 2,
                   size = 3.8, family = font, segment.color = NA, show.legend = FALSE) +
@@ -102,8 +103,8 @@ wide <- shares |> mutate(share = round(share, 5)) |> pivot_wider(names_from = ga
 
 e <- wide |>
   e_charts(year) |>
-  e_line(CO2, symbol = "none", lineStyle = list(width = 3)) |>
-  e_line(CH4, symbol = "none", lineStyle = list(width = 3)) |>
+  e_line(CO2, name = gasLabel[["CO2"]], symbol = "none", lineStyle = list(width = 3)) |>
+  e_line(CH4, name = gasLabel[["CH4"]], symbol = "none", lineStyle = list(width = 3)) |>
   e_color(unname(gasColors)) |>
   e_x_axis(type = "value", min = min(world$year), max = LAST_YEAR, splitLine = list(show = FALSE),
            axisLabel = list(formatter = JS("function(v) { return String(v); }")), interval = 25) |>
@@ -123,7 +124,7 @@ for (i in 1:2) {
   e$x$opts$series[[i]]$markPoint <- list(
     symbol = "circle",   # the default "pin" sits above its point; a circle is centred on the line
     symbolSize = 10, itemStyle = list(color = gasColors[[g]], borderColor = "#fff", borderWidth = 1.5),
-    label = list(show = TRUE, formatter = paste0(g, " halfway: ", halfway$year[halfway$gas == g]), color = gasColors[[g]],
+    label = list(show = TRUE, formatter = paste0(gasLabel[[g]], " halfway: ", halfway$year[halfway$gas == g]), color = gasColors[[g]],
                  position = if (g == "CO2") "right" else "left", offset = list(0, if (g == "CO2") 14 else -14), fontSize = 12),
     data = list(list(coord = list(halfway$year[halfway$gas == g],
                                   round(shares$share[shares$gas == g & shares$year == halfway$year[halfway$gas == g]], 5)))))
@@ -142,15 +143,15 @@ e <- e |> htmlwidgets::onRender("
     function pct(v) { return (100 * v).toFixed(1) + '%'; }
     function halfText(g, birth) {
       var h = d.half[g];
-      return g + ' passed 50% in ' + h + ' (' + (birth > h ? 'before you were born' : 'age ' + (h - birth)) + ')';
+      return d.label[g] + ' passed 50% in ' + h + ' (' + (birth > h ? 'before you were born' : 'age ' + (h - birth)) + ')';
     }
     function update(birth) {
       var life = {CO2: 0, CH4: 0};
       d.years.forEach(function(y, i) { if (y >= birth) { life.CO2 += d.CO2[i]; life.CH4 += d.CH4[i]; } });
       life.CO2 /= d.total.CO2; life.CH4 /= d.total.CH4;
       chart.setOption({
-        title: {text: 'Born in ' + birth + ': ' + pct(life.CO2) + ' of all CO2 and ' + pct(life.CH4) +
-                      ' of all CH4 emissions came in your lifetime',
+        title: {text: 'Born in ' + birth + ': ' + pct(life.CO2) + ' of all CO₂ and ' + pct(life.CH4) +
+                      ' of all CH₄ emissions came in your lifetime',
                 subtext: 'Halfway points: ' + halfText('CO2', birth) + '; ' + halfText('CH4', birth)},
         series: [{markLine: {silent: true, symbol: 'none', lineStyle: {color: '#fff', type: 'solid', width: 1.5},
                              label: {formatter: '{b}', position: 'insideStartTop', color: '#48625E', fontSize: 11},
@@ -172,7 +173,7 @@ e <- e |> htmlwidgets::onRender("
 ", data = list(years = world$year, CO2 = world$CO2, CH4 = world$CH4,
                total = list(CO2 = sum(world$CO2), CH4 = sum(world$CH4)),
                birth = BIRTH, first = min(world$year), last = LAST_YEAR,
-               half = as.list(setNames(halfway$year, halfway$gas))))
+               half = as.list(setNames(halfway$year, halfway$gas)), label = as.list(gasLabel)))
 
 dir.create("charts/d_scrollytelling", showWarnings = FALSE, recursive = TRUE)
 save_echart(e, "charts/d_scrollytelling/01_lifetime_share.html")

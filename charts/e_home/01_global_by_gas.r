@@ -25,10 +25,11 @@ if (!file.exists("data/emissions_global_year.csv")) {
 font      <- "sans"
 hat       <- as.vector(ltc("hat"))
 gasColors <- c("CO2" = hat[6], "CH4" = hat[7])   # blue, teal (no red/green pair)
+gasLabels <- c("CO2" = "CO₂", "CH4" = "CH₄")     # display names for the gas keys
 OUT_PNG   <- "charts/e_home/01_global_by_gas.png"
 OUT_HTML  <- "charts/e_home/01_global_by_gas.html"
 
-caption <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH4 at GWP100 = 27.9 (IPCC AR6)."
+caption <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH₄ at GWP100 = 27.9 (IPCC AR6)."
 
 # CH4 is stored as CO2e at GWP100, so dividing by GWP100 gives tonnes of methane itself.
 gwp100 <- read_csv("data/gases.csv", show_col_types = FALSE) |> filter(gas == "CH4") |> pull(gwp100)
@@ -51,7 +52,7 @@ title <- sprintf("Methane is about %d%% of emissions by weight, but %d%% by warm
 ytop  <- ceiling(max(global$co2) / 10) * 10   # same y range in both views
 
 # ---- Step 1: static ggplot ----
-views <- c(weight = "By weight (Gt of gas per year)", warming = "By warming (Gt CO2e per year)")
+views <- c(weight = "By weight (Gt of gas per year)", warming = "By warming (Gt CO₂e per year)")
 long <- bind_rows(
   global |> transmute(year, view = views[["weight"]],  CO2 = co2, CH4 = ch4_weight),
   global |> transmute(year, view = views[["warming"]], CO2 = co2, CH4 = ch4_warming)
@@ -62,7 +63,7 @@ ends <- long |> slice_max(year, by = c(view, gas))
 
 p_static <- ggplot(long, aes(year, gt, color = gas)) +
   geom_line(linewidth = 1) +
-  geom_text_repel(data = ends, aes(label = gas), hjust = 0, direction = "y",
+  geom_text_repel(data = ends, aes(label = gasLabels[gas]), hjust = 0, direction = "y",
                   nudge_x = 4, size = 3.8, family = font, segment.color = NA) +
   facet_wrap(~view) +
   scale_color_manual(values = gasColors) +
@@ -87,23 +88,23 @@ pairs <- function(v) unname(map2(global$year, round(v, 3), \(x, y) c(x, y)))
 payload <- list(
   weight  = pairs(global$ch4_weight),
   warming = pairs(global$ch4_warming),
-  yname   = list(weight = "Gt of gas per year", warming = "Gt CO2e per year"),
+  yname   = list(weight = "Gt of gas per year", warming = "Gt CO₂e per year"),
   sub     = list(weight  = "Showing: tonnes of each gas released per year",
-                 warming = "Showing: warming effect, in tonnes of CO2-equivalent (CH4 x 27.9)")
+                 warming = "Showing: warming effect, in tonnes of CO₂-equivalent (CH₄ x 27.9)")
 )
 
 # Axis tooltip: both values and CH4's share of the total in the current view.
 tooltip_js <- JS("
   function(ps) {
-    var unit = window.chartMode === 'warming' ? ' Gt CO2e' : ' Gt', v = {};
+    var unit = window.chartMode === 'warming' ? ' Gt CO\\u2082e' : ' Gt', v = {}, keys = ['CO2', 'CH4'];
     var s = '<b>' + ps[0].value[0] + '</b>';
     ps.forEach(function(p) {
-      v[p.seriesName] = p.value[1];
+      v[keys[p.seriesIndex]] = p.value[1];
       s += '<br>' + p.marker + p.seriesName + ': ' +
            p.value[1].toLocaleString(undefined, {maximumFractionDigits: 2}) + unit;
     });
     if (v.CO2 !== undefined && v.CH4 !== undefined) {
-      s += '<br>CH4 share: <b>' + (100 * v.CH4 / (v.CO2 + v.CH4)).toFixed(1) + '%</b>';
+      s += '<br>CH\\u2084 share: <b>' + (100 * v.CH4 / (v.CO2 + v.CH4)).toFixed(1) + '%</b>';
     }
     return s;
   }")
@@ -111,9 +112,9 @@ tooltip_js <- JS("
 p <- global |>
   transmute(year, CO2 = round(co2, 3), CH4 = round(ch4_weight, 3)) |>
   e_charts(year) |>
-  e_line(CO2, symbol = "none", lineStyle = list(width = 3),
+  e_line(CO2, name = gasLabels[["CO2"]], symbol = "none", lineStyle = list(width = 3),
          endLabel = list(show = TRUE, formatter = "{a}", fontSize = 14)) |>
-  e_line(CH4, symbol = "none", lineStyle = list(width = 3),
+  e_line(CH4, name = gasLabels[["CH4"]], symbol = "none", lineStyle = list(width = 3),
          endLabel = list(show = TRUE, formatter = "{a}", fontSize = 14)) |>
   e_color(unname(gasColors)) |>
   # String(v) keeps years as 1850, not 1,850 (a "{value}" template still adds the thousands separator)

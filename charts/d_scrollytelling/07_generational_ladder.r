@@ -23,7 +23,8 @@ GAP   <- 30   # years between generations
 font      <- "sans"
 hat       <- as.vector(ltc("hat"))
 gasColors <- c("CO2" = "#117B73", "CH4" = "#CF7453")
-caption   <- "Share released from each birth year to 2024. Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. CH4 at GWP100 = 27.9."
+gasLabel  <- c("CO2" = "CO₂", "CH4" = "CH₄")   # display names for the gas keys
+caption   <- "Share released from each birth year to 2024. Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. CH₄ at GWP100 = 27.9."
 
 world <- read_csv("data/emissions_global_year.csv", show_col_types = FALSE) |>
   transmute(year, CO2 = co2_mt, CH4 = ch4_mtco2e)
@@ -44,7 +45,7 @@ ladder <- \(birth) {
 d <- ladder(BIRTH)
 co2 <- d |> filter(gas == "CO2")
 pts <- function(n) paste0(n, if (n == 1) " point" else " points")
-headline <- paste0("Born in ", BIRTH, ": ", round(100 * co2$share[1]), "% of all CO2 came in your lifetime. Going back ", GAP,
+headline <- paste0("Born in ", BIRTH, ": ", round(100 * co2$share[1]), "% of all CO₂ came in your lifetime. Going back ", GAP,
                    " years adds ", pts(round(100 * (co2$share[2] - co2$share[1]))), "; another ", GAP, " adds ",
                    pts(round(100 * (co2$share[3] - co2$share[2]))), ".")
 headline <- paste(strwrap(headline, 80), collapse = "\n")
@@ -54,7 +55,7 @@ d$who_lab <- factor(d$who_lab, levels = unique(d$who_lab))
 p <- ggplot(d, aes(who_lab, share, fill = gas)) +
   geom_col(position = position_dodge(width = 0.8), width = 0.75) +
   geom_text(aes(label = label), position = position_dodge(width = 0.8), vjust = -0.5, size = 3.6, family = font) +
-  scale_fill_manual(values = gasColors) +
+  scale_fill_manual(values = gasColors, labels = gasLabel) +
   scale_y_continuous(labels = scales::percent, expand = expansion(mult = c(0, 0.12)), limits = c(0, 1.05)) +
   labs(x = NULL, y = "Share of all emissions", fill = NULL, title = headline, caption = caption) +
   theme_minimal_hgrid(font_family = font) +
@@ -91,12 +92,12 @@ e <- e |> htmlwidgets::onRender("
       var s = 0, t = 0; d.years.forEach(function(y, i) { t += d[g][i]; if (y >= from) s += d[g][i]; }); return s / t;
     }
     function render() {
-      var who = ['You', 'A parent', 'A grandparent'], gases = ['CO2', 'CH4'];
+      var who = ['You', 'A parent', 'A grandparent'], gases = ['CO2', 'CH4'], gasLabel = ['CO₂', 'CH₄'];   // keys, display names
       var born = [0, 1, 2].map(function(k) { return state.birth - d.gap * k; });
       var cats = who.map(function(w, k) { return w + '\\n(born ' + (born[k] < d.first ? 'before ' + d.first : born[k]) + ')'; });
       var vals = gases.map(function(g) { return born.map(function(b) { return +share(g, Math.max(b, d.first)).toFixed(4); }); });
       var d1 = Math.round(100 * (vals[0][1] - vals[0][0])), d2 = Math.round(100 * (vals[0][2] - vals[0][1]));
-      var title = 'Born in ' + state.birth + ': ' + Math.round(100 * vals[0][0]) + '% of all CO2 came in your lifetime. Going back ' + d.gap +
+      var title = 'Born in ' + state.birth + ': ' + Math.round(100 * vals[0][0]) + '% of all CO₂ came in your lifetime. Going back ' + d.gap +
                   ' years adds ' + d1 + (d1 === 1 ? ' point' : ' points') + '; another ' + d.gap + ' adds ' + d2 + (d2 === 1 ? ' point.' : ' points.');
       chart.setOption({
         title: {text: title, left: 0, top: embed ? 8 : 72, textStyle: {fontSize: 16, width: Math.max(300, el.clientWidth - 40), overflow: 'break'}},
@@ -108,7 +109,7 @@ e <- e |> htmlwidgets::onRender("
         xAxis: {type: 'category', data: cats, axisLabel: {fontSize: 12, interval: 0}},
         yAxis: {type: 'value', min: 0, max: 1, axisLabel: {formatter: function(v) { return Math.round(100 * v) + '%'; }}},
         series: gases.map(function(g, k) {
-          return {name: g, type: 'bar', data: vals[k], barGap: '10%', label: {show: true, position: 'top', formatter: function(p) { return Math.round(100 * p.value) + '%'; }}};
+          return {name: gasLabel[k], type: 'bar', data: vals[k], barGap: '10%', label: {show: true, position: 'top', formatter: function(p) { return Math.round(100 * p.value) + '%'; }}};
         })
       }, true);
     }

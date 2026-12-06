@@ -30,7 +30,7 @@ MIN_POP  <- 1e6
 FIRST    <- 1950                         # population is incomplete before 1950
 OUT_PNG  <- "charts/c_leaders_over_time/03_per_capita_ranked.png"
 OUT_HTML <- "charts/c_leaders_over_time/03_per_capita_ranked.html"
-caption  <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR, OWID, World Bank. Excludes land use. CH4 at GWP100 = 27.9. Countries with at least 1 million people."
+caption  <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR, OWID, World Bank. Excludes land use. CH₄ at GWP100 = 27.9. Countries with at least 1 million people."
 
 emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
 countries <- emissions |>
@@ -54,7 +54,7 @@ top_in <- function(yr, col) {
 last_year <- max(countries$year)
 d   <- top_in(last_year, "co2_per_capita") |> mutate(country = fct_reorder(country, value))
 avg <- world$CO2[world$year == last_year]
-title <- sprintf("%s emitted the most CO2 per person in %d, %.0f times the world average",
+title <- sprintf("%s emitted the most CO₂ per capita in %d, %.0f times the world average",
                  d$country[which.max(d$value)], last_year, max(d$value) / avg)
 
 p <- ggplot(d, aes(value, country)) +
@@ -63,7 +63,7 @@ p <- ggplot(d, aes(value, country)) +
   annotate("text", x = avg, y = 2, label = sprintf(" World average: %.1f t", avg),
            hjust = 0, color = refColor, size = 3.5, family = font) +
   scale_x_continuous(expand = expansion(mult = c(0, 0.05))) +
-  labs(x = "Tonnes of CO2 per person per year", y = NULL, title = title,
+  labs(x = "Tonnes of CO₂ per capita per year", y = NULL, title = title,
        subtitle = paste0("Top ", TOP_N, " countries, ", last_year), caption = str_wrap(caption, 120)) +
   theme_minimal_vgrid(font_family = font) +
   theme(plot.title.position = "plot", plot.caption.position = "plot",
@@ -84,7 +84,8 @@ payload <- list(
   last    = last_year,
   top     = list(CO2 = ranked("co2_per_capita"), CH4 = ranked("ch4_per_capita")),
   world   = list(CO2 = signif(world$CO2, 3), CH4 = signif(world$CH4, 3)),
-  unit    = list(CO2 = "t CO2", CH4 = "t CO2e"),
+  unit    = list(CO2 = "t CO₂", CH4 = "t CO₂e"),
+  label   = list(CO2 = "CO₂", CH4 = "CH₄"),       # display name per gas key
   colors  = list(bar = barColor, ref = refColor),
   topN    = TOP_N
 )
@@ -95,7 +96,7 @@ e$x$opts$graphic <- list(type = "text", left = 0, bottom = 6,
 
 # Gas switch (shared helper). It only asks render() to redraw; render() reads the gas and the year itself.
 e <- e |>
-  add_toggle(c(CO2 = "CO2", CH4 = "CH4 (methane)"), default = "CO2",
+  add_toggle(c(CO2 = "CO₂", CH4 = "CH₄ (methane)"), default = "CO2",
              update_js = "function(chart, mode, d) { if (window.renderRanked) window.renderRanked(); }") |>
   onRender("
     function(el, x, d) {
@@ -128,17 +129,17 @@ e <- e |>
         lab.textContent = year;
         var lead = rows[0];
         chart.setOption({
-          title: {text: lead.name + ' emitted the most ' + gas + ' per person in ' + year + ', ' +
+          title: {text: lead.name + ' emitted the most ' + d.label[gas] + ' per capita in ' + year + ', ' +
                         Math.round(lead.value / avg) + ' times the world average',
-                  subtext: 'Top ' + rows.length + ' countries. Tonnes ' + unit.slice(2) + ' per person per year. Dashed line: world average (' + avg.toFixed(1) + ' ' + unit + ').',
+                  subtext: 'Top ' + rows.length + ' countries. Tonnes ' + unit.slice(2) + ' per capita per year. Dashed line: world average (' + avg.toFixed(1) + ' ' + unit + ').',
                   left: 0, top: 0, textStyle: {fontSize: 16}, subtextStyle: {fontSize: 12}},
           grid: {top: 140, right: 40, bottom: 110, left: 150},
           tooltip: {trigger: 'item', formatter: function(p) {
             var r = rows[p.dataIndex];
-            return '<b>' + r.name + '</b>, ' + year + '<br>' + r.value.toLocaleString() + ' ' + unit + ' per person<br>' +
+            return '<b>' + r.name + '</b>, ' + year + '<br>' + r.value.toLocaleString() + ' ' + unit + ' per capita<br>' +
                    (r.value / avg).toFixed(1) + ' times the world average<br>Population: ' + (r.pop / 1e6).toFixed(1) + ' million';
           }},
-          xAxis: {type: 'value', min: 0, name: unit + ' per person per year', nameLocation: 'middle', nameGap: 28},
+          xAxis: {type: 'value', min: 0, name: unit + ' per capita per year', nameLocation: 'middle', nameGap: 28},
           yAxis: {type: 'category', inverse: true, data: rows.map(function(r) { return r.name; }),
                   axisTick: {show: false}, axisLabel: {fontSize: 12}},
           legend: {show: false},

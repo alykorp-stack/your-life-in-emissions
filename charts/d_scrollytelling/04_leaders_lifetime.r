@@ -23,7 +23,7 @@ BIRTH <- if (length(args)) as.integer(args[1]) else 1988L
 
 font    <- "sans"
 palette <- c("#117B73", "#CF7453", "#E8B86A", "#173E38", "#7FB59A", "#8F3F26", "#5CB8AE", "#A8761A", "#6B8A84", "#8A9A96")
-caption <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH4 at GWP100 = 27.9. History is assigned to today's borders."
+caption <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH₄ at GWP100 = 27.9. History is assigned to today's borders."
 short   <- c("United States" = "U.S.", "United Kingdom" = "UK")
 the_names <- c("United States", "United Kingdom", "Netherlands", "Czech Republic", "United Arab Emirates", "Philippines")   # "the U.S."
 CO2_MAX <- 15   # fixed CO2 axis (Gt per year), so position and bar length compare across years
@@ -87,7 +87,7 @@ subtitle_text <- \(runs, birth) {
 life <- top2$co2 |> filter(year >= BIRTH)
 bars <- life |> summarise(lo = min(gt), hi = max(gt), .by = year)
 runs_co2 <- lead_runs(top2$co2, BIRTH)
-headline <- title_text(runs_co2, "CO2", BIRTH)
+headline <- title_text(runs_co2, "CO₂", BIRTH)
 
 p <- ggplot(life, aes(gt, year)) +
   geom_segment(data = bars, aes(x = lo, xend = hi, y = year, yend = year), inherit.aes = FALSE, color = "grey80", linewidth = 1.6) +
@@ -95,7 +95,7 @@ p <- ggplot(life, aes(gt, year)) +
   scale_color_manual(values = countryColors, labels = \(x) coalesce(short[x], x), name = NULL) +
   scale_x_continuous(limits = c(0, CO2_MAX), expand = expansion(mult = c(0, 0.02))) +
   scale_y_reverse(breaks = scales::breaks_pretty()) +
-  labs(x = "Annual CO2 emissions (Gt per year)", y = NULL, title = headline,
+  labs(x = "Annual CO₂ emissions (Gt per year)", y = NULL, title = headline,
        subtitle = paste0(subtitle_text(runs_co2, BIRTH), ".\nEach row is one year: the two largest emitters and the gap between them."),
        caption = caption) +
   theme_minimal_vgrid(font_family = font) +
@@ -159,7 +159,7 @@ e <- e |> htmlwidgets::onRender("
     var box = mk('div', {class: 'c4'}), row = mk('div', {class: 'row'});
     var inBirth = mk('input', {type: 'number', min: d.first, max: d.last, value: state.birth});
     var selGas = mk('select');
-    [['co2', 'CO2'], ['ch4', 'CH4 (as CO2e)']].forEach(function(g) { selGas.appendChild(mk('option', {value: g[0]}, g[1])); });
+    [['co2', 'CO₂'], ['ch4', 'CH₄ (as CO₂e)']].forEach(function(g) { selGas.appendChild(mk('option', {value: g[0]}, g[1])); });
     var play = mk('button', {type: 'button', 'aria-label': 'Play through the years'}, '\\u25B6 Play');
     var rng = mk('input', {type: 'range', step: 1, 'aria-label': 'Year'});
     var lo = mk('span'), hi = mk('span', {}, String(d.last)), wrap = mk('div', {class: 'yr-wrap'});
@@ -230,7 +230,7 @@ e <- e |> htmlwidgets::onRender("
 
     // Draws one year. The fixed x axis (0-15 Gt for CO2) makes dot positions and the bar length comparable across years.
     function render(animate) {
-      var g = state.gas, L = d.lead[g], i = state.year - d.first, gasName = g === 'co2' ? 'CO2' : 'CH4';
+      var g = state.gas, L = d.lead[g], i = state.year - d.first, gasName = g === 'co2' ? 'CO₂' : 'CH₄';
       var c1 = L.first[i], c2 = L.second[i], v1 = L.v1[i], v2 = L.v2[i], max = d.xmax[g];
       var runs = runsFor(g, state.birth);
       headTitle.textContent = titleText(runs, gasName, state.birth);
@@ -251,7 +251,7 @@ e <- e |> htmlwidgets::onRender("
         animationDurationUpdate: animate ? 350 : 0, animationEasingUpdate: 'linear',
         grid: {top: '47%', height: 170, left: 40, right: 50},   // tall enough that the label under the dot clears the axis
         xAxis: {type: 'value', min: 0, max: max, splitLine: {lineStyle: {color: '#e5e7eb'}},
-                name: 'Annual ' + gasName + (g === 'co2' ? '' : ' (as CO2e)') + ' emissions (Gt per year)', nameLocation: 'middle', nameGap: 30,
+                name: 'Annual ' + gasName + (g === 'co2' ? '' : ' (as CO₂e)') + ' emissions (Gt per year)', nameLocation: 'middle', nameGap: 30,
                 nameTextStyle: {color: '#4F6F68', fontFamily: fontFamily}, axisLabel: {color: '#4F6F68', fontFamily: fontFamily}},
         yAxis: {type: 'value', min: -1, max: 1, show: false},
         tooltip: {show: false},

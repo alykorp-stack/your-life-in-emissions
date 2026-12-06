@@ -26,7 +26,7 @@ RATE  <- if (length(args) >= 2) as.numeric(args[2]) else 0   # percent per year
 font      <- "sans"
 hat       <- as.vector(ltc("hat"))
 gasColors <- c("CO2" = "#117B73", "CH4" = "#CF7453")   # same colors as the other charts
-caption   <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH4 at GWP100 = 27.9. An illustration, not a forecast."
+caption   <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH₄ at GWP100 = 27.9. An illustration, not a forecast."
 
 world <- read_csv("data/emissions_global_year.csv", show_col_types = FALSE) |>
   transmute(year, CO2 = co2_mt / 1000, CH4 = ch4_mtco2e / 1000)   # Gt CO2e per year
@@ -48,7 +48,7 @@ now <- d$real[d$year == LAST_YEAR]
 years_equiv <- gap / now
 
 headline <- if (BIRTH == LAST_YEAR) paste0("Born in ", BIRTH, ": no lifetime to compare yet") else
-  paste0("Born in ", BIRTH, ": if CO2 emissions had ", rate_phrase(RATE, d$real[1]), ", the world would have emitted ",
+  paste0("Born in ", BIRTH, ": if CO₂ emissions had ", rate_phrase(RATE, d$real[1]), ", the world would have emitted ",
          formatC(abs(gap), format = "f", digits = 0), " Gt ", if (gap >= 0) "less" else "more")
 headline <- paste(strwrap(headline, 85), collapse = "\n")
 subtitle <- paste0(if (gap >= 0) "The gap, " else "The extra amount, ", formatC(abs(gap), format = "f", digits = 0),
@@ -69,7 +69,7 @@ p <- ggplot(d, aes(year)) +
   scale_x_continuous(expand = expansion(mult = c(0.02, 0.18)),
                      breaks = \(lims) { b <- round(scales::breaks_pretty()(lims)); unique(b[b <= LAST_YEAR]) }) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.08)), limits = c(0, NA)) +
-  labs(x = NULL, y = "Annual CO2 emissions (Gt per year)", title = headline, subtitle = subtitle, caption = caption) +
+  labs(x = NULL, y = "Annual CO₂ emissions (Gt per year)", title = headline, subtitle = subtitle, caption = caption) +
   theme_minimal_hgrid(font_family = font) +
   theme(plot.title = element_text(size = 12.5), plot.subtitle = element_text(size = 10.5, color = "grey30"),
         plot.title.position = "plot", plot.caption.position = "plot", plot.caption = element_text(size = 8),
@@ -108,7 +108,7 @@ e <- e |> htmlwidgets::onRender("
     var box = mk('div', {class: 'c5'}), row = mk('div', {class: 'row'});
     var inBirth = mk('input', {type: 'number', min: d.first, max: d.last, value: state.birth});
     var selGas = mk('select');
-    [['CO2', 'CO2'], ['CH4', 'CH4 (as CO2e)']].forEach(function(g) { selGas.appendChild(mk('option', {value: g[0]}, g[1])); });
+    [['CO2', 'CO₂'], ['CH4', 'CH₄ (as CO₂e)']].forEach(function(g) { selGas.appendChild(mk('option', {value: g[0]}, g[1])); });
     var inRate = mk('input', {type: 'range', min: -5, max: 3, step: 0.5, value: state.rate});
     var rateVal = mk('span', {class: 'val'});
     var rateWrap = mk('div', {class: 'rate'}); rateWrap.appendChild(inRate); rateWrap.appendChild(rateVal);
@@ -132,7 +132,7 @@ e <- e |> htmlwidgets::onRender("
       var gap = 0, tot = 0;
       for (var k = 0; k < real.length; k++) { gap += real[k] - cf[k]; tot += real[k]; }
       var now = real[real.length - 1], equiv = Math.abs(gap) / now;
-      var gname = gas === 'CO2' ? 'CO2' : 'CH4 (as CO2e)';
+      var gname = gas === 'CO2' ? 'CO₂' : 'CH₄ (as CO₂e)';
       var title = state.birth === d.last ? 'Born in ' + state.birth + ': no lifetime to compare yet'
         : 'Born in ' + state.birth + ': if ' + gname + ' emissions had ' + phrase(state.rate, real[0]) + ', the world would have emitted ' +
           f0(Math.abs(gap)) + ' Gt ' + (gap >= 0 ? 'less' : 'more');
@@ -157,7 +157,7 @@ e <- e |> htmlwidgets::onRender("
         }},
         graphic: {type: 'text', left: 0, bottom: 6, style: {text: d.caption, fill: '#5D7571', fontSize: 11, fontFamily: 'Inter, system-ui, sans-serif'}},
         xAxis: {type: 'category', data: yrs, boundaryGap: false, axisLabel: {hideOverlap: true, interval: function(i, v) { return +v % 10 === 0 || i === 0 || +v === d.last; }}, axisTick: {show: false}},
-        yAxis: {type: 'value', min: 0, name: 'Gt ' + (gas === 'CO2' ? 'CO2' : 'CO2e') + ' per year', nameLocation: 'middle', nameGap: 48},
+        yAxis: {type: 'value', min: 0, name: 'Gt ' + (gas === 'CO2' ? 'CO₂' : 'CO₂e') + ' per year', nameLocation: 'middle', nameGap: 48},
         series: [
           {name: 'base', type: 'line', data: base, stack: 'gap', symbol: 'none', lineStyle: {width: 0}, areaStyle: {opacity: 0}, tooltip: {show: false}, silent: true},
           {name: 'gap', type: 'line', data: diff, stack: 'gap', symbol: 'none', lineStyle: {width: 0}, areaStyle: {color: colr, opacity: 0.18}, tooltip: {show: false}, silent: true},

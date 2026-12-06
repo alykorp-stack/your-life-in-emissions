@@ -96,7 +96,7 @@ These show which countries have contributed the most over time, which changes th
 
 #### Per capita emissions
 
-These account for differences in population size. A country can have high total emissions because it has many people, even if its average emissions per person are relatively low.
+These account for differences in population size. A country can have high total emissions because it has many people, even if its average emissions per capita are relatively low.
 :::
 :::
 

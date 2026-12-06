@@ -26,7 +26,7 @@ if (!file.exists("data/emissions_country_year.csv")) {
 }
 
 font    <- "sans"
-caption <- "Data: PRIMAP-hist v2.2 (to 2018), OWID / Global Carbon Budget (2019-2024). CO2 only, excludes land use. Top four = largest emitters in the latest year."
+caption <- "Data: PRIMAP-hist v2.2 (to 2018), OWID / Global Carbon Budget (2019-2024). CO₂ only, excludes land use. Top four = largest emitters in the latest year."
 hat     <- as.vector(ltc("hat"))
 rest_label <- "Rest of the world"
 
@@ -57,12 +57,12 @@ bands <- countries |>
   mutate(band = factor(band, levels = names(bandColors)))
 stopifnot(all(abs(tapply(bands$share, bands$year, sum) - 100) < 1e-6))   # every year adds up to 100%
 
-title     <- "China emits a third of the world's CO2 today"
+title     <- "China emits a third of the world's CO₂ today"
 period    <- paste0(first_year, "–", last_year)
 who       <- paste0(". Top four emitters of ", last_year, ", the UK (largest in the 1800s) and everyone else.")
 subtitles <- c(
-  amount = paste0("World annual CO2 emissions in billion tonnes (Gt), ", period, who),
-  share  = paste0("Share of world annual CO2 emissions, ", period, who)
+  amount = paste0("World annual CO₂ emissions in billion tonnes (Gt), ", period, who),
+  share  = paste0("Share of world annual CO₂ emissions, ", period, who)
 )
 
 # ---- Step 1: static ggplot (Amount view) ----
@@ -82,7 +82,7 @@ p <- ggplot(static, aes(year, gt, fill = band)) +
   scale_x_continuous(breaks = seq(1850, 2000, 50), expand = expansion(mult = c(0, 0.2))) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   coord_cartesian(clip = "off") +
-  labs(x = NULL, y = "World CO2 emissions (Gt per year)", title = title,
+  labs(x = NULL, y = "World CO₂ emissions (Gt per year)", title = title,
        subtitle = str_wrap(subtitles[["amount"]], 95), caption = str_wrap(caption, 120)) +
   theme_minimal_hgrid(font_family = font) +
   theme(legend.position = "none",
@@ -229,7 +229,7 @@ e <- e |>
           title: [{subtext: d.subtitles[mode]}],
           series: d.values[mode].map(function(v) { return {data: v}; }),
           xAxis: [{min: a, max: b}],   // category axis: min and max are year indexes
-          yAxis: [{max: top, interval: share ? 20 : null, name: share ? 'Share of world CO2 emissions' : 'World CO2 emissions (Gt per year)',
+          yAxis: [{max: top, interval: share ? 20 : null, name: share ? 'Share of world CO\\u2082 emissions' : 'World CO\\u2082 emissions (Gt per year)',
                    axisLabel: {formatter: share ? '{value}%' : '{value}'}}],
           tooltip: {formatter: function(ps) {
             var yi = ps[0].dataIndex, s = '<b>' + ps[0].axisValue + '</b>';

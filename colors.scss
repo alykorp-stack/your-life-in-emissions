@@ -189,14 +189,14 @@ nav#TOC ul > li > a.nav-link.active {
 // Same footer on every page: one thin line, "Site made with [heart], [GitHub], and [Quarto]".
 .nav-footer {
   background-color: $forest; color: $sage; border-top: 0;
-  min-height: 0; padding: 0.3rem 0; font-size: 0.78rem; line-height: 1.4;
-  a { color: $sand; text-decoration: none; transition: color .15s;
+  min-height: 0; padding: 0.55rem 0; font-size: 0.9rem; line-height: 1.4;
+  a { color: #E6E8E5; text-decoration: none; transition: color .15s;
       &:hover, &:focus-visible { color: #fff; } }
 }
 .nav-footer .nav-footer-left, .nav-footer .nav-footer-right { display: none; }
 .nav-footer .nav-footer-center { flex: 1 1 100%; text-align: center; min-height: 0; margin: 0; }
 .nav-footer .nav-footer-center p { margin: 0; }
-.nav-footer .footer-heart { color: $terracotta; }
+.nav-footer .footer-heart { color: #E6E8E5; }
 .nav-footer .footer-quarto { width: 1em; height: 1em; fill: currentColor; vertical-align: -0.125em; }
 
 // ---------- Homepage hero ----------

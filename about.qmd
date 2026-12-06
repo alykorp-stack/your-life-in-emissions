@@ -78,7 +78,7 @@ Population and GDP were joined to the emissions by ISO code and year.
 From the cleaned emissions, population and GDP, we calculated for every country and year:
 
 - cumulative emissions since 1850 (a running total)
-- emissions per person and per dollar of GDP (per dollar is calculated in the "Who emitted it" chart, not stored in the master table)
+- emissions per capita and per dollar of GDP (per dollar is calculated in the "Who emitted it" chart, not stored in the master table)
 - the country's share of the world total that year, and of the cumulative world total
 - the country's rank on each of these
 
@@ -111,7 +111,7 @@ The world map uses country outlines from Natural Earth (`ne_50m_admin_0_countrie
 
   These are the values in PRIMAP-hist. The file does not say whether they mean no emissions or no data, but they most likely mean no data. Methane has no zero values.
 - **Some places are not in the data.** These include territories such as Greenland, Bermuda, Kosovo, Palestine and New Caledonia, which appear blank on the map.
-- **Some population values are missing.** Before 1950, population is missing in some years for Anguilla, Aruba, the British Virgin Islands, the Cook Islands, Ireland, Macao, St Helena, and the Turks and Caicos Islands. In 2024 it is missing for Anguilla, the Cook Islands, St Helena and Taiwan. Per-person values are blank wherever population is missing.
+- **Some population values are missing.** Before 1950, population is missing in some years for Anguilla, Aruba, the British Virgin Islands, the Cook Islands, Ireland, Macao, St Helena, and the Turks and Caicos Islands. In 2024 it is missing for Anguilla, the Cook Islands, St Helena and Taiwan. Per capita values are blank wherever population is missing.
 - **Many GDP values are missing.** GDP starts in 1960 at the earliest, and 95 of the 200 countries have no value for 1960. There is no GDP at all for Anguilla, the British Virgin Islands, the Cook Islands, North Korea, St Helena and Taiwan. In 2024 it is also missing for Eritrea, Liechtenstein, South Sudan, Syria and Yemen. Emissions per dollar are blank wherever GDP is missing.
 
 
@@ -120,7 +120,7 @@ The world map uses country outlines from Natural Earth (`ne_50m_admin_0_countrie
 - **Where emissions are counted.** All sources count emissions where they are produced, not where the goods are used. A country that makes goods for export carries those emissions; a country that imports them does not.
 - **The underlying sources differ by country.** In the `HISTCR` scenario, a country's own report to the UNFCCC is used where one exists, and third-party estimates fill in the rest. So the original source behind the numbers is not the same for every country.
 - **The years 2019 to 2024 come from different sources.** These years apply the newer sources' trends to PRIMAP's 2018 levels, and five places use the trend of a larger entity.
-- **Small countries in per-person rankings.** Places with very small populations (for example Palau) can rank near the top per person.
+- **Small countries in per capita rankings.** Places with very small populations (for example Palau) can rank near the top per capita.
 - **How GDP is measured.** The site uses GDP in constant 2015 US dollars, which removes inflation, so emissions per dollar can be compared across decades. It does not adjust for differences in prices between countries, so a dollar buys more in some countries than in others.
 - **Population can break between sources.** OWID's long population series switches source in 1800 and in 1950.
 
@@ -163,7 +163,7 @@ Every number on the site comes from the cleaned tables in `data/`, which are bui
 | Annual CO₂ emissions by country | [Our World in Data](https://ourworldindata.org/grapher/annual-co2-emissions-per-country), from the Global Carbon Project's Global Carbon Budget | Global Carbon Budget v15 (2025), downloaded October 14, 2026 | 2018-2024 | Growth since 2018, used to extend CO₂ past PRIMAP |
 | Methane (CH₄) emissions excluding LULUCF (`EN.GHG.CH4.MT.CE.AR5`) | [World Bank, World Development Indicators](https://data.worldbank.org/indicator/EN.GHG.CH4.MT.CE.AR5), from EDGAR (JRC, European Commission) | Updated October 8, 2026 | 2018-2024 | Growth since 2018, used to extend CH₄ past PRIMAP |
 | GHG emissions by sector and country | [EDGAR 2025](https://edgar.jrc.ec.europa.eu/report_2025), JRC/IEA, *GHG emissions of all world countries, 2025 Report* | EDGAR_2025_GHG | 2018-2024 | CH₄ for Taiwan, Anguilla, Cook Islands, St Helena, and Serbia and Montenegro combined (not in the World Bank file) |
-| Population | [Our World in Data](https://ourworldindata.org/grapher/population), from HYDE, Gapminder and UN World Population Prospects | Updated July 15, 2024, downloaded October 14, 2026 | 1850-2023 | Per-person figures |
+| Population | [Our World in Data](https://ourworldindata.org/grapher/population), from HYDE, Gapminder and UN World Population Prospects | Updated July 15, 2024, downloaded October 14, 2026 | 1850-2023 | Per capita figures |
 | Population, total (`SP.POP.TOTL`) | [World Bank, World Development Indicators](https://data.worldbank.org/indicator/SP.POP.TOTL), from UN World Population Prospects and national statistical offices | Updated October 8, 2026 | 2023-2024 | Growth used to extend population to 2024 |
 | GDP, constant 2015 US$ (`NY.GDP.MKTP.KD`) | [World Bank, World Development Indicators](https://data.worldbank.org/indicator/NY.GDP.MKTP.KD) | Updated November 11, 2026 | 1960-2024 | Emissions per dollar of GDP (Explore page) |
 | Global warming potential and lifetime of CO₂ and CH₄ | [IPCC AR6 Working Group I](https://www.ipcc.ch/report/ar6/wg1/), Table 7.SM.7 | 2021 | | Converting CH₄ to CO₂ equivalent (GWP100 = 27.9) |
@@ -190,8 +190,8 @@ The master table: one row per country and year, 1850-2024 (200 countries, 35,000
 | `co2_cum` | Cumulative CO₂ emissions since 1850 | Mt CO₂ |
 | `ch4_cum` | Cumulative CH₄ emissions since 1850 | Mt CO₂e |
 | `population` | Total population | people |
-| `co2_per_capita` | CO₂ emissions per person | t per person |
-| `ch4_per_capita` | CH₄ emissions per person | t CO₂e per person |
+| `co2_per_capita` | CO₂ emissions per capita | t per capita |
+| `ch4_per_capita` | CH₄ emissions per capita | t CO₂e per capita |
 | `co2_share_annual` | Country's share of world CO₂ that year | 0 to 1 |
 | `ch4_share_annual` | Country's share of world CH₄ that year | 0 to 1 |
 | `co2_share_cum` | Country's share of world cumulative CO₂ up to that year | 0 to 1 |
@@ -200,8 +200,8 @@ The master table: one row per country and year, 1850-2024 (200 countries, 35,000
 | `ch4_rank_annual` | Rank by annual CH₄ that year (1 = highest) | |
 | `co2_rank_cum` | Rank by cumulative CO₂ up to that year (1 = highest) | |
 | `ch4_rank_cum` | Rank by cumulative CH₄ up to that year (1 = highest) | |
-| `co2_rank_per_capita` | Rank by CO₂ per person that year (1 = highest) | |
-| `ch4_rank_per_capita` | Rank by CH₄ per person that year (1 = highest) | |
+| `co2_rank_per_capita` | Rank by CO₂ per capita that year (1 = highest) | |
+| `ch4_rank_per_capita` | Rank by CH₄ per capita that year (1 = highest) | |
 
 : {tbl-colwidths="[24,58,18]"}
 

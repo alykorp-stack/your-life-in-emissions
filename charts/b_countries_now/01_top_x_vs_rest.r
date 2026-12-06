@@ -47,7 +47,7 @@ make_shares <- function(value_col) {
     mutate(share = value / world_total * 100)
 
   rest <- tibble(
-    country = "Rest of World",
+    country = "Rest of the world",
     value   = world_total - sum(top$value),
     share   = value / world_total * 100
   )
@@ -69,7 +69,7 @@ bar_colors <- c("#1f6f8b", "#9a9a9a")
 # One function draws either chart so both look identical.
 make_chart <- function(df, title, subtitle) {
   df |>
-    mutate(group = if_else(country == "Rest of World", "rest", "top")) |>
+    mutate(group = if_else(country == "Rest of the world", "rest", "top")) |>
     ggplot(aes(x = country, y = share, fill = group)) +
     geom_col(width = 0.75, show.legend = FALSE) +
     geom_text(aes(label = sprintf("%.1f%%", share)), hjust = -0.2, size = 3) +
@@ -103,7 +103,7 @@ ggsave("charts/b_countries_now/01_top_x_vs_rest.png", final, width = 8, height =
 bar_data <- function(df) {
   pmap(df, \(country, value, share) list(
     value = round(share, 4), mt = round(value),   # 4 decimals, so the 1-decimal label rounds like the static chart
-    itemStyle = list(color = if (country == "Rest of World") bar_colors[2] else bar_colors[1])
+    itemStyle = list(color = if (country == "Rest of the world") bar_colors[2] else bar_colors[1])
   ))
 }
 

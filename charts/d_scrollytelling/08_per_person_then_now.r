@@ -50,7 +50,7 @@ d <- per_person |>
   filter(!is.na(then), !is.na(now)) |>
   mutate(country = fct_reorder(country, now - then))
 rose <- sum(d$now > d$then & d$country != "World"); fell <- sum(d$now < d$then & d$country != "World")
-title <- sprintf("Born in %d: CO2 per person rose in %d of these countries and fell in %d", BIRTH, rose, fell)
+title <- sprintf("Born in %d: CO₂ per capita rose in %d of these countries and fell in %d", BIRTH, rose, fell)
 
 p <- ggplot(d, aes(y = country)) +
   geom_segment(aes(x = then, xend = now, yend = country), color = "grey80", linewidth = 1.5) +
@@ -59,7 +59,7 @@ p <- ggplot(d, aes(y = country)) +
                arrow = arrow(type = "closed", length = unit(2.2, "mm")), linejoin = "mitre") +
   geom_point(aes(x = then), color = thenColor, size = 3) +   # drawn last so small changes still show the grey dot
   expand_limits(x = 0) +
-  labs(x = "Tonnes of CO2 per person per year", y = NULL, title = title,
+  labs(x = "Tonnes of CO₂ per capita per year", y = NULL, title = title,
        subtitle = sprintf("Grey dot: %d. Green arrow: %d. The %d largest emitters of %d, plus the world.", BIRTH, LAST_YEAR, N_TOP, LAST_YEAR),
        caption = caption) +
   theme_minimal_vgrid(font_family = font) +
@@ -120,7 +120,7 @@ e <- e |> htmlwidgets::onRender("
       var rose = c.filter(function(r) { return r.now > r.then; }).length, fell = c.filter(function(r) { return r.now < r.then; }).length;
       var missing = d.topN + 1 - rows.length;
       var title = state.birth === d.last ? 'Born in ' + state.birth + ': your birth year is the latest year in the data'
-        : 'Born in ' + state.birth + ': CO2 per person rose in ' + rose + ' of these countries and fell in ' + fell;
+        : 'Born in ' + state.birth + ': CO₂ per capita rose in ' + rose + ' of these countries and fell in ' + fell;
       var sub = 'The ' + d.topN + ' largest emitters of ' + d.last + ', plus the world.' +
                 (missing > 0 ? ' ' + missing + ' left out: no population figure for ' + state.birth + '.' : '');
       var top = embed ? 8 : 72;
@@ -133,11 +133,11 @@ e <- e |> htmlwidgets::onRender("
                  data: [{name: 'Your birth year (' + state.birth + ')', icon: 'circle'}, {name: String(d.last), icon: ARROW_R}]},
         tooltip: {trigger: 'item', formatter: function(p) {
           var r = rows[p.value[1]];
-          return '<b>' + r.name + '</b><br>' + state.birth + ': ' + r.then.toFixed(1) + ' t per person<br>' + d.last + ': ' + r.now.toFixed(1) +
-                 ' t per person<br>Change: ' + (r.now >= r.then ? '+' : '') + (r.now - r.then).toFixed(1) + ' t';
+          return '<b>' + r.name + '</b><br>' + state.birth + ': ' + r.then.toFixed(1) + ' t per capita<br>' + d.last + ': ' + r.now.toFixed(1) +
+                 ' t per capita<br>Change: ' + (r.now >= r.then ? '+' : '') + (r.now - r.then).toFixed(1) + ' t';
         }},
         graphic: {type: 'text', left: 0, bottom: 6, style: {text: d.caption, fill: '#5D7571', fontSize: 11, fontFamily: 'Inter, system-ui, sans-serif'}},
-        xAxis: {type: 'value', min: 0, name: 'Tonnes of CO2 per person per year', nameLocation: 'middle', nameGap: 28},
+        xAxis: {type: 'value', min: 0, name: 'Tonnes of CO₂ per capita per year', nameLocation: 'middle', nameGap: 28},
         yAxis: {type: 'category', inverse: true, data: rows.map(function(r) { return r.name; }), axisTick: {show: false},
                 axisLabel: {fontSize: 12, formatter: function(v) { return v === 'World' ? '{b|World}' : v; }, rich: {b: {fontWeight: 'bold', fontSize: 12}}}},
         series: [

@@ -23,7 +23,8 @@ BIRTH <- if (length(args)) as.integer(args[1]) else 1988L
 font      <- "sans"
 hat       <- as.vector(ltc("hat"))
 gasColors <- c("CO2" = "#117B73", "CH4" = "#CF7453")   # same colors as the other charts
-caption   <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH4 at GWP100 = 27.9."
+gasLabel  <- c("CO2" = "CO₂", "CH4" = "CH₄")             # display names for the gas keys
+caption   <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH₄ at GWP100 = 27.9."
 
 world <- read_csv("data/emissions_global_year.csv", show_col_types = FALSE) |>
   transmute(year, CO2 = co2_mt / 1000, CH4 = ch4_mtco2e / 1000)
@@ -69,14 +70,14 @@ p <- ggplot(lines, aes(year, gt, color = gas)) +
   geom_point(data = lab, aes(x = x, y = dot), inherit.aes = FALSE, color = "grey20", size = 2.2) +
   geom_label(data = lab, aes(x = x, y = y, label = label), inherit.aes = FALSE, size = 3.5, color = "grey15", family = font,
              fill = "white", linewidth = 0, label.padding = unit(0.15, "lines")) +
-  geom_text(data = filter(lines, year == LAST_YEAR), aes(label = gas), hjust = 0, nudge_x = 0.6, size = 3.8, family = font,
+  geom_text(data = filter(lines, year == LAST_YEAR), aes(label = gasLabel[as.character(gas)]), hjust = 0, nudge_x = 0.6, size = 3.8, family = font,
             show.legend = FALSE) +
   scale_color_manual(values = gasColors) +
   scale_x_continuous(expand = expansion(mult = c(0.02, 0.08)),
                      breaks = \(lims) { b <- round(scales::breaks_pretty()(lims)); unique(b[b <= LAST_YEAR]) }) +
   scale_y_continuous(breaks = seq(0, YMAX, by = 10), expand = expansion(mult = c(0, 0))) +
   coord_cartesian(ylim = c(0, YMAX * (1.1 + 0.16 * n_lanes)), clip = "off") +
-  labs(x = NULL, y = "Annual emissions (Gt CO2e per year)", title = headline, subtitle = subtitle, caption = caption) +
+  labs(x = NULL, y = "Annual emissions (Gt CO₂e per year)", title = headline, subtitle = subtitle, caption = caption) +
   theme_minimal_hgrid(font_family = font) +
   theme(legend.position = "none", plot.title = element_text(size = 13), plot.subtitle = element_text(size = 10, color = "grey30"),
         plot.title.position = "plot", plot.caption.position = "plot", plot.caption = element_text(size = 8),
@@ -158,19 +159,19 @@ e <- e |> htmlwidgets::onRender("
         title: {text: title, subtext: sub, left: 0, top: T + 4, textStyle: {fontSize: 16}, subtextStyle: {fontSize: 12}},
         color: [d.colors.CO2, d.colors.CH4],
         grid: {top: T + 80 + ROW * lanes.length, right: RIGHT, bottom: 96, left: LEFT},
-        legend: {bottom: 30, left: 'center', selectedMode: false, data: ['CO2', 'CH4']},
+        legend: {bottom: 30, left: 'center', selectedMode: false, data: ['CO₂', 'CH₄']},
         tooltip: {trigger: 'axis', axisPointer: {type: 'line'}, formatter: function(ps) {
           var yr = ps[0].value[0], i = d.years.indexOf(yr); if (i < 0) return '';
-          var s = '<b>' + yr + '</b><br>CO2: ' + d.CO2[i].toFixed(1) + ' Gt<br>CH4: ' + d.CH4[i].toFixed(1) + ' Gt CO2e';
+          var s = '<b>' + yr + '</b><br>CO₂: ' + d.CO2[i].toFixed(1) + ' Gt<br>CH₄: ' + d.CH4[i].toFixed(1) + ' Gt CO₂e';
           top.forEach(function(ev) { if (yr === ev.start) s += '<br><b>' + ev.name + '</b>'; });
           return s;
         }},
         xAxis: {type: 'value', min: birth, max: d.last, splitLine: {show: false},
                 axisLabel: {formatter: function(v) { return String(v); }, hideOverlap: true}},
-        yAxis: {type: 'value', min: 0, max: d.ymax, name: 'Annual emissions (Gt CO2e per year)', nameLocation: 'middle', nameGap: 42},
+        yAxis: {type: 'value', min: 0, max: d.ymax, name: 'Annual emissions (Gt CO₂e per year)', nameLocation: 'middle', nameGap: 42},
         series: [
-          {name: 'CO2', type: 'line', data: co2, symbol: 'none', lineStyle: {width: 3}, z: 3},
-          {name: 'CH4', type: 'line', data: ch4, symbol: 'none', lineStyle: {width: 3}, z: 3}
+          {name: 'CO₂', type: 'line', data: co2, symbol: 'none', lineStyle: {width: 3}, z: 3},
+          {name: 'CH₄', type: 'line', data: ch4, symbol: 'none', lineStyle: {width: 3}, z: 3}
         ]
       }, true);
       placeLabels();

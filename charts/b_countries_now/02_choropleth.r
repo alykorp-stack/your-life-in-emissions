@@ -132,7 +132,7 @@ metrics <- tribble(
   ~key,            ~label,                               ~unit,                   ~cap_p, ~brk,
   "co2_mt",        "Annual emissions",                   "Mt CO₂",           1,      3000,
   "co2_cum",       "Cumulative emissions since 1850", "Mt CO₂",           1,      100000,
-  "co2_per_capita","Per-capita emissions",               "t CO₂ per person", 0.995,  NA_real_
+  "co2_per_capita","Per capita emissions",               "t CO₂ per capita", 0.995,  NA_real_
 )
 # Legend tick values per metric (the colour scale is a sqrt scale, like the static map). Each includes the break, if any.
 tick_values <- list(

@@ -20,7 +20,8 @@ BIRTH <- if (length(args)) as.integer(args[1]) else 1988L
 font      <- "sans"
 hat       <- as.vector(ltc("hat"))
 gasColors <- c("CO2" = "#117B73", "CH4" = "#CF7453")
-caption   <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH4 at GWP100 = 27.9."
+gasLabel  <- c("CO2" = "CO₂", "CH4" = "CH₄")   # display names for the gas keys
+caption   <- "Data: PRIMAP-hist v2.2, Global Carbon Budget, EDGAR. Excludes land use. CH₄ at GWP100 = 27.9."
 
 world <- read_csv("data/emissions_global_year.csv", show_col_types = FALSE) |>
   transmute(year, CO2 = co2_mt / 1000, CH4 = ch4_mtco2e / 1000)
@@ -38,17 +39,18 @@ d <- pair(BIRTH)
 mult <- d |> summarise(x = gt[year == LAST_YEAR] / gt[year == BIRTH], .by = gas)
 x_co2 <- mult$x[mult$gas == "CO2"]; x_ch4 <- mult$x[mult$gas == "CH4"]
 headline <- if (BIRTH == LAST_YEAR) paste0("Born in ", BIRTH, ": your birth year is the latest year in the data") else
-  paste0("Born in ", BIRTH, ": today's CO2 emissions are ", formatC(x_co2, format = "f", digits = 1), " times those of your birth year")
-subtitle <- if (BIRTH == LAST_YEAR) "" else paste0("CH4 is ", formatC(x_ch4, format = "f", digits = 1), " times as high")
+  paste0("Born in ", BIRTH, ": today's CO₂ emissions are ", formatC(x_co2, format = "f", digits = 1), " times those of your birth year")
+subtitle <- if (BIRTH == LAST_YEAR) "" else paste0("CH₄ is ", formatC(x_ch4, format = "f", digits = 1), " times as high")
 
 p <- ggplot(d, aes(gas, gt, fill = gas, alpha = when)) +
   geom_col(position = position_dodge(width = 0.8), width = 0.75) +
   geom_text(aes(label = formatC(gt, format = "f", digits = 1), group = when), position = position_dodge(width = 0.8),
             vjust = -0.5, size = 3.8, family = font, show.legend = FALSE, color = "grey20", alpha = 1) +
+  scale_x_discrete(labels = gasLabel) +
   scale_fill_manual(values = gasColors, guide = "none") +
   scale_alpha_manual(values = setNames(c(0.45, 1), levels(d$when)), name = NULL) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
-  labs(x = NULL, y = "Annual emissions (Gt CO2e per year)", title = headline, subtitle = subtitle, caption = caption) +
+  labs(x = NULL, y = "Annual emissions (Gt CO₂e per year)", title = headline, subtitle = subtitle, caption = caption) +
   theme_minimal_hgrid(font_family = font) +
   theme(legend.position = "top", legend.justification = "left", plot.title = element_text(size = 13),
         plot.subtitle = element_text(size = 10.5, color = "grey30"), plot.title.position = "plot", plot.caption.position = "plot",
@@ -81,12 +83,12 @@ e <- e |> htmlwidgets::onRender("
     }
     function render() {
       var i0 = d.years.indexOf(state.birth), i1 = d.years.length - 1;
-      var gases = ['CO2', 'CH4'];
+      var gases = ['CO2', 'CH4'], gasLabel = ['CO₂', 'CH₄'];   // keys, display names
       var then = gases.map(function(g) { return +d[g][i0].toFixed(2); }), now = gases.map(function(g) { return +d[g][i1].toFixed(2); });
       var m = gases.map(function(g, k) { return now[k] / then[k]; });
       var title = state.birth === d.last ? 'Born in ' + state.birth + ': your birth year is the latest year in the data'
-        : 'Born in ' + state.birth + ': today\\'s CO2 emissions are ' + m[0].toFixed(1) + ' times those of your birth year';
-      var sub = state.birth === d.last ? '' : 'CH4 is ' + m[1].toFixed(1) + ' times as high. Light bars: ' + state.birth + '. Dark bars: ' + d.last + '.';
+        : 'Born in ' + state.birth + ': today\\'s CO₂ emissions are ' + m[0].toFixed(1) + ' times those of your birth year';
+      var sub = state.birth === d.last ? '' : 'CH₄ is ' + m[1].toFixed(1) + ' times as high. Light bars: ' + state.birth + '. Dark bars: ' + d.last + '.';
       var mk = function(vals, name, op) {
         return {name: name, type: 'bar', barGap: '10%', data: vals.map(function(v, k) { return {value: v, itemStyle: {color: d.colors[gases[k]], opacity: op}}; }),
                 label: {show: true, position: 'top', formatter: function(p) { return p.value.toFixed(1); }}};
@@ -95,10 +97,10 @@ e <- e |> htmlwidgets::onRender("
         title: {text: title, subtext: sub, left: 0, top: embed ? 8 : 72, textStyle: {fontSize: 16}, subtextStyle: {fontSize: 12}},
         grid: {top: embed ? 100 : 166, right: 30, bottom: 70, left: 70},
         legend: {show: false},
-        tooltip: {trigger: 'item', formatter: function(p) { return p.seriesName + '<br>' + gases[p.dataIndex] + ': ' + p.value.toFixed(1) + ' Gt CO2e'; }},
+        tooltip: {trigger: 'item', formatter: function(p) { return p.seriesName + '<br>' + gasLabel[p.dataIndex] + ': ' + p.value.toFixed(1) + ' Gt CO₂e'; }},
         graphic: {type: 'text', left: 0, bottom: 6, style: {text: d.caption, fill: '#5D7571', fontSize: 11, fontFamily: 'Inter, system-ui, sans-serif'}},
-        xAxis: {type: 'category', data: gases, axisLabel: {fontSize: 14, fontWeight: 'bold'}},
-        yAxis: {type: 'value', min: 0, name: 'Gt CO2e per year', nameLocation: 'middle', nameGap: 48},
+        xAxis: {type: 'category', data: gasLabel, axisLabel: {fontSize: 14, fontWeight: 'bold'}},
+        yAxis: {type: 'value', min: 0, name: 'Gt CO₂e per year', nameLocation: 'middle', nameGap: 48},
         series: [mk(then, 'Your birth year, ' + state.birth, 0.45), mk(now, String(d.last), 1)]
       }, true);
     }
