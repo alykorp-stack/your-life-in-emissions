@@ -108,7 +108,7 @@ bar_data <- function(df) {
 }
 
 payload <- list(
-  labels = c("Annual emissions", "Cumulative emissions (1850–)"),
+  labels = c("Annual emissions", "Cumulative emissions since 1850"),
   titles = c(paste0("Annual CO₂ emissions, ", latest_year),
              paste0("Cumulative CO₂ emissions, 1850–", latest_year)),
   cats   = list(as.character(annual$country), as.character(cumulative$country)),

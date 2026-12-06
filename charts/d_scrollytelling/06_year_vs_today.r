@@ -37,7 +37,7 @@ pair <- \(birth) world |> filter(year %in% c(birth, LAST_YEAR)) |>
 d <- pair(BIRTH)
 mult <- d |> summarise(x = gt[year == LAST_YEAR] / gt[year == BIRTH], .by = gas)
 x_co2 <- mult$x[mult$gas == "CO2"]; x_ch4 <- mult$x[mult$gas == "CH4"]
-headline <- if (BIRTH == LAST_YEAR) paste0("Born in ", BIRTH, ": your birth year is today") else
+headline <- if (BIRTH == LAST_YEAR) paste0("Born in ", BIRTH, ": your birth year is the latest year in the data") else
   paste0("Born in ", BIRTH, ": today's CO2 emissions are ", formatC(x_co2, format = "f", digits = 1), " times those of your birth year")
 subtitle <- if (BIRTH == LAST_YEAR) "" else paste0("CH4 is ", formatC(x_ch4, format = "f", digits = 1), " times as high")
 
@@ -84,7 +84,7 @@ e <- e |> htmlwidgets::onRender("
       var gases = ['CO2', 'CH4'];
       var then = gases.map(function(g) { return +d[g][i0].toFixed(2); }), now = gases.map(function(g) { return +d[g][i1].toFixed(2); });
       var m = gases.map(function(g, k) { return now[k] / then[k]; });
-      var title = state.birth === d.last ? 'Born in ' + state.birth + ': your birth year is today'
+      var title = state.birth === d.last ? 'Born in ' + state.birth + ': your birth year is the latest year in the data'
         : 'Born in ' + state.birth + ': today\\'s CO2 emissions are ' + m[0].toFixed(1) + ' times those of your birth year';
       var sub = state.birth === d.last ? '' : 'CH4 is ' + m[1].toFixed(1) + ' times as high. Light bars: ' + state.birth + '. Dark bars: ' + d.last + '.';
       var mk = function(vals, name, op) {

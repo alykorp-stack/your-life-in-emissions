@@ -131,7 +131,7 @@ ggsave("charts/b_countries_now/02_choropleth.png", p_map, width = 8, height = 5,
 metrics <- tribble(
   ~key,            ~label,                               ~unit,                   ~cap_p, ~brk,
   "co2_mt",        "Annual emissions",                   "Mt CO₂",           1,      3000,
-  "co2_cum",       "Cumulative emissions (1850–)", "Mt CO₂",           1,      100000,
+  "co2_cum",       "Cumulative emissions since 1850", "Mt CO₂",           1,      100000,
   "co2_per_capita","Per-capita emissions",               "t CO₂ per person", 0.995,  NA_real_
 )
 # Legend tick values per metric (the colour scale is a sqrt scale, like the static map). Each includes the break, if any.

@@ -43,4 +43,4 @@ emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
 
 <iframe src="charts/c_leaders_over_time/03_per_capita_ranked.html" title="Top 20 countries by emissions per person, against the world average" style="width:100%;height:680px;border:0;"></iframe>
 
-*The 20 countries with the highest emissions per person in a year, against the world average. Switch the gas or move the year slider. Kuwait's 1991 spike is the Gulf War oil-well fires.*
+*The 20 countries with the highest emissions per person in a year, against the world average. Switch the gas or move the year slider. Kuwait's 1991 spike comes from the Gulf War oil-well fires.*

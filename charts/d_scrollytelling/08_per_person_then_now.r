@@ -119,7 +119,7 @@ e <- e |> htmlwidgets::onRender("
       var c = rows.filter(function(r) { return r.name !== 'World'; });
       var rose = c.filter(function(r) { return r.now > r.then; }).length, fell = c.filter(function(r) { return r.now < r.then; }).length;
       var missing = d.topN + 1 - rows.length;
-      var title = state.birth === d.last ? 'Born in ' + state.birth + ': your birth year is today'
+      var title = state.birth === d.last ? 'Born in ' + state.birth + ': your birth year is the latest year in the data'
         : 'Born in ' + state.birth + ': CO2 per person rose in ' + rose + ' of these countries and fell in ' + fell;
       var sub = 'The ' + d.topN + ' largest emitters of ' + d.last + ', plus the world.' +
                 (missing > 0 ? ' ' + missing + ' left out: no population figure for ' + state.birth + '.' : '');

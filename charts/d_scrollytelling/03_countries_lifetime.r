@@ -64,7 +64,9 @@ topColors <- setNames(palette[seq_len(TOP_N)], top$country)
 lines <- since |> filter(country %in% top$country) |> mutate(country = factor(country, levels = top$country))
 ends <- lines |> filter(year == LAST_YEAR)
 
-headline <- paste0("Born in ", BIRTH, ": ", paste(top$country[1:2], collapse = " and "), " lead CO2 emissions during your lifetime")
+# Country names that need "the" in a sentence
+the <- function(x) ifelse(x %in% c("United States", "United Kingdom", "Netherlands", "Czech Republic", "United Arab Emirates", "Philippines"), paste("the", x), x)
+headline <- paste0("Born in ", BIRTH, ": ", paste(the(top$country[1:2]), collapse = " and "), " lead CO2 emissions during your lifetime")
 subtitle <- paste0("The top ", TOP_N, " countries emitted ", round(100 * share_top), "% of all CO2 since ", BIRTH,
                    " (", round(world_total), " Gt); ", top$country[1], " alone ", round(100 * top$total[1] / world_total), "%")
 
@@ -99,11 +101,11 @@ p_pc <- ggplot(lines_pc, aes(year, CO2pc, color = country)) +
                      breaks = \(lims) { b <- round(scales::breaks_pretty()(lims)); unique(b[b <= LAST_YEAR]) }) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   labs(x = NULL, y = "CO2 per person (tonnes per year)",
-       title = paste0("Born in ", BIRTH, ": per person, ", top_pc$country[1], " leads CO2 emissions during your lifetime"),
+       title = paste0("Born in ", BIRTH, ": per person, ", the(top_pc$country[1]), " leads CO2 emissions during your lifetime"),
        subtitle = paste0("Ranked by average tonnes per person per year since ", BIRTH, " among countries with at least ", MIN_POP / 1e6,
-                         " million people.\nBy total emissions the top three are ", paste(top$country[1:2], collapse = ", "), " and ", top$country[3], "."),
+                         " million people.\nBy total emissions, the top three are ", paste(the(top$country[1:2]), collapse = ", "), " and ", the(top$country[3]), "."),
        caption = paste0(sub("Excludes land use. CH4 at GWP100 = 27.9. Countries missing a value count as zero.", "Excludes land use.", caption, fixed = TRUE),
-                        if ("Kuwait" %in% top_pc$country && BIRTH <= 1991) " Kuwait's 1991 spike is the Gulf War oil-well fires." else "")) +
+                        if ("Kuwait" %in% top_pc$country && BIRTH <= 1991) " Kuwait's 1991 spike comes from the Gulf War oil-well fires." else "")) +
   theme_minimal_hgrid(font_family = font) +
   theme(legend.position = "none", plot.title = element_text(size = 13), plot.subtitle = element_text(size = 10, color = "grey30"),
         plot.title.position = "plot", plot.caption.position = "plot", plot.caption = element_text(size = 8),
@@ -322,23 +324,25 @@ e <- e |> htmlwidgets::onRender("
         if (M === 'pc') leadAvg += (lead[state.gas + 'pc'][j] || 0) / yrs;
         if (M === 'gdp') { var g = raw(lead, j); if (g !== null) { leadAvg += g; leadN++; } }
       }
-      var sub;
-      if (!state.countries.length) sub = 'Tick a country in the list to start';
-      else if (M === 'pc') sub = state.countries[0] + ' averaged ' + leadAvg.toFixed(1) + ' t per person per year since ' + state.birth +
-                (state.custom ? '' : '; default ranking covers countries with at least 1 million people');
-      else if (M === 'cum') sub = 'Everything emitted since 1850, shown from ' + state.birth + '. The ' + state.countries.length + ' countries shown account for ' +
-                Math.round(100 * sel / worldTotal) + '% of the world’s ' + Math.round(worldTotal / 1000) + ' Gt of ' + state.gas + ' to ' + yr1;
+      var sub, nShown = state.countries.length;
+      var shown = nShown === 1 ? 'The country shown' : 'The ' + nShown + ' countries shown';   // singular when only one country is ticked
+      var rule = '; the default ranking covers countries with at least 1 million people';
+      if (!nShown) sub = 'Tick a country in the list to start';
+      else if (M === 'pc') sub = state.countries[0] + ' averaged ' + leadAvg.toFixed(1) + ' t ' + gasUnit + ' per person per year since ' + state.birth +
+                (state.custom ? '' : rule);
+      else if (M === 'cum') sub = 'Everything emitted since 1850, shown from ' + state.birth + '. ' + shown + (nShown === 1 ? ' accounts for ' : ' account for ') +
+                Math.round(100 * sel / worldTotal) + '% of the world’s ' + Math.round(worldTotal / 1000) + ' Gt ' + gasUnit + ' to ' + yr1 + '.';
       else if (M === 'gdp') sub = (leadN ? state.countries[0] + ' emitted ' + (leadAvg / leadN).toFixed(2) + ' kg per US$ of GDP on average. ' : '') +
-                'GDP data cover ' + Math.max(state.birth, d.gdpFirst) + '–' + d.gdpLast + (state.custom ? '' : '; countries with 1 million+ people');
-      else sub = 'The ' + state.countries.length + ' countries shown emitted ' + Math.round(100 * sel / worldTotal) +
+                'GDP data cover ' + Math.max(state.birth, d.gdpFirst) + '–' + d.gdpLast + (state.custom ? '' : rule) + '.';
+      else sub = shown + ' emitted ' + Math.round(100 * sel / worldTotal) +
                 '% of all ' + state.gas + ' since ' + state.birth + ' (' + Math.round(worldTotal / 1000) + ' Gt)';
       var title = M === 'cum' ? 'Cumulative emissions of ' + gasName + ' by country, since 1850'
         : M === 'gdp' ? 'Emissions of ' + gasName + ' per US$ of GDP by country, per year'
         : 'Emissions of ' + gasName + (M === 'pc' ? ' per person' : '') + ' by country, ' + (m === 'total' ? 'running total since ' + state.birth : 'per year');
       var yName = M === 'cum' ? 'Gt ' + gasUnit + ' (cumulative since 1850)'
         : M === 'gdp' ? 'kg ' + gasUnit + ' per US$ of GDP (constant 2015)'
-        : (M === 'pc' ? 'Tonnes per person ' : 'Gt ') + gasUnit + (m === 'year' ? ' per year' : ' (running total)');
-      var tipUnit = M === 'pc' ? ' t per person' : M === 'gdp' ? ' kg per US$' : ' Gt';
+        : (M === 'pc' ? 'Tonnes ' + gasUnit + ' per person' : 'Gt ' + gasUnit) + (m === 'year' ? ' per year' : ' (running total)');
+      var tipUnit = M === 'pc' ? ' t ' + gasUnit + ' per person' : M === 'gdp' ? ' kg per US$' : ' Gt';
       var capW = Math.max(200, chart.getWidth() - SIDE - 40);
       chart.setOption({
         title: {text: title, subtext: sub, left: SIDE + 20, top: 66, textStyle: {fontSize: 16}, subtextStyle: {fontSize: 12}},

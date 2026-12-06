@@ -58,7 +58,7 @@ pct <- \(x) paste0(formatC(100 * x, format = "f", digits = 1), "%")
 headline <- paste0("Born in ", BIRTH, ": ", pct(lifetime$lifetime[lifetime$gas == "CO2"]), " of all CO2 and ",
                    pct(lifetime$lifetime[lifetime$gas == "CH4"]), " of all CH4 emissions came in your lifetime")
 
-subtitle <- paste0("Halfway point: ", half_text("CO2", BIRTH), "; ", half_text("CH4", BIRTH))
+subtitle <- paste0("Halfway points: ", half_text("CO2", BIRTH), "; ", half_text("CH4", BIRTH))
 
 # ---- Step 1: static ggplot ----
 ends <- shares |> filter(year == LAST_YEAR) |> left_join(lifetime, by = "gas") |>
@@ -151,7 +151,7 @@ e <- e |> htmlwidgets::onRender("
       chart.setOption({
         title: {text: 'Born in ' + birth + ': ' + pct(life.CO2) + ' of all CO2 and ' + pct(life.CH4) +
                       ' of all CH4 emissions came in your lifetime',
-                subtext: 'Halfway point: ' + halfText('CO2', birth) + '; ' + halfText('CH4', birth)},
+                subtext: 'Halfway points: ' + halfText('CO2', birth) + '; ' + halfText('CH4', birth)},
         series: [{markLine: {silent: true, symbol: 'none', lineStyle: {color: '#fff', type: 'solid', width: 1.5},
                              label: {formatter: '{b}', position: 'insideStartTop', color: '#48625E', fontSize: 11},
                              data: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100].filter(function(a) { return birth + a <= d.last; })

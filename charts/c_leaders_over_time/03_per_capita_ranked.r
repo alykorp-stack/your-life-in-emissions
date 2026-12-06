@@ -130,7 +130,7 @@ e <- e |>
         chart.setOption({
           title: {text: lead.name + ' emitted the most ' + gas + ' per person in ' + year + ', ' +
                         Math.round(lead.value / avg) + ' times the world average',
-                  subtext: 'Top ' + rows.length + ' countries. ' + unit + ' per person per year. Dashed line: world average (' + avg.toFixed(1) + ' ' + unit + ').',
+                  subtext: 'Top ' + rows.length + ' countries. Tonnes ' + unit.slice(2) + ' per person per year. Dashed line: world average (' + avg.toFixed(1) + ' ' + unit + ').',
                   left: 0, top: 0, textStyle: {fontSize: 16}, subtextStyle: {fontSize: 12}},
           grid: {top: 140, right: 40, bottom: 110, left: 150},
           tooltip: {trigger: 'item', formatter: function(p) {

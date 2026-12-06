@@ -43,9 +43,10 @@ ladder <- \(birth) {
 # ---- Step 1: static ggplot ----
 d <- ladder(BIRTH)
 co2 <- d |> filter(gas == "CO2")
+pts <- function(n) paste0(n, if (n == 1) " point" else " points")
 headline <- paste0("Born in ", BIRTH, ": ", round(100 * co2$share[1]), "% of all CO2 came in your lifetime. Going back ", GAP,
-                   " years adds ", round(100 * (co2$share[2] - co2$share[1])), " points, another ", GAP, " adds ",
-                   round(100 * (co2$share[3] - co2$share[2])))
+                   " years adds ", pts(round(100 * (co2$share[2] - co2$share[1]))), "; another ", GAP, " adds ",
+                   pts(round(100 * (co2$share[3] - co2$share[2]))), ".")
 headline <- paste(strwrap(headline, 80), collapse = "\n")
 d <- d |> mutate(label = paste0(round(100 * share), "%"), who_lab = paste0(who, "\n(born ", if_else(clamped, paste0("before ", FIRST_YEAR), as.character(born)), ")"))
 d$who_lab <- factor(d$who_lab, levels = unique(d$who_lab))
@@ -96,7 +97,7 @@ e <- e |> htmlwidgets::onRender("
       var vals = gases.map(function(g) { return born.map(function(b) { return +share(g, Math.max(b, d.first)).toFixed(4); }); });
       var d1 = Math.round(100 * (vals[0][1] - vals[0][0])), d2 = Math.round(100 * (vals[0][2] - vals[0][1]));
       var title = 'Born in ' + state.birth + ': ' + Math.round(100 * vals[0][0]) + '% of all CO2 came in your lifetime. Going back ' + d.gap +
-                  ' years adds ' + d1 + ' points, another ' + d.gap + ' adds ' + d2;
+                  ' years adds ' + d1 + (d1 === 1 ? ' point' : ' points') + '; another ' + d.gap + ' adds ' + d2 + (d2 === 1 ? ' point.' : ' points.');
       chart.setOption({
         title: {text: title, left: 0, top: embed ? 8 : 72, textStyle: {fontSize: 16, width: Math.max(300, el.clientWidth - 40), overflow: 'break'}},
         color: [d.colors.CO2, d.colors.CH4],
