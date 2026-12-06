@@ -1,20 +1,65 @@
 ---
-title: "Your life in emissions"
-subtitle: "Who emitted what, and when, across a lifetime"
+pagetitle: "Your life in emissions"
 execute:
   echo: false
   warning: false
 ---
 
+```{r}
+#| include: false
+# Hero visual: yearly world CO2 from data/emissions_global_year.csv (no new data), drawn as a small inline SVG.
+g <- read.csv("data/emissions_global_year.csv")
+W <- 600; H <- 260; padL <- 8; padR <- 8; padT <- 22; padB <- 34
+x <- function(yr) padL + (yr - min(g$year)) / (max(g$year) - min(g$year)) * (W - padL - padR)
+y <- function(v) H - padB - v / max(g$co2_mt) * (H - padB - padT)
+area <- function(d) paste0("M", round(x(d$year[1]), 1), ",", H - padB, " ",
+  paste0("L", round(x(d$year), 1), ",", round(y(d$co2_mt), 1), collapse = " "), " L", round(x(d$year[nrow(d)]), 1), ",", H - padB, " Z")
+life <- g[g$year >= 1988, ]
+hero_svg <- paste0(
+  '<svg viewBox="0 0 ', W, ' ', H, '" role="img" aria-labelledby="hero-svg-t" xmlns="http://www.w3.org/2000/svg">',
+  '<title id="hero-svg-t">World CO₂ emissions per year, 1850 to 2024, with the years from 1988 highlighted</title>',
+  '<path d="', area(g), '" class="v-all"/>',
+  '<path d="', area(life), '" class="v-life"/>',
+  '<line x1="', padL, '" x2="', W - padR, '" y1="', H - padB, '" y2="', H - padB, '" class="v-axis"/>',
+  '<text x="', x(1850), '" y="', H - 12, '" class="v-tick" text-anchor="start">1850</text>',
+  '<text x="', x(1988), '" y="', H - 12, '" class="v-tick v-tick-life" text-anchor="middle">1988</text>',
+  '<text x="', x(2024), '" y="', H - 12, '" class="v-tick" text-anchor="end">2024</text>',
+  '<text x="', x(1988) - 8, '" y="', y(g$co2_mt[g$year == 1988]) - 10, '" class="v-note" text-anchor="end">Born in 1988</text>',
+  '</svg>')
+```
+
+::: {.hero}
+::: {.hero-text}
+<p class="eyebrow">An interactive climate data story</p>
+
+<h1 class="hero-title">Your life in emissions</h1>
+
+<p class="hero-sub">Who emitted what, and when, across a lifetime</p>
+
+<p class="hero-intro">Half of all the CO₂ released since 1850 had been emitted by 1994. Someone born in 1988 has already lived through 58% of it. Type in the year you were born and see how much of the world's emissions happened during your lifetime, and which countries produced them.</p>
+
+<p class="hero-actions">[<i class="fa-solid fa-user" aria-hidden="true"></i> Explore Your Lifetime](scrolly/index.qmd){.hero-btn .primary} [<i class="fa-solid fa-chart-line" aria-hidden="true"></i> Explore Global Data](explore.qmd){.hero-btn .secondary}</p>
+:::
+
+::: {.hero-visual}
+```{r}
+#| results: asis
+cat(hero_svg)
+```
+
+<p class="hero-caption">World CO₂ emissions per year, 1850 to 2024. The highlighted years are the lifetime of someone born in 1988.</p>
+:::
+:::
+
 ## Where emissions come from
 
-Greenhouse gases can come in many forms, such as cardon dioxide (CO2), methane (CH4), flourinated gases, and more. Although they all have different effects on the environment, the main issue is that they trap heat in our atmosphere and distrupt the natural cycle of heat flowing in and out of the earth. Besides this, they have many other effects, such as depleting the ozone layer that protects us living beings from UV rays which result to be very harmful. 
+Greenhouse gases come in many forms, such as carbon dioxide (CO₂), methane (CH₄), nitrous oxide, fluorinated gases, and more. Although they all have different effects on the environment, the main issue is that they trap heat in our atmosphere and disrupt the natural balance of heat flowing in and out of the Earth. Ozone depletion is a separate problem. The thinning of the ozone layer, which protects living things from harmful ultraviolet (UV) rays, is caused mainly by chlorine- and bromine-containing gases such as CFCs and halons, not by CO₂ or CH₄. Some of those gases are also powerful greenhouse gases, which is why the two issues are often confused.
 
-CO2 is the most abundant greenhouse gas released by humans, mostly from the burning of fossil fuels. Ever since the Industrial Revolution, countries have been using these fuels, some in larger amounts than others. The graph below shows either annual, cumulative, and per capita CO2 emissions by country. Press play to see how theese have evolved over time.
+CO₂ is the most abundant greenhouse gas released by humans, mostly from the burning of fossil fuels. Ever since the Industrial Revolution, countries have been using these fuels, some in larger amounts than others. The map below shows annual, cumulative, and per capita CO₂ emissions by country. Press play to see how these have evolved over time.
 
 ::: {.column-screen}
 <div style="width: min(100%, 1100px); margin: 0 auto; padding: 0 1rem; box-sizing: border-box;">
-<iframe src="charts/b_countries_now/02_choropleth.html" title="World map of CO2 emissions by country, 1850-2024" style="width:100%;height:570px;border:0;"></iframe>
+<iframe src="charts/b_countries_now/02_choropleth.html" title="World map of CO₂ emissions by country, 1850-2024" style="width:100%;height:570px;border:0;"></iframe>
 </div>
 <script>
 // The map page reports its height, so the frame fits the map at any window width (no cut-off, no extra space).
@@ -27,29 +72,49 @@ window.addEventListener('message', function(e) {
 </script>
 :::
 
-### Why are these three categories important? 
+### Why are these three categories important?
 
-- Annual emissions: These show which countries are contributing the most in today's world. 
-- Cummulative emissions: Show which countries have contributed the most over time, which changes the picture. Although China currently emits the most emissions each year, the United States is the largest cumulative emitter by far. 
-- Per capita emissions: These account for differences in population size. A country can have high total emissions because it has many people even if its average emissions per person are relatively low. 
+::: {.concept-grid}
+::: {.concept}
+<i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
 
-These measures are important to take into consideration both separately and together when making policy decisions. Per capita emissions can also provide a benchmark for thinking about one's personal emissions. 
+#### Annual emissions
 
-## Why CO2 and CH4?
+These show which countries are contributing the most in today's world.
+:::
 
-For this project we decided to use CO2 and CH4. CO2 is by far the most known and emitted gas. It comes from day-to-day processes that include burning fossil fuels for electricity, transportation, and industry. Nonetheless it is still the most prevalent gas in natural processes such as respiration, bodily decay, or volcanic activity. These natural processes, however, account for merely a fraction of the total CO2 amounts that have been emitted since the Industrial Revolution. 
+::: {.concept}
+<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
 
-Methane, on the other hand, is a gas that is mostly produced from agriculture waste management and even, in some cases, fossil fuels.
+#### Cumulative emissions
 
-<iframe src="charts/e_home/01_global_by_gas.html" title="Global CO2 and CH4 emissions by weight and by warming, 1850-2024" style="width:100%;height:560px;border:0;"></iframe>
+These show which countries have contributed the most over time, which changes the picture. Although China currently emits the most each year, the United States is the largest cumulative emitter by far.
+:::
+
+::: {.concept}
+<i class="fa-solid fa-user" aria-hidden="true"></i>
+
+#### Per capita emissions
+
+These account for differences in population size. A country can have high total emissions because it has many people even if its average emissions per person are relatively low.
+:::
+:::
+
+These measures are important to take into consideration both separately and together when making policy decisions. Per capita emissions can also provide a benchmark for thinking about one's personal emissions.
+
+## Why CO₂ and CH₄?
+
+For this project we decided to use CO₂ and CH₄. CO₂ is by far the best known and most emitted of the two. Humans release it mainly by burning fossil fuels for electricity, transportation, and industry. CO₂ also moves through nature all the time, in respiration, decay, ocean exchange and volcanic activity, but those natural flows are largely balanced by natural uptake, such as plants and the oceans. Volcanoes release only a tiny fraction of what human activity does. The extra CO₂ that has built up in the atmosphere since the Industrial Revolution comes from human emissions, which natural systems have not been able to absorb as fast as they are released.
+
+Methane comes from both natural and human sources. Natural sources include wetlands. Human sources include agriculture (livestock and rice), the production and use of fossil fuels, and waste management, and together they account for most of today's methane emissions.
+
+<iframe src="charts/e_home/01_global_by_gas.html" title="Global CO₂ and CH₄ emissions by weight and by warming, 1850-2024" style="width:100%;height:560px;border:0;"></iframe>
 
 
 ## Why gases matter
 
-Per kilogram, fossil methane's warming potential is about 83 times that of CO2 over 20 years and about 30 times over 100 years. Despite its much lower concentration methane accounts for about 0.6°C of the warming since 1750, compared with about 1° for CO2. Both gases contribute to global warming and the depletion of the ozone layer.
+Per kilogram, fossil methane's warming potential is about 83 times that of CO₂ over 20 years and about 30 times over 100 years. Despite its much lower concentration, methane is responsible for a large part of the warming since pre-industrial times, second only to CO₂ (IPCC, 2021). Both gases contribute to global warming. Neither one depletes the ozone layer.
 
-It is still important to note that although it is true that CO2 is much more abundant since pre-industrial times, it has risen about 50% from what it was before.
-In just 150 years it has increased to amounts that took thousands and even millions of years to reach in the first place. However methane has risen about 150% so it is crucial to slow its rising (Pi News Feed, 2021).
+It is still important to note that CO₂ is far more abundant. Its concentration has risen about 50% from its pre-industrial level, to a level higher than at any time in at least 2 million years (IPCC, 2021). Methane has risen even faster, about 150%, so it is crucial to slow its rise (Pi News Feed, 2021).
 
-
-<iframe src="charts/e_home/02_tonne_for_tonne.html" title="Warming from one tonne of CH4 compared with one tonne of CO2" style="width:100%;height:420px;border:0;"></iframe>
+<iframe src="charts/e_home/02_tonne_for_tonne.html" title="Warming from one tonne of CH₄ compared with one tonne of CO₂" style="width:100%;height:420px;border:0;"></iframe>

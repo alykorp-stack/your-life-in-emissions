@@ -75,9 +75,7 @@ e <- e |> htmlwidgets::onRender("
     var state = {birth: d.birth};
     if (!embed) {
       var css = document.createElement('style');
-      css.textContent = '.c7 { font-family: Inter, system-ui, sans-serif; position: absolute; top: 8px; left: 0; z-index: 5; color: #173E38; } ' +
-        '.c7 label { display: block; font-size: 12px; font-weight: 600; margin: 0 0 3px 2px; } ' +
-        '.c7 input { font: 600 14px Inter, system-ui, sans-serif; width: 88px; height: 34px; padding: 0 10px; color: #173E38; background: #F7F8F3; border: 2px solid #117B73; border-radius: 10px; }';
+      css.textContent = '.c7 { font-family: Inter, system-ui, sans-serif; color: #173E38; position: absolute; top: 8px; left: 0; z-index: 5; }';
       document.head.appendChild(css);
       var box = document.createElement('div'); box.className = 'c7';
       var lab = document.createElement('label'); lab.textContent = 'Birth year';

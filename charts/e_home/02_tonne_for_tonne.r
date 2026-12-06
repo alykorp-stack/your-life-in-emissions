@@ -110,4 +110,4 @@ p <- p |>
                chart.setOption({series: [{data: d[mode]}], title: [{subtext: d.sub[mode]}]});
              }")
 
-save_echart(p, OUT_HTML)
+save_echart(add_download(p, "tonne_for_tonne"), OUT_HTML)

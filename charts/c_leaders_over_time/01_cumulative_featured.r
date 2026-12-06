@@ -65,7 +65,11 @@ e <- e |>
            axisLabel = list(formatter = JS("function(v) { return String(v); }")), interval = 25) |>
   e_y_axis(name = "Cumulative CO2 emissions (Gt)", nameLocation = "middle", nameGap = 55, min = 0,
            axisLabel = list(formatter = "{value}")) |>
-  e_datazoom(type = "slider", x_index = 0, toolbox = FALSE, bottom = 30) |>
+  e_datazoom(type = "slider", x_index = 0, toolbox = FALSE, bottom = 30,
+              # same look as the other sliders: light track, teal fill, white handle with a teal ring
+              borderColor = "#CFE0D6", backgroundColor = "#F3F7F4", fillerColor = "rgba(17,123,115,0.18)",
+              handleStyle = list(color = "#fff", borderColor = "#117B73", borderWidth = 3),
+              moveHandleStyle = list(color = "#117B73"), textStyle = list(color = "#173E38", fontWeight = 600)) |>
   e_tooltip(trigger = "axis") |>
   e_legend(show = FALSE) |>
   e_toolbox(show = FALSE) |>
@@ -74,4 +78,4 @@ e <- e |>
 e$x$opts$graphic <- list(type = "text", left = 0, bottom = 6,
                          style = list(text = caption, fill = "#888", fontSize = 11))
 
-save_echart(e, "charts/c_leaders_over_time/01_cumulative_featured.html")
+save_echart(add_download(e, "cumulative_co2_leaders"), "charts/c_leaders_over_time/01_cumulative_featured.html")

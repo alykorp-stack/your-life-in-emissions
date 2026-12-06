@@ -10,15 +10,35 @@ project:
 
 website:
   title: "Your life in emissions"
+  site-url: https://alykorp-stack.github.io/your-life-in-emissions
+  repo-url: https://github.com/alykorp-stack/your-life-in-emissions
   navbar:
+    collapse-below: lg
     right:
+      - href: index.qmd
+        text: Home
       - href: scrolly/index.qmd
-        text: Your life
+        text: Your Life
       - href: explore.qmd
         text: Explore
       - href: about.qmd
         text: About
-  page-footer: ""
+  page-footer:
+    border: false
+    left:
+      - text: "Your Life in Emissions"
+      - text: "By Alyssa Korponai and Maryam Noori"
+    center:
+      - text: "Data: PRIMAP-hist, Global Carbon Budget, EDGAR, World Bank, Our World in Data"
+      - text: "Sources and methods"
+        href: about.qmd#data-sources
+    right:
+      - text: "GitHub repository"
+        href: https://github.com/alykorp-stack/your-life-in-emissions
+      - text: "Back to top ↑"
+        href: "#top"
+
+lang: en
 
 format:
   html:
@@ -27,4 +47,7 @@ format:
       - theme.scss
       - colors.scss   # seafarer colors; the scrolly page does not use this file
     include-in-header: fonts.html
+    include-after-body:
+      - back-to-top.html
+      - page-nav.html
     toc: false

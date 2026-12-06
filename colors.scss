@@ -45,23 +45,37 @@ body { color: $slate; line-height: 1.7; -webkit-font-smoothing: antialiased; }
   border-bottom: 2px solid transparent; padding-bottom: 0.25rem; transition: color .2s, border-color .2s;
 }
 .navbar .navbar-nav .nav-link:hover,
-.navbar .navbar-nav .nav-link:focus-visible,
-.navbar .navbar-nav .nav-link.active {
-  color: $sand; border-bottom-color: $sand; text-decoration: none;
-}
+.navbar .navbar-nav .nav-link:focus-visible { text-decoration: none; }
 // Navbar icons (Font Awesome Free solid, loaded in fonts.html). Added with CSS so titles and links stay untouched.
 .navbar .navbar-nav .nav-link { display: inline-flex; align-items: center; gap: 0.5rem; }
 .navbar .navbar-nav .nav-link::before {
   font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 0.85em; line-height: 1;
   width: 1.1em; text-align: center; color: inherit; opacity: 0.9; -webkit-font-smoothing: antialiased;
 }
-.navbar .navbar-nav .nav-link[href*="scrolly"]::before { content: "\f007"; }  // user
-.navbar .navbar-nav .nav-link[href*="explore"]::before       { content: "\f57d"; }  // earth-americas
-.navbar .navbar-nav .nav-link[href*="about"]::before         { content: "\f05a"; }  // circle-info
+// By position (Home, Your Life, Explore, About): link targets differ from page to page, positions do not.
+.navbar .navbar-nav .nav-item:nth-child(1) .nav-link::before { content: "\f015"; }  // house
+.navbar .navbar-nav .nav-item:nth-child(2) .nav-link::before { content: "\f007"; }  // user
+.navbar .navbar-nav .nav-item:nth-child(3) .nav-link::before { content: "\f201"; }  // chart-line
+.navbar .navbar-nav .nav-item:nth-child(4) .nav-link::before { content: "\f05a"; }  // circle-info
+// Site title: earth icon, the whole brand (icon + title) links to the homepage
+.navbar .navbar-brand { display: inline-flex; align-items: center; gap: 0.55rem; }
+.navbar .navbar-brand::before {
+  content: "\f57d"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 1.15rem; line-height: 1; color: $sage;
+}
+.navbar .navbar-brand:hover .navbar-title, .navbar .navbar-brand:focus-visible .navbar-title { color: $sand; }
+.navbar .navbar-brand:focus-visible, .navbar .nav-link:focus-visible, .navbar-toggler:focus-visible { outline: 2px solid $sand; outline-offset: 3px; }
 // hover: soft sage; current page: golden sand underline with brighter text
 .navbar .navbar-nav .nav-link:hover, .navbar .navbar-nav .nav-link:focus-visible { color: $sage; border-bottom-color: rgba(169,201,184,0.7); }
-.navbar .navbar-nav .nav-link.active { color: #fff; border-bottom-color: $sand; }
-.navbar .navbar-nav .nav-link.active::before { color: $sand; opacity: 1; }
+// current page: white text, subtle terracotta underline
+.navbar .navbar-nav .nav-link.active { color: #fff; border-bottom-color: $terracotta; }
+.navbar .navbar-nav .nav-link.active::before { opacity: 1; }
+// mobile menu: stacked links, readable tap targets, underline becomes a left rule
+@media (max-width: 991.98px) {
+  .navbar .navbar-collapse { padding: 0.5rem 0 0.75rem; }
+  .navbar .navbar-nav .nav-item + .nav-item { margin-left: 0; }
+  .navbar .navbar-nav .nav-link { padding: 0.6rem 0.25rem; border-bottom: 0; border-left: 3px solid transparent; padding-left: 0.75rem; }
+  .navbar .navbar-nav .nav-link.active { border-left-color: $terracotta; }
+}
 // search: same button and behaviour, only the icon is swapped for Font Awesome
 #quarto-search .aa-DetachedSearchButtonIcon svg, #quarto-search .aa-DetachedSearchButtonIcon .bi { display: none; }
 #quarto-search .aa-DetachedSearchButtonIcon { display: inline-flex; align-items: center; justify-content: center; }
@@ -77,7 +91,7 @@ h1, h2, h3, h4, h5, h6 { color: $forest; letter-spacing: -0.01em; }
 h1, .title { font-weight: 700; color: $forest; letter-spacing: -0.02em; }
 h2 {
   font-weight: 650; font-size: 1.65rem;
-  margin-top: 3.2rem; margin-bottom: 1rem;
+  margin-top: 2.4rem; margin-bottom: 0.9rem;
   padding-bottom: 0.5rem; border-bottom: 1px solid rgba(169,201,184,0.7);
   position: relative;
 }
@@ -85,7 +99,8 @@ h2::after {
   content: ""; position: absolute; left: 0; bottom: -2px;
   width: 56px; height: 3px; border-radius: 2px; background: $terracotta;
 }
-h3 { font-weight: 600; margin-top: 2rem; }
+h3 { font-weight: 600; font-size: 1.3rem; margin-top: 1.6rem; }
+h4 { font-weight: 600; font-size: 1.05rem; }
 a { text-decoration-color: rgba(17,123,115,0.35); text-underline-offset: 3px; transition: color .15s; }
 a:hover { text-decoration-color: currentColor; }
 ::selection { background: $sage; color: $forest; }
@@ -105,15 +120,18 @@ hr { border-color: $sage; opacity: 1; }
   .quarto-title-meta { margin-top: 1rem; color: $slate; }
 }
 
+// A page without a title (the homepage opens with its hero) gets no empty title block
+#title-block-header.quarto-title-block:not(:has(.title)) { display: none; }
+
 // ---------- Content & chart cards ----------
-main.content { padding-bottom: 3rem; }
+main.content { padding-bottom: 2rem; }
 iframe {
   display: block;
   background: $white;
   border: 1px solid rgba(169,201,184,0.6) !important;
-  border-radius: 0.9rem;
-  box-shadow: 0 4px 18px rgba(23, 62, 56, 0.08);
-  margin: 1rem 0 0.75rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 4px rgba(23, 62, 56, 0.08);
+  margin: 0.75rem 0 0.5rem;
 }
 // Italic captions/placeholders under charts read as quiet notes
 main p > em:only-child, main p > em:first-child:last-child {
@@ -126,7 +144,7 @@ table { border-radius: 0.6rem; overflow: hidden; }
 
 // ---------- Buttons ----------
 .btn-primary, button.btn {
-  background-color: $teal; border-color: $teal; border-radius: 0.5rem;
+  background-color: $teal; border-color: $teal; border-radius: 10px; border-width: 2px; font-weight: 700;
   &:hover { background-color: darken($teal, 8%); border-color: darken($teal, 8%); }
 }
 
@@ -157,7 +175,7 @@ nav#TOC ul > li > a.nav-link.active {
 // ---------- References band (About page) ----------
 // Full-width gray band at the end of the page, sitting right on the footer.
 .references-band {
-  background: #E6E8E5; margin-top: 4rem; margin-bottom: -3rem;   // cancels main.content's bottom padding
+  background: #E6E8E5; margin-top: 3rem; margin-bottom: -2rem;   // cancels main.content's bottom padding
   padding: 2rem 0 2.5rem;
 }
 .references-band .references-inner {
@@ -168,18 +186,99 @@ nav#TOC ul > li > a.nav-link.active {
 }
 
 // ---------- Footer ----------
+// Same footer on every page: project and contributors, data sources, GitHub and back to top.
 .nav-footer {
-  background-color: $forest; color: $sage; border-top: 3px solid $sand;
-  padding: 1.1rem 0; font-size: 0.88rem;
-  a { color: $sand; }
+  background-color: $forest; color: $sage; border-top: 3px solid $terracotta;
+  padding: 1.25rem 0; font-size: 0.85rem; line-height: 1.6;
+  a { color: $sand; text-decoration: none; transition: color .15s;
+      &:hover, &:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 3px; } }
+  strong { color: #fff; }
 }
 .nav-footer .nav-footer-center, .nav-footer .nav-footer-left, .nav-footer .nav-footer-right { color: $sage; }
+.nav-footer .nav-footer-center { text-align: center; }
+.nav-footer .nav-link { padding: 0; display: inline; }
+.nav-footer .nav-link p, .nav-footer .nav-item p { margin: 0; display: inline; }
+.nav-footer .footer-items { margin: 0; padding: 0; }
+.nav-footer .footer-items .nav-item { display: block; margin: 0; }
+.nav-footer .footer-items { flex-direction: column; align-items: flex-start; }
+.nav-footer .nav-footer-center .footer-items { align-items: center; }
+.nav-footer .nav-footer-right .footer-items { align-items: flex-end; }
+.nav-footer .nav-footer-right .nav-link, .nav-footer .nav-footer-center .nav-link { padding: 0; }
+@media (max-width: 767.98px) {
+  .nav-footer .footer-items, .nav-footer .nav-footer-center .footer-items, .nav-footer .nav-footer-right .footer-items { align-items: center; }
+  .nav-footer .nav-footer-left, .nav-footer .nav-footer-center, .nav-footer .nav-footer-right { text-align: center; flex: 1 1 100%; margin-bottom: 0.6rem; }
+}
+
+// ---------- Homepage hero ----------
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.5rem 2rem; align-items: center;
+  padding: 2rem 0 1.75rem; margin-bottom: 0.5rem; border-bottom: 1px solid rgba(169,201,184,0.7);
+  .eyebrow { margin: 0 0 0.6rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: $terracotta; }
+  .hero-title { margin: 0 0 0.5rem; font-size: clamp(2.3rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; color: $forest; border: 0; padding: 0; }
+  .hero-sub { margin: 0 0 1rem; font-size: 1.25rem; font-weight: 500; color: $teal; }
+  .hero-intro { margin: 0 0 1.4rem; font-size: 1.05rem; max-width: 34rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; }
+}
+.hero-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1rem; border: 2px solid $teal; border-radius: 10px;
+  font-weight: 700; font-size: 0.92rem; line-height: 1.2; text-decoration: none !important; transition: background-color .15s, color .15s, border-color .15s;
+  &.primary { background: $teal; color: #fff; &:hover, &:focus-visible { background: darken($teal, 8%); border-color: darken($teal, 8%); color: #fff; } }
+  &.secondary { background: transparent; color: $teal; &:hover, &:focus-visible { background: rgba(169,201,184,0.3); color: $forest; border-color: $forest; } }
+  &:focus-visible { outline: 3px solid $teal; outline-offset: 2px; }
+}
+.hero-visual {
+  svg { display: block; width: 100%; height: auto; }
+  .v-all { fill: rgba(17,123,115,0.22); stroke: $teal; stroke-width: 1.5; }
+  .v-life { fill: rgba(207,116,83,0.55); stroke: $terracotta; stroke-width: 1.5; }
+  .v-axis { stroke: $sage; stroke-width: 1; }
+  .v-tick { font: 600 12px Inter, sans-serif; fill: #5d7571; }
+  .v-tick-life { fill: $terracotta; }
+  .v-note { font: 600 12px Inter, sans-serif; fill: $terracotta; }
+  .hero-caption { margin: 0.4rem 0 0; font-size: 0.85rem; color: #5d7571; }
+}
+@media (max-width: 767.98px) {
+  .hero { grid-template-columns: 1fr; padding: 1.25rem 0 1.25rem; gap: 1.25rem; }
+  .hero-btn { flex: 1 1 100%; justify-content: center; }
+}
+
+// ---------- Concept cards (annual / cumulative / per capita) ----------
+.concept-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0.75rem 0 1.25rem;
+  > .concept { padding: 1rem 1.1rem 1.1rem; background: #fff; border: 1px solid rgba(169,201,184,0.7); border-top: 3px solid $teal; border-radius: 0.4rem; }
+  > .concept:nth-child(2) { border-top-color: $terracotta; }
+  > .concept:nth-child(3) { border-top-color: $sand; }
+  .concept > i, .concept > p > i { font-size: 1.3rem; color: $teal; margin-bottom: 0.4rem; display: block; }
+  .concept:nth-child(2) > p > i { color: $terracotta; }
+  .concept:nth-child(3) > p > i { color: #b98a2e; }
+  h4 { margin: 0 0 0.35rem; font-size: 1.05rem; color: $forest; }
+  p { margin: 0 0 0.25rem; font-size: 0.95rem; line-height: 1.55; }
+}
+@media (max-width: 767.98px) { .concept-grid { grid-template-columns: 1fr; gap: 0.75rem; } }
+
+// ---------- Previous / next page navigation (built by page-nav.html) ----------
+// Compact and quiet: one thin divider above, a thin vertical divider between the two links, no boxes.
+.page-nav-wrap { max-width: 850px; margin: -2.75rem auto 0.5rem; padding: 0 1.5rem; position: relative; }   // pulls the nav up into Quarto's own bottom spacing
+.page-nav { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(169,201,184,0.9); }
+.page-nav-link {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.5rem; color: $forest; text-decoration: none !important; transition: background-color .15s;
+  i { flex: none; color: $teal; font-size: 0.85rem; transition: transform .15s; }
+  .pn-text { display: flex; flex-direction: column; min-width: 0; }
+  .pn-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #5d7571; line-height: 1.3; }
+  .pn-title { font-size: 1rem; font-weight: 600; line-height: 1.35; color: $forest; transition: color .15s; }
+  &:hover, &:focus-visible { background: rgba(169,201,184,0.16); .pn-title { color: $teal; } }
+  &.prev:hover i, &.prev:focus-visible i { transform: translateX(-3px); }
+  &.next:hover i, &.next:focus-visible i { transform: translateX(3px); }
+  &:focus-visible { outline: 2px solid $teal; outline-offset: -2px; }
+  &.prev { grid-column: 1; }
+  &.next { grid-column: 2; justify-content: flex-end; text-align: right; }
+}
+.page-nav-link.prev + .page-nav-link.next { border-left: 1px solid rgba(169,201,184,0.9); }   // divider only when both links are present
 
 // ---------- Responsive ----------
 @media (max-width: 767.98px) {
-  h2 { font-size: 1.4rem; margin-top: 2.4rem; }
+  h2 { font-size: 1.4rem; margin-top: 1.9rem; }
   #title-block-header.quarto-title-block { padding: 1rem 0;
     h1.title { font-size: 1.8rem; } .subtitle { font-size: 1rem; } }
-  iframe { border-radius: 0.6rem; }
+  iframe { border-radius: 0.4rem; }
   .navbar .navbar-nav .nav-item + .nav-item { margin-left: 0; }
 }

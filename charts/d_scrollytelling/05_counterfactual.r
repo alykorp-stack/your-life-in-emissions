@@ -91,14 +91,10 @@ e <- e |> htmlwidgets::onRender("
     el.style.position = 'relative';
     var css = document.createElement('style');
     css.textContent = `
-      .c5 { font-family: Inter, system-ui, sans-serif; position: absolute; top: 8px; left: 0; z-index: 5; color: #173E38; }
+      .c5 { font-family: Inter, system-ui, sans-serif; color: #173E38; position: absolute; top: 8px; left: 0; z-index: 5; }
       .c5 .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
-      .c5 label { display: block; font-size: 12px; font-weight: 600; margin: 0 0 3px 2px; }
-      .c5 input[type=number], .c5 select { font: 600 14px Inter, system-ui, sans-serif; height: 34px; padding: 0 10px; color: #173E38; background: #F7F8F3;
-                                           border: 2px solid #117B73; border-radius: 10px; }
-      .c5 input[type=number] { width: 88px; }
-      .c5 input[type=range] { width: 240px; accent-color: #117B73; vertical-align: middle; }
-      .c5 .val { font: 700 14px Inter, system-ui, sans-serif; display: inline-block; min-width: 56px; margin-left: 8px; }
+      .c5 .rate { display: flex; align-items: center; gap: 10px; height: var(--ui-h); }
+      .c5 input[type=range] { width: 240px; }
     `;
     document.head.appendChild(css);
 
@@ -115,7 +111,7 @@ e <- e |> htmlwidgets::onRender("
     [['CO2', 'CO2'], ['CH4', 'CH4 (as CO2e)']].forEach(function(g) { selGas.appendChild(mk('option', {value: g[0]}, g[1])); });
     var inRate = mk('input', {type: 'range', min: -5, max: 3, step: 0.5, value: state.rate});
     var rateVal = mk('span', {class: 'val'});
-    var rateWrap = mk('div'); rateWrap.appendChild(inRate); rateWrap.appendChild(rateVal);
+    var rateWrap = mk('div', {class: 'rate'}); rateWrap.appendChild(inRate); rateWrap.appendChild(rateVal);
     row.appendChild(field('Birth year', inBirth)); row.appendChild(field('Gas', selGas));
     row.appendChild(field('Change in emissions per year, from your birth year', rateWrap));
     box.appendChild(row); el.appendChild(box);

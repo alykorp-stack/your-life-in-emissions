@@ -163,24 +163,9 @@ p_int <- p_int |>
       var chart = echarts.getInstanceByDom(el);
       var css = document.createElement('style');
       css.textContent = `
-        .ctl { font-family: Inter, system-ui, sans-serif; color: #173E38; }
         .ctl-top { position: absolute; top: 74px; left: 20px; z-index: 5; display: flex; flex-wrap: wrap;
                    justify-content: flex-start; align-items: flex-end; gap: 10px; max-width: calc(100% - 40px); }
-        .ctl-label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 5px 4px; }
-        .sel-wrap { position: relative; }
-        .sel-wrap::after { content: '\\u25BE'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-                           color: #117B73; font-size: 18px; pointer-events: none; }
-        .ctl select { appearance: none; -webkit-appearance: none; font: 600 16px Inter, system-ui, sans-serif; color: #173E38;
-                      padding: 10px 40px 10px 16px; min-width: 250px; height: 46px; background: #EAF3EE;
-                      border: 2px solid #117B73; border-radius: 14px; box-shadow: 0 2px 6px rgba(17, 123, 115, 0.18);
-                      cursor: pointer; transition: box-shadow .15s, background .15s; }
-        .ctl select:hover { background: #DCEBE2; box-shadow: 0 3px 10px rgba(17, 123, 115, 0.3); }
-        .ctl select:focus-visible, .ctl button:focus-visible { outline: 3px solid #117B73; outline-offset: 2px; }
-        .ctl button { font: 700 15px Inter, system-ui, sans-serif; height: 46px; padding: 0 16px; color: #fff;
-                      background: #117B73; border: 0; border-radius: 12px; cursor: pointer;
-                      box-shadow: 0 2px 6px rgba(17, 123, 115, 0.35); transition: background .15s, transform .05s; }
-        .ctl button:hover { background: #0E6962; }
-        .ctl button:active { transform: translateY(1px); }
+        .ctl select { min-width: 250px; }
       `;
       document.head.appendChild(css);
       el.style.position = 'relative';
@@ -195,14 +180,15 @@ p_int <- p_int |>
       // Under the title: chart dropdown and download button.
       var top = make('div', 'ctl ctl-top');
       var box = make('div');
-      var label = make('label', 'ctl-label', 'Select what you want to view:');
-      var wrap = make('div', 'sel-wrap');
-      var sel = make('select');
+      var label = make('label', '', 'Select what you want to view:');
+            var sel = make('select');
       label.htmlFor = sel.id = 'chart-select';
       d.labels.forEach(function(l, i) { var o = document.createElement('option'); o.value = i; o.text = l; sel.appendChild(o); });
-      wrap.appendChild(sel); box.appendChild(label); box.appendChild(wrap);
-      var dl = make('button', '', '\\u2193  Download PNG'); dl.title = 'Download the chart as a PNG image';
-      top.appendChild(box); top.appendChild(dl);
+      box.appendChild(label); box.appendChild(sel);
+      var dl = make('button', 'sq'); dl.type = 'button'; dl.innerHTML = `<svg viewBox='0 0 512 512' width='14' height='14' fill='currentColor' aria-hidden='true' focusable='false'><path d='M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32V274.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V416c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z'/></svg>`; dl.style.display = 'inline-flex'; dl.style.alignItems = 'center'; dl.style.justifyContent = 'center';
+      dl.title = 'Download PNG'; dl.setAttribute('aria-label', 'Download PNG');
+      dl.style.position = 'absolute'; dl.style.top = '8px'; dl.style.right = '8px'; dl.style.zIndex = '6';
+      top.appendChild(box); el.appendChild(dl);
       el.appendChild(top);
 
       // Show one chart: its bars, title, country order and axis range.

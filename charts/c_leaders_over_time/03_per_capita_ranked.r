@@ -107,10 +107,8 @@ e <- e |>
       css.textContent = `
         .rk-bottom { position: absolute; left: 10px; right: 20px; bottom: 26px; z-index: 5; display: flex; align-items: center; gap: 12px;
                      font-family: Inter, system-ui, sans-serif; color: #173E38; }
-        .rk-year { min-width: 64px; text-align: center; font-size: 18px; font-weight: 700; color: #fff; background: #117B73;
-                   border-radius: 12px; padding: 6px 10px; }
         .rk-ends { font-size: 13px; font-weight: 600; color: #6B7F79; }
-        .rk-bottom input[type=range] { flex: 1; min-width: 80px; accent-color: #117B73; cursor: pointer; }
+        .rk-bottom input[type=range] { flex: 1; min-width: 80px; }
       `;
       document.head.appendChild(css);
       var bottom = document.createElement('div'); bottom.className = 'rk-bottom';
@@ -158,4 +156,4 @@ e <- e |>
     }
   ", data = payload)
 
-save_echart(e, OUT_HTML)
+save_echart(add_download(e, "per_capita_ranked"), OUT_HTML)

@@ -142,29 +142,17 @@ e <- e |>
         .ctl-row { position: absolute; top: 70px; left: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center;
                    gap: 12px 28px; font-family: Inter, system-ui, sans-serif; }
         .ctl-group { display: flex; align-items: center; gap: 12px; }
-        .ctl-label { font-size: 11px; font-weight: 600; letter-spacing: .1em; color: #6b7280; }
-        .seg { display: inline-flex; border: 1.5px solid #117B73; border-radius: 999px; overflow: hidden; }
-        .seg button { font: 600 13px Inter, system-ui, sans-serif; height: 30px; padding: 0 14px; border: 0;
-                      background: #fff; color: #173E38; cursor: pointer; transition: background .15s; }
-        .seg button + button { border-left: 1.5px solid #117B73; }
-        .seg button:hover { background: #E4EEE8; }
-        .seg button[aria-pressed=true] { background: #117B73; color: #fff; }
-        .seg button:focus-visible { outline: 3px solid #A9C9B8; outline-offset: -3px; }
+        .ctl-label { font: 600 12px Inter, system-ui, sans-serif; color: #173E38; }
         .period-track { position: relative; width: 240px; height: 24px; }
         .period-track::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 5px;
-                                border-radius: 3px; background: #e5e7eb; }
+                                border-radius: 3px; background: #CFE0D6; }
         .period-fill { position: absolute; top: 10px; height: 5px; border-radius: 3px; background: #117B73; }
         .period-track input[type=range] { position: absolute; left: 0; top: 0; width: 100%; height: 24px; margin: 0;
-                                    -webkit-appearance: none; appearance: none; background: none; pointer-events: none; }
-        .period-track input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; cursor: pointer;
-                                    width: 18px; height: 18px; border-radius: 50%; background: #117B73;
-                                    border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
-        .period-track input[type=range]::-moz-range-thumb { pointer-events: auto; cursor: pointer; width: 14px; height: 14px;
-                                    border-radius: 50%; background: #117B73; border: 3px solid #fff;
-                                    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+                                    background: none; pointer-events: none; }
+        .period-track input[type=range]::-webkit-slider-thumb { pointer-events: auto; }
+        .period-track input[type=range]::-moz-range-thumb { pointer-events: auto; }
         .period-track input[type=range]:focus-visible { outline: none; }
-        .period-track input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid #A9C9B8; }
-        .period-years { font-size: 17px; font-weight: 700; color: #1f2a37; min-width: 92px; }
+        .period-track input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid #117B73; outline-offset: 2px; }
       `;
       document.head.appendChild(css);
       el.style.position = 'relative';
@@ -279,4 +267,4 @@ e <- e |>
                      share  = map(names(bandColors), \(b) wide_share[[b]]))
   ))
 
-save_echart(e, "charts/b_countries_now/03_top5_share_area.html")
+save_echart(add_download(e, "top_emitters_share_area"), "charts/b_countries_now/03_top5_share_area.html")

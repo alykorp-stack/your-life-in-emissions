@@ -1,0 +1,29 @@
+<script>
+// Compact previous / next navigation, in the order of the navbar (Home, Your Life, Explore, About).
+// Link targets are read from the navbar, so they are correct on every page and on GitHub Pages.
+// The last page (About) links back to Home instead of a next page.
+document.addEventListener('DOMContentLoaded', function () {
+  var links = [].slice.call(document.querySelectorAll('.navbar-nav .nav-link'));
+  var footer = document.querySelector('footer.footer');
+  var names = ['Home', 'Your Life', 'Explore', 'About'];
+  if (links.length !== names.length || !footer) return;
+  var cur = links.findIndex(function (a) { return a.classList.contains('active') || a.getAttribute('aria-current') === 'page'; });
+  if (cur < 0) return;
+  function item(i, dir, label, icon) {
+    var a = document.createElement('a');
+    a.className = 'page-nav-link ' + dir;
+    a.href = links[i].getAttribute('href');
+    var ic = '<i class="fa-solid fa-' + icon + '" aria-hidden="true"></i>';
+    var text = '<span class="pn-text"><span class="pn-label">' + label + '</span><span class="pn-title">' + names[i] + '</span></span>';
+    a.innerHTML = dir === 'prev' ? ic + text : text + ic;
+    return a;
+  }
+  var nav = document.createElement('nav');
+  nav.className = 'page-nav'; nav.setAttribute('aria-label', 'Previous and next page');
+  if (cur > 0) nav.appendChild(item(cur - 1, 'prev', 'Previous', 'arrow-left'));
+  if (cur < names.length - 1) nav.appendChild(item(cur + 1, 'next', 'Up next', 'arrow-right'));
+  else nav.appendChild(item(0, 'next', 'Up next', 'house'));   // About: back to the start
+  var wrap = document.createElement('div'); wrap.className = 'page-nav-wrap'; wrap.appendChild(nav);
+  footer.parentNode.insertBefore(wrap, footer);
+});
+</script>

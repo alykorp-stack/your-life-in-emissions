@@ -98,9 +98,7 @@ e <- e |> htmlwidgets::onRender("
     var ARROW_R = 'path://M0,0L10,5L0,10Z', ARROW_L = 'path://M10,0L0,5L10,10Z';
     if (!embed) {
       var css = document.createElement('style');
-      css.textContent = '.c8 { font-family: Inter, system-ui, sans-serif; position: absolute; top: 8px; left: 0; z-index: 5; color: #173E38; } ' +
-        '.c8 label { display: block; font-size: 12px; font-weight: 600; margin: 0 0 3px 2px; } ' +
-        '.c8 input { font: 600 14px Inter, system-ui, sans-serif; width: 88px; height: 34px; padding: 0 10px; color: #173E38; background: #F7F8F3; border: 2px solid #117B73; border-radius: 10px; }';
+      css.textContent = '.c8 { font-family: Inter, system-ui, sans-serif; color: #173E38; position: absolute; top: 8px; left: 0; z-index: 5; }';
       document.head.appendChild(css);
       var box = document.createElement('div'); box.className = 'c8';
       var lab = document.createElement('label'); lab.textContent = 'Birth year';

@@ -141,20 +141,13 @@ e <- e |> htmlwidgets::onRender("
     var SIDE = 230;   // sidebar width in px
     var css = document.createElement('style');
     css.textContent = `
-      .c3 { font-family: Inter, system-ui, sans-serif; color: #173E38; }
+      .c3, .c3-side { font-family: Inter, system-ui, sans-serif; color: #173E38; }
       .c3-top { position: absolute; top: 8px; left: 0; right: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
-      .c3 label.f { display: block; font-size: 12px; font-weight: 600; margin: 0 0 3px 2px; }
-      .c3 input[type=number], .c3 select, .c3 input[type=search] { font: 600 14px Inter, system-ui, sans-serif; height: 34px; padding: 0 10px; color: #173E38;
-                              background: #F7F8F3; border: 2px solid #117B73; border-radius: 10px; }
-      .c3 input[type=number] { width: 88px; }
-      .c3 button { font: 700 13px Inter, system-ui, sans-serif; height: 34px; padding: 0 14px; color: #fff; background: #117B73; border: 0; border-radius: 10px; cursor: pointer; }
-      .c3 button:hover { background: #0D5F59; }
-      .c3-side { position: absolute; z-index: 5; left: 0; top: 66px; bottom: 28px; width: ${SIDE}px; display: flex; flex-direction: column;
+      .c3-side { position: absolute; z-index: 5; left: 0; top: 72px; bottom: 28px; width: ${SIDE}px; display: flex; flex-direction: column;
                  border: 1px solid #C9DACF; border-radius: 12px; background: #F7F8F3; overflow: hidden; }
       .c3-side .head { padding: 8px; border-bottom: 1px solid #DCE8E0; }
-      .c3-side input[type=search] { width: 100%; box-sizing: border-box; height: 30px; font-size: 13px; }
+      .c3-side input[type=search] { width: 100%; }
       .c3-side .tools { display: flex; gap: 6px; margin-top: 6px; }
-      .c3-side .tools button { height: 26px; padding: 0 10px; font-size: 12px; }
       .c3-side .count { font-size: 12px; margin-top: 6px; color: #48625E; }
       .c3-side .note { font-size: 11px; margin-top: 2px; color: #6B837E; }
       .c3-side .list { overflow-y: auto; flex: 1; padding: 2px 0; }
@@ -194,12 +187,13 @@ e <- e |> htmlwidgets::onRender("
       selMode.innerHTML = '';
       var opts = state.measure === 'cum' ? [['cum', 'Running total since 1850']]
                : state.measure === 'gdp' ? [['year', 'Per year']]
-               : [['year', 'Per year'], ['total', 'Running total since birth']];
+               : embed ? [['year', 'Per year'], ['total', 'Running total since birth']]   // only in the story, where the birth year is the point
+               : [['year', 'Per year']];
       opts.forEach(function(m) { selMode.appendChild(mk('option', {value: m[0]}, m[1])); });
       selMode.disabled = opts.length === 1;
       selMode.value = effMode();
     }
-    function effMode() { return state.measure === 'cum' ? 'cum' : state.measure === 'gdp' ? 'year' : state.mode; }
+    function effMode() { return state.measure === 'cum' ? 'cum' : (state.measure === 'gdp' || !embed) ? 'year' : state.mode; }
     var birthField = field('From', inBirth);
     if (embed) birthField.style.display = 'none';
     top.appendChild(birthField); top.appendChild(field('Gas', selGas)); top.appendChild(field('Measure', selMeasure)); top.appendChild(field('View', selMode));
@@ -381,4 +375,4 @@ e <- e |> htmlwidgets::onRender("
                 gdpFirst = gdp_years[1], gdpLast = gdp_years[2]))
 
 dir.create("charts/d_scrollytelling", showWarnings = FALSE, recursive = TRUE)
-save_echart(e, "charts/d_scrollytelling/03_countries_lifetime.html")
+save_echart(add_download(e, "emissions_by_country"), "charts/d_scrollytelling/03_countries_lifetime.html")

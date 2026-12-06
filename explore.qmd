@@ -1,6 +1,6 @@
 ---
 title: "Explore the data"
-subtitle: "Countries now, leaders over time, and the gases beyond CO2"
+subtitle: "Countries now, leaders over time, and the gases beyond CO₂"
 toc: true
 toc-location: left
 toc-title: "On this page"
@@ -17,19 +17,19 @@ emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
 
 ## Who emits the most today
 
-*World CO2 emissions: the four largest emitters today, the UK and the rest of the world. Switch between amount and share, and drag the period slider to choose the years.*
+*World CO₂ emissions: the four largest emitters today, the UK and the rest of the world. Switch between amount and share, and drag the period slider to choose the years.*
 
-**How to read the Share view.** Each year adds up to 100%, but that 100% is only that year's world total, and the total changed a lot over time. In 1850 the world emitted about 0.2 billion tonnes (Gt) of CO2, and the United Kingdom's 0.12 Gt was 55% of it. In 2024 the world emitted 38.4 Gt, and China's 12.8 Gt was 33%. So the UK's band in 1850 looks bigger than China's band today, even though China now emits about 100 times more CO2 than the UK did then. Use Share to compare countries within the same year, and Amount to compare across years.
+**How to read the Share view.** Each year adds up to 100%, but that 100% is only that year's world total, and the total changed a lot over time. In 1850 the world emitted about 0.2 billion tonnes (Gt) of CO₂, and the United Kingdom's 0.12 Gt was 55% of it. In 2024 the world emitted 38.4 Gt, and China's 12.8 Gt was 33%. So the UK's band in 1850 looks bigger than China's band today, even though China now emits about 100 times more CO₂ than the UK did then. Use Share to compare countries within the same year, and Amount to compare across years.
 
 ::: {.column-screen-right style="padding-right: 2rem;"}
-<iframe src="charts/b_countries_now/03_top5_share_area.html" title="World CO2 emissions: the top four emitters, the UK and the rest of the world, 1850-2024" style="width:100%;height:600px;border:0;"></iframe>
+<iframe src="charts/b_countries_now/03_top5_share_area.html" title="World CO₂ emissions: the top four emitters, the UK and the rest of the world, 1850-2024" style="width:100%;height:600px;border:0;"></iframe>
 :::
 
 ## Top countries vs. the rest of the world
 
 <iframe src="charts/b_countries_now/01_top_x_vs_rest.html" style="width:100%;height:600px;border:0;"></iframe>
 
-*In 2024, just three countries (China, the United States and India) emitted more than half of the world's CO2 (54%). The 190 countries outside the top 10 emitted 0.15% each on average.*
+*In 2024, just three countries (China, the United States and India) emitted more than half of the world's CO₂ (54%). The 190 countries outside the top 10 emitted 0.15% each on average.*
 
 ## Who emitted it
 
@@ -43,4 +43,4 @@ emissions <- read_csv("data/emissions_country_year.csv", show_col_types = FALSE)
 
 <iframe src="charts/c_leaders_over_time/03_per_capita_ranked.html" title="Top 20 countries by emissions per person, against the world average" style="width:100%;height:680px;border:0;"></iframe>
 
-*Placeholder: the 20 countries with the highest emissions per person in a year, against the world average. Switch the gas or move the year slider. Kuwait's 1991 spike is the Gulf War oil-well fires.*
+*The 20 countries with the highest emissions per person in a year, against the world average. Switch the gas or move the year slider. Kuwait's 1991 spike is the Gulf War oil-well fires.*

@@ -1,0 +1,9 @@
+<script>
+// Footer "Back to top" must stay on the current page (Quarto rewrites footer links relative to the site root).
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.nav-footer a[href$="#top"]').forEach(function (a) {
+    a.setAttribute('href', '#top');
+    a.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+  });
+});
+</script>
