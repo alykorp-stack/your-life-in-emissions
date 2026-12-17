@@ -105,11 +105,11 @@
     "text": "Then and now"
   },
   {
-    "objectID": "scrolly/index.html#per-person-then-and-now",
-    "href": "scrolly/index.html#per-person-then-and-now",
+    "objectID": "scrolly/index.html#per-capita-then-and-now",
+    "href": "scrolly/index.html#per-capita-then-and-now",
     "title": "Your life in emissions",
-    "section": "Per person, then and now",
-    "text": "Per person, then and now"
+    "section": "Per capita, then and now",
+    "text": "Per capita, then and now"
   },
   {
     "objectID": "scrolly/index.html#your-familys-ladder",
@@ -123,7 +123,7 @@
     "href": "scrolly/index.html#how-this-was-made-and-what-to-be-careful-about",
     "title": "Your life in emissions",
     "section": "How this was made, and what to be careful about",
-    "text": "How this was made, and what to be careful about\n\nData. Annual CO₂ and CH₄ emissions by country, 1850 to 2024, excluding land use: PRIMAP-hist v2.2 (to 2018), Global Carbon Budget and EDGAR (later years). CH₄ is converted to CO₂ equivalent at GWP100 = 27.9. World totals are the sum of the countries.\nBorders. History is assigned to today’s borders, so emissions of the Soviet Union appear under Russia and its other successor states.\nEvents. Each event is marked in the year it began (for example, China joining the WTO in 2001 and the global financial crisis in 2008). The chart shows when things happened; it does not claim an event caused any change in the curve. Policy milestones such as Kyoto and Paris are not marked.\nPer person. The default per-person ranking leaves out countries with under one million people, which would otherwise top any list. You can add any country yourself. Kuwait’s 1991 spike comes from the Gulf War oil-well fires.\nThe thought experiment is a simple calculation, not a model of what was possible.\nEmissions per GDP. On the countries chart, GDP is the World Bank’s figure in constant 2015 US dollars, which is available from 1960. Years without GDP data are left blank, not counted as zero.\nGaps. A few small territories lack some years; countries missing a value count as zero in the totals."
+    "text": "How this was made, and what to be careful about\n\nData. Annual CO₂ and CH₄ emissions by country, 1850 to 2024, excluding land use: PRIMAP-hist v2.2 (to 2018), Global Carbon Budget and EDGAR (later years). CH₄ is converted to CO₂ equivalent at GWP100 = 27.9. World totals are the sum of the countries.\nBorders. History is assigned to today’s borders, so emissions of the Soviet Union appear under Russia and its other successor states.\nEvents. Each event is marked in the year it began (for example, China joining the WTO in 2001 and the global financial crisis in 2008). The chart shows when things happened; it does not claim an event caused any change in the curve. Policy milestones such as Kyoto and Paris are not marked.\nPer capita. The default per capita ranking leaves out countries with under one million people, which would otherwise top any list. You can add any country yourself. Kuwait’s 1991 spike comes from the Gulf War oil-well fires.\nThe thought experiment is a simple calculation, not a model of what was possible.\nEmissions per GDP. On the countries chart, GDP is the World Bank’s figure in constant 2015 US dollars, which is available from 1960. Years without GDP data are left blank, not counted as zero.\nGaps. A few small territories lack some years; countries missing a value count as zero in the totals."
   },
   {
     "objectID": "index.html",
@@ -137,7 +137,7 @@
     "href": "index.html#where-emissions-come-from",
     "title": "\nYour life in emissions\n",
     "section": "Where emissions come from",
-    "text": "Where emissions come from\nGreenhouse gases come in many forms, such as carbon dioxide (CO₂), methane (CH₄), nitrous oxide, fluorinated gases, and more. Although they all have different effects on the environment, the main issue is that they trap heat in our atmosphere and disrupt the natural balance of heat flowing in and out of the Earth. Ozone depletion is a separate problem. The thinning of the ozone layer, which protects living things from harmful ultraviolet (UV) rays, is caused mainly by chlorine- and bromine-containing gases such as CFCs and halons, not by CO₂ or CH₄. Some of those gases are also powerful greenhouse gases, which is why the two issues are often confused.\nCO₂ is the most abundant greenhouse gas released by humans, mostly from the burning of fossil fuels. Ever since the Industrial Revolution, countries have been using these fuels, some in larger amounts than others. The map below shows annual, cumulative, and per capita CO₂ emissions by country. Press play to see how these have evolved over time.\n\n\n\n\n\n\n\n\nWhy are these three categories important?\n\n\n\n\nAnnual emissions\nThese show which countries are contributing the most in today’s world.\n\n\n\n\n\nCumulative emissions\nThese show which countries have contributed the most over time, which changes the picture. Although China currently emits the most each year, the United States is the largest cumulative emitter by far.\n\n\n\n\n\nPer capita emissions\nThese account for differences in population size. A country can have high total emissions because it has many people, even if its average emissions per person are relatively low.\n\n\n\nThese measures are important to take into consideration both separately and together when making policy decisions. Per capita emissions can also provide a benchmark for thinking about one’s personal emissions."
+    "text": "Where emissions come from\nGreenhouse gases come in many forms, such as carbon dioxide (CO₂), methane (CH₄), nitrous oxide, fluorinated gases, and more. Although they all have different effects on the environment, the main issue is that they trap heat in our atmosphere and disrupt the natural balance of heat flowing in and out of the Earth. Ozone depletion is a separate problem. The thinning of the ozone layer, which protects living things from harmful ultraviolet (UV) rays, is caused mainly by chlorine- and bromine-containing gases such as CFCs and halons, not by CO₂ or CH₄. Some of those gases are also powerful greenhouse gases, which is why the two issues are often confused.\nCO₂ is the most abundant greenhouse gas released by humans, mostly from the burning of fossil fuels. Ever since the Industrial Revolution, countries have been using these fuels, some in larger amounts than others. The map below shows annual, cumulative, and per capita CO₂ emissions by country. Press play to see how these have evolved over time.\n\n\n\n\n\n\n\n\nWhy are these three categories important?\n\n\n\n\nAnnual emissions\nThese show which countries are contributing the most in today’s world.\n\n\n\n\n\nCumulative emissions\nThese show which countries have contributed the most over time, which changes the picture. Although China currently emits the most each year, the United States is the largest cumulative emitter by far.\n\n\n\n\n\nPer capita emissions\nThese account for differences in population size. A country can have high total emissions because it has many people, even if its average emissions per capita are relatively low.\n\n\n\nThese measures are important to take into consideration both separately and together when making policy decisions. Per capita emissions can also provide a benchmark for thinking about one’s personal emissions."
   },
   {
     "objectID": "index.html#why-co₂-and-ch₄",
@@ -180,13 +180,6 @@
     "title": "Explore the data",
     "section": "Who emitted it",
     "text": "Who emitted it\n\n\n\n\nExplore emissions from four angles with the Measure menu: total emissions, emissions per capita, cumulative emissions since 1850, and emissions per US$ of GDP. Pick a birth year and a gas, and the list on the left ranks every country; click a name to show or hide its line. The View menu switches between yearly values and a running total where that makes sense."
-  },
-  {
-    "objectID": "explore.html#who-emits-the-most-per-person",
-    "href": "explore.html#who-emits-the-most-per-person",
-    "title": "Explore the data",
-    "section": "Who emits the most per person",
-    "text": "Who emits the most per person\n\n\nThe 20 countries with the highest emissions per person in a year, against the world average. Switch the gas or move the year slider. Kuwait’s 1991 spike comes from the Gulf War oil-well fires."
   },
   {
     "objectID": "explore.html#who-emits-the-most-per-capita",

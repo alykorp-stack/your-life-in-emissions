@@ -1,5 +1,6 @@
 ---
 pagetitle: "Your life in emissions"
+description: "What the world emitted while you were alive"
 execute:
   echo: false
   warning: false
