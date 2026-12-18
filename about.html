@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -38,14 +38,15 @@ ul.task-list li input[type="checkbox"] {
 <meta name="quarto:offset" content="./">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7d2eafa770fc3d42dbb5f10674f63589.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-29f59804b29c07be05d9ad4a4f8be6cb.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-3f04fd9ad334a4203ff5ecd993e298d3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-b9c055e62baa60a0310a6706cf4dc734.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -74,44 +75,38 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/fontawesome.min.css" crossorigin="anonymous">
-
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/solid.min.css" crossorigin="anonymous">
-
 
 
 <meta property="og:title" content="About and methodology – Your life in emissions">
 <meta property="og:description" content="Why we built this, how the data was prepared, and where it comes from">
-<meta property="og:image" content="https://alykorp-stack.github.io/your-life-in-emissions/data/raw/social_card.png">
+<meta property="og:image" content="https://alykorp-stack.github.io/your-life-in-emissions/images/nasa-climate-legacies.png">
 <meta property="og:site_name" content="Your life in emissions">
-<meta property="og:image:height" content="720">
-<meta property="og:image:width" content="1376">
+<meta property="og:image:alt" content="Warming stripes from 1900 to 2100 split into five emissions scenarios after 2020, from very low to very high. Below them, timelines for people born in 1923, 1952, 1984, 2007 and 2024 show silhouettes at different ages, colored by the global temperature change at that time.">
+<meta property="og:image:height" content="1295">
+<meta property="og:image:width" content="1360">
 <meta name="twitter:title" content="About and methodology – Your life in emissions">
 <meta name="twitter:description" content="Why we built this, how the data was prepared, and where it comes from">
-<meta name="twitter:image" content="https://alykorp-stack.github.io/your-life-in-emissions/data/raw/social_card.png">
-<meta name="twitter:image-height" content="720">
-<meta name="twitter:image-width" content="1376">
+<meta name="twitter:image" content="https://alykorp-stack.github.io/your-life-in-emissions/images/nasa-climate-legacies.png">
+<meta name="twitter:image:alt" content="Warming stripes from 1900 to 2100 split into five emissions scenarios after 2020, from very low to very high. Below them, timelines for people born in 1923, 1952, 1984, 2007 and 2024 show silhouettes at different ages, colored by the global temperature change at that time.">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 
-<body class="nav-fixed fullcontent quarto-light">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
     <span class="navbar-title">Your life in emissions</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -135,7 +130,9 @@ ul.task-list li input[type="checkbox"] {
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
+    <a href="https://github.com/alykorp-stack/your-life-in-emissions" rel="noopener" title="" class="quarto-navigation-tool px-1" aria-label="GitHub repository" target="_blank"><i class="bi bi-github"></i></a>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -143,9 +140,37 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#why-we-are-doing-it-and-why-its-relevant" id="toc-why-we-are-doing-it-and-why-its-relevant" class="nav-link active" data-scroll-target="#why-we-are-doing-it-and-why-its-relevant">Why we are doing it and why it’s relevant</a>
+  <ul class="collapse">
+  <li><a href="#related-prior-work" id="toc-related-prior-work" class="nav-link" data-scroll-target="#related-prior-work">Related Prior Work</a></li>
+  </ul></li>
+  <li><a href="#the-process" id="toc-the-process" class="nav-link" data-scroll-target="#the-process">The process</a>
+  <ul class="collapse">
+  <li><a href="#data-cleaning" id="toc-data-cleaning" class="nav-link" data-scroll-target="#data-cleaning">Data cleaning</a></li>
+  <li><a href="#missing-data" id="toc-missing-data" class="nav-link" data-scroll-target="#missing-data">Missing data</a></li>
+  <li><a href="#potential-biases-and-concerns" id="toc-potential-biases-and-concerns" class="nav-link" data-scroll-target="#potential-biases-and-concerns">Potential biases and concerns</a></li>
+  <li><a href="#how-the-site-was-built" id="toc-how-the-site-was-built" class="nav-link" data-scroll-target="#how-the-site-was-built">How the site was built</a></li>
+  </ul></li>
+  <li><a href="#data-sources" id="toc-data-sources" class="nav-link" data-scroll-target="#data-sources">Data sources</a></li>
+  <li><a href="#appendix-data-dictionary" id="toc-appendix-data-dictionary" class="nav-link" data-scroll-target="#appendix-data-dictionary">Appendix: data dictionary</a>
+  <ul class="collapse">
+  <li><a href="#emissions_country_year.csv" id="toc-emissions_country_year.csv" class="nav-link" data-scroll-target="#emissions_country_year.csv">emissions_country_year.csv</a></li>
+  <li><a href="#emissions_global_year.csv" id="toc-emissions_global_year.csv" class="nav-link" data-scroll-target="#emissions_global_year.csv">emissions_global_year.csv</a></li>
+  <li><a href="#top_emitter_by_year.csv" id="toc-top_emitter_by_year.csv" class="nav-link" data-scroll-target="#top_emitter_by_year.csv">top_emitter_by_year.csv</a></li>
+  <li><a href="#generations.csv" id="toc-generations.csv" class="nav-link" data-scroll-target="#generations.csv">generations.csv</a></li>
+  <li><a href="#events_impact.csv" id="toc-events_impact.csv" class="nav-link" data-scroll-target="#events_impact.csv">events_impact.csv</a></li>
+  <li><a href="#gases.csv" id="toc-gases.csv" class="nav-link" data-scroll-target="#gases.csv">gases.csv</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
 <!-- main -->
-<main class="content page-columns page-full" id="quarto-document-content">
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -177,6 +202,16 @@ ul.task-list li input[type="checkbox"] {
 <p>Our project, Your Life in Emissions, connects that record to a visitor’s birth year to make it personal. A table of gigatonnes is hard to relate to, but the same record is easier to picture when it is tied to your own life path. Half of all CO₂ released since 1850 had been emitted by 1994, and someone born in 1988 has lived through 58% of it. Emissions in 2024 are 1.7 times what they were in 1988. Most of the CO₂ is recent, but it is less clear what that means for who is responsible, or whether past sharp changes in emissions lasted.</p>
 <p>We focus on carbon dioxide (CO₂) and methane (CH₄). CO₂ is emitted in by far the largest quantity, and it stays in the atmosphere for centuries. Methane is emitted in much smaller amounts, but a tonne of methane traps far more heat than a tonne of CO₂, even though it breaks down in the atmosphere within about a decade. To compare the two on one scale we convert methane to CO₂ equivalent (CO₂e). That turns 0.34 Gt of methane into 9.4 Gt CO₂e, about a fifth of the combined total in 2024 (20%). Methane is small by mass but not by warming, and after CO₂ it is the second-largest contributor to human-caused warming, so we include it alongside CO₂.</p>
 <p>To let people test these questions on themselves, we have built this Quarto website. A visitor can browse the information and read about the conclusions we have reached, but can also type a birth year and, through scrollytelling, see every chart redraw for their lifetime. The story has eight parts. It covers the whole record of emissions, what has changed since the year they were born, historical events, comparisons between countries, and more.</p>
+<section id="related-prior-work" class="level3">
+<h3 class="anchored" data-anchor-id="related-prior-work">Related Prior Work</h3>
+<p>NASA’s Scientific Visualization Studio took a similar approach with warming. Its interactive tool, NASA Climate Legacies (Gurvich et al., 2024), places people born in different years on a timeline of global temperature, built on data from the IPCC Sixth Assessment Report, so you can see how much warmer the world will be at each stage of their lives. NASA has since taken the standalone tool offline, but its <a href="https://science.nasa.gov/svs/nasa-climate-legacies-an-interactive-tool-to-explore-generational-differences-in-the-experience-of-a-changing-climate/" target="_blank" rel="noopener">description page</a> is still up, and an <a href="https://web.archive.org/web/20261019060224/https://svs.gsfc.nasa.gov/webapps/climate-legacies/" target="_blank" rel="noopener">archived copy of the interactive</a> is available on the Internet Archive’s Wayback Machine. The image below from that work shows just how recent most global emissions are based on the past few generations, leveraging the <a href="https://www.climatecentral.org/climate-matters/warming-stripes-2025">“Warming Stripes”</a> data visualization.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/nasa-climate-legacies.png" class="img-fluid figure-img" style="width:85.0%" alt="Warming stripes from 1900 to 2100 split into five emissions scenarios after 2020, from very low to very high. Below them, timelines for people born in 1923, 1952, 1984, 2007 and 2024 show silhouettes at different ages, colored by the global temperature change at that time."></p>
+<figcaption>Global warming experienced across the lives of people born in 1923, 1952, 1984, 2007 and 2024, under five emissions scenarios. Image: NASA Scientific Visualization Studio, <em>NASA Climate Legacies</em>.</figcaption>
+</figure>
+</div>
+</section>
 </section>
 <section id="the-process" class="level2">
 <h2 class="anchored" data-anchor-id="the-process">The process</h2>
@@ -842,6 +877,7 @@ These are the values in PRIMAP-hist. The file does not say whether they mean no 
 <p>Andrew, R. M., &amp; Peters, G. P. (2025). <em>The Global Carbon Project’s fossil CO₂ emissions dataset</em> (Version 2025v15) [Data set]. Zenodo. <a href="https://doi.org/10.5281/zenodo.17417124" class="uri">https://doi.org/10.5281/zenodo.17417124</a></p>
 <p>Crippa, M., Guizzardi, D., Pagani, F., Banja, M., Muntean, M., et al.&nbsp;(2025). <em>GHG emissions of all world countries: 2025 report</em>. Publications Office of the European Union. <a href="https://data.europa.eu/doi/10.2760/9816914" class="uri">https://data.europa.eu/doi/10.2760/9816914</a></p>
 <p>Dimock, M. (2019, January 17). <em>Defining generations: Where Millennials end and Generation Z begins</em>. Pew Research Center. <a href="https://www.pewresearch.org/short-reads/2019/01/17/where-millennials-end-and-generation-z-begins/" class="uri">https://www.pewresearch.org/short-reads/2019/01/17/where-millennials-end-and-generation-z-begins/</a></p>
+<p>Gurvich, A., SubbaRao, M., &amp; Ruane, A. C. (2024, July 26). <em>NASA Climate Legacies: An interactive tool to explore generational differences in the experience of a changing climate</em>. NASA Scientific Visualization Studio. <a href="https://science.nasa.gov/svs/nasa-climate-legacies-an-interactive-tool-to-explore-generational-differences-in-the-experience-of-a-changing-climate/" class="uri">https://science.nasa.gov/svs/nasa-climate-legacies-an-interactive-tool-to-explore-generational-differences-in-the-experience-of-a-changing-climate/</a></p>
 <p>Gütschow, J., Günther, A., Jeffery, L., &amp; Gieseke, R. (2021). <em>The PRIMAP-hist national historical emissions time series (1850-2018)</em> (Version 2.2) [Data set]. Zenodo. <a href="https://doi.org/10.5281/zenodo.4479172" class="uri">https://doi.org/10.5281/zenodo.4479172</a></p>
 <p>Gütschow, J., Jeffery, L., Gieseke, R., Gebel, R., Stevens, D., Krapp, M., &amp; Rocha, M. (2016). The PRIMAP-hist national historical emissions time series. <em>Earth System Science Data, 8</em>, 571-603. <a href="https://doi.org/10.5194/essd-8-571-2016" class="uri">https://doi.org/10.5194/essd-8-571-2016</a></p>
 <p>IPCC. (2021). <em>Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change</em> [Summary for Policymakers]. Cambridge University Press. <a href="https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/" class="uri">https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/</a></p>
@@ -859,81 +895,43 @@ These are the values in PRIMAP-hist. The file does not say whether they mean no 
 
 </main> <!-- /main -->
 <script>
-
 // Footer "Back to top" must stay on the current page (Quarto rewrites footer links relative to the site root).
-
 document.addEventListener('DOMContentLoaded', function () {
-
   document.querySelectorAll('.nav-footer a[href$="#top"]').forEach(function (a) {
-
     a.setAttribute('href', '#top');
-
     a.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({top: 0, behavior: 'smooth'}); });
-
   });
-
 });
-
 </script>
-
 <script>
-
 // Compact previous / next navigation, in the order of the navbar (Home, Your Life, Explore, About).
-
 // Link targets are read from the navbar, so they are correct on every page and on GitHub Pages.
-
 // The last page (About) links back to Home instead of a next page.
-
 document.addEventListener('DOMContentLoaded', function () {
-
   var links = [].slice.call(document.querySelectorAll('.navbar-nav .nav-link'));
-
   var footer = document.querySelector('footer.footer');
-
   var names = ['Home', 'Your Life', 'Explore', 'About'];
-
   if (links.length !== names.length || !footer) return;
-
   var cur = links.findIndex(function (a) { return a.classList.contains('active') || a.getAttribute('aria-current') === 'page'; });
-
   if (cur < 0) return;
-
   function item(i, dir, label, icon) {
-
     var a = document.createElement('a');
-
     a.className = 'page-nav-link ' + dir;
-
     a.href = links[i].getAttribute('href');
-
     var ic = '<i class="fa-solid fa-' + icon + '" aria-hidden="true"></i>';
-
     var text = '<span class="pn-text"><span class="pn-label">' + label + '</span><span class="pn-title">' + names[i] + '</span></span>';
-
     a.innerHTML = dir === 'prev' ? ic + text : text + ic;
-
     return a;
-
   }
-
   var nav = document.createElement('nav');
-
   nav.className = 'page-nav'; nav.setAttribute('aria-label', 'Previous and next page');
-
   if (cur > 0) nav.appendChild(item(cur - 1, 'prev', 'Previous', 'arrow-left'));
-
   if (cur < names.length - 1) nav.appendChild(item(cur + 1, 'next', 'Up next', 'arrow-right'));
-
   else nav.appendChild(item(0, 'next', 'Up next', 'house'));   // About: back to the start
-
   var wrap = document.createElement('div'); wrap.className = 'page-nav-wrap'; wrap.appendChild(nav);
-
   footer.parentNode.insertBefore(wrap, footer);
-
 });
-
 </script>
-
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1012,7 +1010,8 @@ document.addEventListener('DOMContentLoaded', function () {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1021,8 +1020,69 @@ document.addEventListener('DOMContentLoaded', function () {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1036,6 +1096,7 @@ document.addEventListener('DOMContentLoaded', function () {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1198,44 +1259,54 @@ document.addEventListener('DOMContentLoaded', function () {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1334,6 +1405,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
   </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
@@ -1341,7 +1415,7 @@ document.addEventListener('DOMContentLoaded', function () {
       &nbsp;
     </div>   
     <div class="nav-footer-center">
-<p>Site made with <i class="bi bi-heart-fill footer-heart" role="img" aria-label="love"></i>, <a href="https://github.com/alykorp-stack/your-life-in-emissions" aria-label="GitHub" title="GitHub"><i class="bi bi-github"></i></a>, and <a href="https://quarto.org" aria-label="Quarto" title="Quarto"><svg class="footer-quarto" viewbox="0 0 16 16" aria-hidden="true"><path d="M7.4 .02A8 8 0 0 0 .02 7.4H7.4Z"></path><path d="M8.6 .02V7.4h7.38A8 8 0 0 0 8.6 .02Z"></path><path d="M.02 8.6A8 8 0 0 0 7.4 15.98V8.6Z"></path><path d="M8.6 8.6v7.38A8 8 0 0 0 15.98 8.6Z"></path></svg></a></p>
+<p>Site made with <i class="bi bi-heart-fill footer-heart" role="img" aria-label="love"></i>, <a href="https://github.com/alykorp-stack/your-life-in-emissions" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><i class="bi bi-github"></i></a>, and <a href="https://quarto.org" aria-label="Quarto" title="Quarto"><svg class="footer-quarto" viewbox="0 0 16 16" aria-hidden="true"><path d="M7.4 .02A8 8 0 0 0 .02 7.4H7.4Z"></path><path d="M8.6 .02V7.4h7.38A8 8 0 0 0 8.6 .02Z"></path><path d="M.02 8.6A8 8 0 0 0 7.4 15.98V8.6Z"></path><path d="M8.6 8.6v7.38A8 8 0 0 0 15.98 8.6Z"></path></svg></a></p>
 </div>
     <div class="nav-footer-right">
       &nbsp;
