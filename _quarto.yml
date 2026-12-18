@@ -7,14 +7,14 @@ project:
     - about.qmd
   resources:
     - charts/**/*.html
-    - data/raw/social_card.png
+    - images/social_card.png
 
 website:
   title: "Your life in emissions"
   site-url: https://alykorp-stack.github.io/your-life-in-emissions
   repo-url: https://github.com/alykorp-stack/your-life-in-emissions
   # Social card: preview image shown when a page link is shared (Open Graph + Twitter/X).
-  image: data/raw/social_card.png
+  image: images/social_card.png
   open-graph: true
   twitter-card: true
   navbar:
@@ -28,6 +28,10 @@ website:
         text: Explore
       - href: about.qmd
         text: About
+    tools:
+      - icon: github
+        href: https://github.com/alykorp-stack/your-life-in-emissions
+        aria-label: GitHub repository
   page-footer:
     border: false
     # One thin line: "Site made with [heart], [GitHub], and [Quarto]". Icons carry aria-labels for screen readers.

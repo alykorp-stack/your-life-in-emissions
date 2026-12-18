@@ -1,7 +1,7 @@
 ---
 title: "Your life in emissions"
 subtitle: "What the world emitted while you were alive"
-image: ../data/raw/social_card.png   # social card; otherwise Quarto picks the first chart
+image: ../images/social_card.png   # social card; otherwise Quarto picks the first chart
 format:
   closeread-html:
     theme:

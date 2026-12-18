@@ -83,6 +83,12 @@ body { color: $slate; line-height: 1.7; -webkit-font-smoothing: antialiased; }
   content: "\f002"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 1.05rem; color: rgba(255,255,255,0.9); transition: color .2s;
 }
 #quarto-search .aa-DetachedSearchButton:hover .aa-DetachedSearchButtonIcon::before { color: $sand; }
+// GitHub repo icon (navbar tools): placed to the right of search at every width, styled like the search icon
+.navbar .quarto-navbar-tools { order: 5; margin-left: 0.25rem; }
+@media (min-width: 992px) { .navbar .quarto-navbar-tools { order: 1000; } }
+.navbar .quarto-navbar-tools .quarto-navigation-tool { font-size: 1.1rem; color: rgba(255,255,255,0.9); transition: color .2s; }
+.navbar .quarto-navbar-tools .quarto-navigation-tool:hover,
+.navbar .quarto-navbar-tools .quarto-navigation-tool:focus-visible { color: $sand; }
 .navbar-toggler { border-color: rgba(255,255,255,0.4); }
 .navbar-toggler-icon { filter: invert(1); }
 
