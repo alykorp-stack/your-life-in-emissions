@@ -32,6 +32,8 @@ website:
       - icon: github
         href: https://github.com/alykorp-stack/your-life-in-emissions
         aria-label: GitHub repository
+        target: _blank
+        rel: noopener
   page-footer:
     border: false
     # One thin line: "Site made with [heart], [GitHub], and [Quarto]". Icons carry aria-labels for screen readers.
