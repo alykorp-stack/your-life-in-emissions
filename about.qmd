@@ -1,6 +1,9 @@
 ---
 title: "About and methodology"
 subtitle: "Why we built this, how the data was prepared, and where it comes from"
+toc: true
+toc-depth: 3
+toc-title: "On this page"
 execute:
   echo: false
   warning: false
