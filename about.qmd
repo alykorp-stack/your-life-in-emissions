@@ -24,6 +24,12 @@ We focus on carbon dioxide (CO₂) and methane (CH₄). CO₂ is emitted in by f
 
 To let people test these questions on themselves, we have built this Quarto website. A visitor can browse the information and read about the conclusions we have reached, but can also type a birth year and, through scrollytelling, see every chart redraw for their lifetime. The story has eight parts. It covers the whole record of emissions, what has changed since the year they were born, historical events, comparisons between countries, and more.
 
+### Related Prior Work
+
+NASA's Scientific Visualization Studio took a similar approach with warming. Its interactive tool, NASA Climate Legacies (Gurvich et al., 2024), places people born in different years on a timeline of global temperature, built on data from the IPCC Sixth Assessment Report, so you can see how much warmer the world will be at each stage of their lives. NASA has since taken the standalone tool offline, but its [description page](https://science.nasa.gov/svs/nasa-climate-legacies-an-interactive-tool-to-explore-generational-differences-in-the-experience-of-a-changing-climate/){target="_blank" rel="noopener"} is still up, and an [archived copy of the interactive](https://web.archive.org/web/20261019060224/https://svs.gsfc.nasa.gov/webapps/climate-legacies/){target="_blank" rel="noopener"} is available on the Internet Archive's Wayback Machine. The image below from that work shows just how recent most global emissions are based on the past few generations, leveraging the ["Warming Stripes"](https://www.climatecentral.org/climate-matters/warming-stripes-2025) data visualization.
+
+![Global warming experienced across the lives of people born in 1923, 1952, 1984, 2007 and 2024, under five emissions scenarios. Image: NASA Scientific Visualization Studio, *NASA Climate Legacies*.](images/nasa-climate-legacies.png){fig-alt="Warming stripes from 1900 to 2100 split into five emissions scenarios after 2020, from very low to very high. Below them, timelines for people born in 1923, 1952, 1984, 2007 and 2024 show silhouettes at different ages, colored by the global temperature change at that time." width="85%" fig-align="center"}
+
 
 ## The process
 
@@ -290,6 +296,8 @@ Andrew, R. M., & Peters, G. P. (2025). *The Global Carbon Project's fossil CO₂
 Crippa, M., Guizzardi, D., Pagani, F., Banja, M., Muntean, M., et al. (2025). *GHG emissions of all world countries: 2025 report*. Publications Office of the European Union. <https://data.europa.eu/doi/10.2760/9816914>
 
 Dimock, M. (2019, January 17). *Defining generations: Where Millennials end and Generation Z begins*. Pew Research Center. <https://www.pewresearch.org/short-reads/2019/01/17/where-millennials-end-and-generation-z-begins/>
+
+Gurvich, A., SubbaRao, M., & Ruane, A. C. (2024, July 26). *NASA Climate Legacies: An interactive tool to explore generational differences in the experience of a changing climate*. NASA Scientific Visualization Studio. <https://science.nasa.gov/svs/nasa-climate-legacies-an-interactive-tool-to-explore-generational-differences-in-the-experience-of-a-changing-climate/>
 
 Gütschow, J., Günther, A., Jeffery, L., & Gieseke, R. (2021). *The PRIMAP-hist national historical emissions time series (1850-2018)* (Version 2.2) [Data set]. Zenodo. <https://doi.org/10.5281/zenodo.4479172>
 
