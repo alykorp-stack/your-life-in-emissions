@@ -37,10 +37,10 @@ jobs:
             any::rmarkdown
             any::readr
 
+      # No version pin: the runner image ships a recent Quarto, and pinning an
+      # older one fails because apt refuses to downgrade it.
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
-        with:
-          version: 1.9.38
 
       - name: Render Quarto Project
         uses: quarto-dev/quarto-actions/render@v2
